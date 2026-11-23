@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
-import { PDFDocument, StandardFonts, degrees } from "pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString, StandardFonts, degrees } from "pdf-lib";
 import { PDFDocument as Cantoo } from "@cantoo/pdf-lib";
 import {
   alternatePages,
@@ -111,6 +111,66 @@ test("flatten turns form answers into page content", async () => {
   const out = await PDFDocument.load(r.bytes);
   assert.equal(out.getForm().getFields().length, 0);
   assert.equal((await pageTexts(r.bytes))[0].text, "MV OCEAN STAR");
+});
+
+/** Page 1 draws "SHOWN" on layer A and "SECRET" on layer B; page 2 has no layers. */
+async function layeredPdf(hideB: boolean) {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const ocg = (name: string) => doc.context.register(doc.context.obj({ Type: "OCG", Name: PDFString.of(name) }));
+  const a = ocg("A");
+  const b = ocg("B");
+  doc.catalog.set(
+    PDFName.of("OCProperties"),
+    doc.context.obj({ OCGs: [a, b], D: { Order: [a, b], ON: hideB ? [a] : [a, b], OFF: hideB ? [b] : [] } }),
+  );
+  const p1 = doc.addPage([300, 300]);
+  p1.drawText("x", { x: 0, y: 0, size: 1, font }); // pulls the font into the page resources
+  const fontName = [...p1.node.Resources()!.lookup(PDFName.of("Font"), PDFDict).keys()][0].decodeText();
+  p1.node.Resources()!.set(PDFName.of("Properties"), doc.context.obj({ LA: a, LB: b }));
+  const ops = `/OC /LA BDC BT /${fontName} 18 Tf 20 200 Td (SHOWN) Tj ET EMC /OC /LB BDC BT /${fontName} 18 Tf 20 100 Td (SECRET) Tj ET EMC`;
+  p1.node.addContentStream(doc.context.register(doc.context.flateStream(ops)));
+  doc.addPage([300, 300]).drawText("PLAIN", { x: 20, y: 200, size: 18, font });
+  return doc.save();
+}
+
+test("flatten merges layers that are all visible", async () => {
+  const r = await flattenPdf(await layeredPdf(false), { forms: true, annotations: true, scripts: true, layers: true });
+  assert.equal(r.layers, 2);
+  assert.deepEqual(r.hiddenLayerPages, []);
+  const out = await PDFDocument.load(r.bytes);
+  assert.equal(out.catalog.get(PDFName.of("OCProperties")), undefined);
+  assert.match((await pageTexts(r.bytes))[0].text, /SHOWN.*SECRET/);
+});
+
+test("flatten keeps the layer list and reports pages that use a hidden layer", async () => {
+  const r = await flattenPdf(await layeredPdf(true), { forms: true, annotations: true, scripts: true, layers: true });
+  assert.equal(r.layers, 2);
+  assert.deepEqual(r.hiddenLayerPages, [0]);
+  const out = await PDFDocument.load(r.bytes);
+  assert.ok(out.catalog.get(PDFName.of("OCProperties")));
+});
+
+test("flatten leaves layers alone when the option is off", async () => {
+  const r = await flattenPdf(await layeredPdf(false), { forms: true, annotations: true, scripts: true, layers: false });
+  assert.equal(r.layers, 0);
+  assert.ok((await PDFDocument.load(r.bytes)).catalog.get(PDFName.of("OCProperties")));
+});
+
+test("flatten skips annotations on a hidden layer", async () => {
+  const doc = await PDFDocument.load(await layeredPdf(true));
+  const ocp = doc.catalog.lookup(PDFName.of("OCProperties"), PDFDict);
+  const b = ocp.lookup(PDFName.of("OCGs"), PDFArray).get(1);
+  const ap = doc.context.register(doc.context.stream("0 0 1 rg 0 0 50 50 re f", { Type: "XObject", Subtype: "Form", BBox: [0, 0, 50, 50] }));
+  const annot = doc.context.register(doc.context.obj({ Type: "Annot", Subtype: "Square", Rect: [10, 10, 60, 60], AP: { N: ap }, OC: b }));
+  doc.getPage(1).node.set(PDFName.of("Annots"), doc.context.obj([annot]));
+  const r = await flattenPdf(await doc.save(), { forms: true, annotations: true, scripts: true, layers: true });
+  assert.equal(r.annotations, 1);
+  const out = await PDFDocument.load(r.bytes);
+  const contents = out.getPage(1).node.Contents();
+  // Removed, and nothing drawn in its place: page 2 keeps its single original content stream.
+  assert.equal(out.getPage(1).node.get(PDFName.of("Annots")), undefined);
+  assert.ok(!(contents instanceof PDFArray) || contents.size() === 1);
 });
 
 test("metadata round trip, and empty fields are removed", async () => {

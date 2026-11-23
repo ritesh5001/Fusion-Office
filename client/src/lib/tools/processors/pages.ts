@@ -234,11 +234,72 @@ export interface FlattenOptions {
   forms: boolean;
   annotations: boolean;
   scripts: boolean;
+  /** Merge layers (optional content) into the page. */
+  layers?: boolean;
 }
 export interface FlattenResult {
   bytes: Uint8Array;
   fields: number;
   annotations: number;
+  /** Layers found (0 if the PDF has none or `layers` is off). */
+  layers: number;
+  /**
+   * Pages that draw content from a hidden layer. Their layers can't be merged
+   * without the hidden content showing up, so the layer list is kept and the
+   * caller renders these pages as images. Empty when nothing is hidden.
+   */
+  hiddenLayerPages: number[];
+}
+
+interface LayerInfo {
+  count: number;
+  /** Object numbers of layers that are off by default. */
+  hidden: Set<string>;
+}
+
+function layerInfo(doc: PDFDocument): LayerInfo | null {
+  const ocp = doc.catalog.lookup(PDFName.of("OCProperties"));
+  if (!(ocp instanceof PDFDict)) return null;
+  const ocgs = ocp.lookup(PDFName.of("OCGs"));
+  const all = ocgs instanceof PDFArray ? ocgs.asArray().map(String) : [];
+  const d = ocp.lookup(PDFName.of("D"));
+  const list = (key: string) => {
+    const v = d instanceof PDFDict ? d.lookup(PDFName.of(key)) : undefined;
+    return v instanceof PDFArray ? v.asArray().map(String) : [];
+  };
+  const base = d instanceof PDFDict ? (d.lookup(PDFName.of("BaseState")) as PDFName | undefined)?.decodeText() : undefined;
+  const on = new Set(list("ON"));
+  const hidden = new Set(base === "OFF" ? all.filter((r) => !on.has(r)) : list("OFF"));
+  return { count: all.length, hidden };
+}
+
+/** Whether an /OC entry can hide its content: a hidden layer, or a membership dictionary (OCMD) that may. */
+function ocMayHide(doc: PDFDocument, oc: unknown, hidden: Set<string>): boolean {
+  if (!oc) return false;
+  if (oc instanceof PDFRef && hidden.has(String(oc))) return true;
+  const dict = oc instanceof PDFRef ? doc.context.lookup(oc) : oc;
+  if (!(dict instanceof PDFDict)) return false;
+  return (dict.lookup(PDFName.of("Type")) as PDFName | undefined)?.decodeText() === "OCMD";
+}
+
+/** Whether a resource dictionary (and the form XObjects it uses) refers to content that may be hidden. */
+function usesHiddenLayer(doc: PDFDocument, res: unknown, hidden: Set<string>, seen = new Set<unknown>()): boolean {
+  if (!(res instanceof PDFDict) || seen.has(res)) return false;
+  seen.add(res);
+  const props = res.lookup(PDFName.of("Properties"));
+  if (props instanceof PDFDict) {
+    for (const [, v] of props.entries()) if (ocMayHide(doc, v, hidden)) return true;
+  }
+  const xobjects = res.lookup(PDFName.of("XObject"));
+  if (xobjects instanceof PDFDict) {
+    for (const [, ref] of xobjects.entries()) {
+      const x = ref instanceof PDFRef ? doc.context.lookup(ref) : ref;
+      if (!(x instanceof PDFStream)) continue;
+      if (ocMayHide(doc, x.dict.get(PDFName.of("OC")), hidden)) return true;
+      if (usesHiddenLayer(doc, x.dict.lookup(PDFName.of("Resources")), hidden, seen)) return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -248,6 +309,9 @@ export interface FlattenResult {
  */
 export async function flattenPdf(bytes: Uint8Array, opts: FlattenOptions): Promise<FlattenResult> {
   const doc = await loadPdf(bytes);
+  const info = layerInfo(doc);
+  const layers = opts.layers ? info : null;
+  const hiddenLayers = info?.hidden ?? new Set<string>();
   let fields = 0;
   if (opts.forms) {
     try {
@@ -275,7 +339,8 @@ export async function flattenPdf(bytes: Uint8Array, opts: FlattenOptions): Promi
           continue;
         }
         const flags = (a.lookup(PDFName.of("F")) as PDFNumber | undefined)?.asNumber() ?? 0;
-        const hidden = (flags & 2) !== 0;
+        // Hidden flag, or on a layer that's switched off.
+        const hidden = (flags & 2) !== 0 || ocMayHide(doc, a.get(PDFName.of("OC")), hiddenLayers);
         const ap = a.lookup(PDFName.of("AP"));
         let normal = ap instanceof PDFDict ? ap.lookup(PDFName.of("N")) : undefined;
         // Appearances with states (checkboxes): pick the current one.
@@ -314,7 +379,17 @@ export async function flattenPdf(bytes: Uint8Array, opts: FlattenOptions): Promi
     if (names instanceof PDFDict) names.delete(PDFName.of("JavaScript"));
     for (const page of doc.getPages()) page.node.delete(PDFName.of("AA"));
   }
-  return { bytes: await save(doc), fields, annotations };
+  const hiddenLayerPages: number[] = [];
+  if (layers) {
+    if (layers.hidden.size) {
+      doc.getPages().forEach((page, i) => {
+        if (usesHiddenLayer(doc, page.node.Resources(), layers.hidden)) hiddenLayerPages.push(i);
+      });
+    }
+    // Nothing hidden on any page: the layers can go now. Otherwise the caller does it after rendering those pages.
+    if (!hiddenLayerPages.length) doc.catalog.delete(PDFName.of("OCProperties"));
+  }
+  return { bytes: await save(doc), fields, annotations, layers: layers?.count ?? 0, hiddenLayerPages };
 }
 
 // ─── Metadata ─────────────────────────────────────────────────────

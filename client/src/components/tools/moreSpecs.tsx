@@ -322,26 +322,62 @@ const headerFooter: ToolSpec<HfOpts> = {
   },
 };
 
-const flatten: ToolSpec<{ forms: boolean; annotations: boolean; scripts: boolean }> = {
+type FlattenOpts = { forms: boolean; annotations: boolean; layers: boolean; scripts: boolean; asImages: boolean; dpi: number };
+const flatten: ToolSpec<FlattenOpts> = {
   action: "Flatten PDF",
-  defaults: { forms: true, annotations: true, scripts: true },
+  defaults: { forms: true, annotations: true, layers: true, scripts: true, asImages: false, dpi: 200 },
   Options: ({ options: o, set }) => (
     <>
-      <Toggle label="Form fields" hint="Answers become part of the page and can't be changed." checked={o.forms} onChange={(forms) => set({ forms })} />
-      <Toggle label="Comments, stamps & drawings" hint="Merged into the page. Links keep working." checked={o.annotations} onChange={(annotations) => set({ annotations })} />
-      <Toggle label="Remove scripts" checked={o.scripts} onChange={(scripts) => set({ scripts })} />
+      <Segmented
+        label="Flatten"
+        value={o.asImages ? "image" : "keep"}
+        options={[
+          { value: "keep", label: "Keep text", hint: "Text stays sharp and searchable." },
+          { value: "image", label: "Into one image", hint: "Each page becomes a single picture: nothing left to select or edit." },
+        ]}
+        onChange={(v) => set({ asImages: v === "image" })}
+      />
+      {o.asImages ? (
+        <Segmented
+          label="Image quality"
+          value={o.dpi}
+          options={[
+            { value: 150, label: "150 dpi", hint: "Smaller file" },
+            { value: 200, label: "200 dpi" },
+            { value: 300, label: "300 dpi", hint: "Best for print" },
+          ]}
+          onChange={(dpi) => set({ dpi })}
+        />
+      ) : (
+        <>
+          <Toggle label="Form fields" hint="Answers become part of the page and can't be changed." checked={o.forms} onChange={(forms) => set({ forms })} />
+          <Toggle label="Comments, stamps & drawings" hint="Merged into the page. Links keep working." checked={o.annotations} onChange={(annotations) => set({ annotations })} />
+          <Toggle label="Layers" hint="Visible layers merge into the page; hidden ones are dropped." checked={o.layers} onChange={(layers) => set({ layers })} />
+          <Toggle label="Remove scripts" checked={o.scripts} onChange={(scripts) => set({ scripts })} />
+        </>
+      )}
     </>
   ),
   run: async (files, o, progress) => {
+    const { flattenInBrowser } = await import("@/lib/tools/processors/flattenBrowser");
     let fields = 0;
     let annots = 0;
+    let layers = 0;
+    let images = 0;
     const out = await eachFile(files, progress, async (f) => {
-      const r = await (await pages()).flattenPdf(f.bytes, o);
+      const r = await flattenInBrowser(f.bytes, o, (m, x) => progress(files.length > 1 ? `${f.name}: ${m}` : m, x));
       fields += r.fields;
       annots += r.annotations;
+      layers += r.layers;
+      images += r.imagePages;
       return pdfOut(derived(f.name, "flattened"), r.bytes);
     });
-    return { files: out, summary: `${fields} form field${fields === 1 ? "" : "s"} and ${annots} annotation${annots === 1 ? "" : "s"} flattened.` };
+    const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+    if (o.asImages) return { files: out, summary: `${plural(images, "page")} flattened into single images.` };
+    const parts = [plural(fields, "form field"), plural(annots, "annotation")];
+    if (layers) parts.push(plural(layers, "layer"));
+    const note = images ? ` ${plural(images, "page")} with hidden layers became images, so they look exactly as before.` : "";
+    return { files: out, summary: `${parts.join(", ").replace(/, ([^,]*)$/, " and $1")} flattened.${note}` };
   },
 };
 
