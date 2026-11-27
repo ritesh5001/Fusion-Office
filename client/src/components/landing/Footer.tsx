@@ -173,18 +173,14 @@ export function Footer() {
           </a>
         </p>
         <p className="group inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-[14px] text-fg-muted shadow-[0_0_24px_-8px_rgb(139_124_246/0.6)] transition-shadow duration-200 hover:shadow-[0_0_28px_-6px_rgb(205_245_100/0.45)]">
-          Made with
-          <svg viewBox="0 0 24 24" className="fo-heartbeat h-4 w-4 fill-[#ff5a6e] drop-shadow-[0_0_6px_rgb(255_90_110/0.7)]" role="img" aria-label="love">
-            <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.2 0 3.6 1.2 4.4 2.5.8-1.3 2.2-2.5 4.4-2.5 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z" />
-          </svg>
-          by
+          Developed by
           <a
-            href="https://nextgenfusion.in"
+            href="https://www.nextgenfusiontech.com/"
             target="_blank"
             rel="noopener"
             className="bg-[linear-gradient(90deg,#b6adff,#cdf564)] bg-clip-text font-bold tracking-[-0.01em] text-transparent transition-[filter] duration-200 hover:brightness-125"
           >
-            NextGen Fusion
+            NextGen Fusion Tech
           </a>
         </p>
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
