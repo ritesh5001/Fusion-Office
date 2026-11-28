@@ -154,13 +154,13 @@ export function ComingSoon({ launchAt, serverNow }: { launchAt: number; serverNo
       <footer className="flex flex-col items-center gap-3 border-t border-line px-4 py-5 text-[13px] text-fg-subtle sm:flex-row sm:justify-between sm:px-8">
         <p>
           © {new Date(launchAt).getFullYear()} Fusion Office ·{" "}
-          <a href="https://nextgenfusion.in" target="_blank" rel="noopener" className="font-medium text-fg-muted hover:text-fg">
-            nextgenfusion.in
+          <a href="https://www.nextgenfusiontech.com" target="_blank" rel="noopener" className="font-medium text-fg-muted hover:text-fg">
+            nextgenfusiontech.com
           </a>
         </p>
         <p className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-[14px] text-fg-muted">
           Made with <Heart className="fo-heartbeat h-4 w-4 fill-[#ff5a6e] text-[#ff5a6e]" aria-label="love" /> by
-          <a href="https://nextgenfusion.in" target="_blank" rel="noopener" className="bg-[linear-gradient(90deg,#b6adff,#cdf564)] bg-clip-text font-bold text-transparent">
+          <a href="https://www.nextgenfusiontech.com" target="_blank" rel="noopener" className="bg-[linear-gradient(90deg,#b6adff,#cdf564)] bg-clip-text font-bold text-transparent">
             NextGen Fusion
           </a>
         </p>
