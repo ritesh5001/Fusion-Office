@@ -327,7 +327,7 @@ export default function HowWeBuiltIt() {
               </ul>
               <p className="mt-5 text-[16px] leading-[1.75] text-fg-muted">
                 Fusion Office is built and run by{" "}
-                <a href="https://nextgenfusion.in" target="_blank" rel="noopener" className="font-medium text-fg underline decoration-line-strong underline-offset-4 hover:decoration-brand-400">
+                <a href="https://www.nextgenfusiontech.com" target="_blank" rel="noopener" className="font-medium text-fg underline decoration-line-strong underline-offset-4 hover:decoration-brand-400">
                   NextGen Fusion
                 </a>
                 . No account is required, nothing is added to your files, and you can use every tool as often as you need within fair-use limits.
