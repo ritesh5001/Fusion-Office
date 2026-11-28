@@ -10,7 +10,7 @@ const SITE = (process.env.PUBLIC_SITE_URL || "https://fusionoffice.online").repl
 
 export const mailEnabled = () => !!process.env.RESEND_API_KEY;
 const from = () => process.env.MAIL_FROM || "Fusion Office <onboarding@resend.dev>";
-const replyTo = () => process.env.MAIL_REPLY_TO || "contact@nextgenfusion.in";
+const replyTo = () => process.env.MAIL_REPLY_TO || "contact@nextgenfusiontech.com";
 
 export interface Mail {
   to: string;
