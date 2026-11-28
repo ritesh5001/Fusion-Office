@@ -89,7 +89,7 @@ export default function Settings() {
       <CoffeeCard />
 
       <View style={{ marginTop: 28, alignItems: "center", gap: 10 }}>
-        <PressScale accessibilityRole="link" accessibilityLabel="Made with love by NextGen Fusion" onPress={() => Linking.openURL("https://nextgenfusion.in")} style={{ flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 99, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.04)", paddingHorizontal: 16, paddingVertical: 9, shadowColor: C.brand500, shadowOpacity: 0.4, shadowRadius: 14 }}>
+        <PressScale accessibilityRole="link" accessibilityLabel="Made with love by NextGen Fusion" onPress={() => Linking.openURL("https://www.nextgenfusiontech.com")} style={{ flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 99, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.04)", paddingHorizontal: 16, paddingVertical: 9, shadowColor: C.brand500, shadowOpacity: 0.4, shadowRadius: 14 }}>
           <T style={{ fontSize: 14, color: C.fgMuted }}>Made with</T>
           <Heart size={15} color={C.heart} fill={C.heart} />
           <T style={{ fontSize: 14, color: C.fgMuted }}>by</T>
