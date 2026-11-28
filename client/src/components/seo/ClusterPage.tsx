@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { serpDescription, serpTitle } from "@/lib/seo/serp";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { SiteShell } from "../site/SiteShell";
 import { ToolTile } from "../tools/icons";
@@ -14,7 +15,8 @@ const toolUrl = (t: ToolDef) => `/tools/${t.slug}`;
 
 export function clusterMetadata(id: ClusterId) {
   const c = clusterById(id);
-  return pageMetadata({ title: `${c.title} | Fusion Office`, description: c.description, path: c.path });
+  // AI tools have fair-use limits, so that page says "Free" instead of "Unlimited".
+  return pageMetadata({ title: serpTitle(c.title, "Fusion Office"), description: serpDescription(c.description, id !== "ai-pdf-tools"), path: c.path });
 }
 
 function sectionTools(s: (typeof CLUSTERS)[number]["sections"][number]) {

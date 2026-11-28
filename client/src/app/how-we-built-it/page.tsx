@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { serpDescription } from "@/lib/seo/serp";
 import Link from "next/link";
 import { ArrowRight, Cpu, HeartHandshake, Server, ShieldCheck, Sparkles } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -14,7 +15,7 @@ const TITLE = "How Fusion Office Is Built: Tech Stack, Privacy and Why It's Free
 const DESCRIPTION =
   "The engineering behind Fusion Office: why most PDF, Office and image tools run inside your browser, the open-source libraries we use, what the server does, how files are protected, and how that keeps every tool free.";
 
-export const metadata: Metadata = pageMetadata({ title: `${TITLE} | Fusion Office`, description: DESCRIPTION, path: PATH, type: "article", modifiedTime: CONTENT_UPDATED });
+export const metadata: Metadata = pageMetadata({ title: `${TITLE} | Fusion Office`, description: serpDescription(DESCRIPTION, false), path: PATH, type: "article", modifiedTime: CONTENT_UPDATED });
 
 const ready = TOOLS.filter((t) => t.status === "ready");
 const count = (runs: string) => ready.filter((t) => t.runs === runs).length;

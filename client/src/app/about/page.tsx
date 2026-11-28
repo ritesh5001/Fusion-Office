@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { serpDescription } from "@/lib/seo/serp";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Code2, Gift, Handshake, MapPin, ShieldCheck, Sparkles } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -12,7 +13,7 @@ const PATH = "/about";
 const DESCRIPTION =
   "Fusion Office is built and run by the NextGen Fusion team, a small web and product team in Lucknow and Mumbai. Learn why we made a free, private workspace for PDFs, Office files and images.";
 
-export const metadata: Metadata = pageMetadata({ title: "About Us: The NextGen Fusion Team Behind Fusion Office", description: DESCRIPTION, path: PATH });
+export const metadata: Metadata = pageMetadata({ title: "About Us: The NextGen Fusion Team Behind Fusion Office", description: serpDescription(DESCRIPTION, false), path: PATH });
 
 const VALUES = [
   { icon: ShieldCheck, title: "Your files are yours", text: "Most tools run on your own device, so your documents never leave it. Privacy is how the product is built, not a setting." },

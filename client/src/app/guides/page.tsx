@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { serpDescription, serpTitle } from "@/lib/seo/serp";
 import { ArrowRight } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
@@ -10,8 +11,8 @@ import { breadcrumbs } from "@/lib/seo/jsonld";
 import { absoluteUrl, pageMetadata } from "@/lib/seo/site";
 
 export const metadata = pageMetadata({
-  title: "PDF, Document & Image How-To Guides | Fusion Office",
-  description: "Step-by-step guides to compressing, merging, splitting, converting, editing, signing, protecting and redacting PDFs, and reducing image file size.",
+  title: serpTitle("PDF, Document & Image How-To Guides", "Fusion Office"),
+  description: serpDescription("Step-by-step guides to compressing, merging, splitting, converting, editing, signing, protecting and redacting PDFs, and reducing image file size.", true),
   path: "/guides",
 });
 

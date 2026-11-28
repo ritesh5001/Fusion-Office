@@ -5,7 +5,8 @@ import { ToolClient } from "@/components/tools/ToolClient";
 import { AppLauncher } from "@/components/tools/AppLauncher";
 import { TOOLS, toolBySlug, type ToolDef } from "@/lib/tools/registry";
 import { contentFor, isIndexable } from "@/lib/seo/toolContent";
-import { pageMetadata } from "@/lib/seo/site";
+import { SITE_NAME, pageMetadata } from "@/lib/seo/site";
+import { serpDescription, serpTitle } from "@/lib/seo/serp";
 import { VIEWER_ACCEPT } from "@/lib/viewer/detect";
 import { VIEWER_PRESETS } from "@/lib/viewer/presets";
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const tool = toolBySlug((await params).slug);
   if (!tool) return {};
   const c = contentFor(tool);
-  return pageMetadata({ title: `${c.title} | Fusion Office`, description: c.description, path: `/tools/${tool.slug}`, noindex: !isIndexable(tool) });
+  return pageMetadata({ title: serpTitle(c.title, SITE_NAME), description: serpDescription(c.description, tool.runs === "browser"), path: `/tools/${tool.slug}`, noindex: !isIndexable(tool) });
 }
 
 /** Editors run full-screen elsewhere; their tool page starts them, with a file or without. */

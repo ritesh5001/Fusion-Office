@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { serpDescription } from "@/lib/seo/serp";
 import { BookOpen, Coffee, HandHeart, Heart, MessageCircleHeart, ShoppingBag, Smile, Sprout, Users } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { CoffeeButton } from "@/components/site/Coffee";
@@ -12,7 +13,7 @@ const PATH = "/pay-it-forward";
 const DESCRIPTION =
   "Want to support Fusion Office? Help someone today and share the story with us, or buy us a coffee. Every act of kindness counts as your contribution.";
 
-export const metadata: Metadata = pageMetadata({ title: "Pay It Forward: Support Fusion Office by Helping Someone", description: DESCRIPTION, path: PATH });
+export const metadata: Metadata = pageMetadata({ title: "Pay It Forward: Support Fusion Office by Helping Someone", description: serpDescription(DESCRIPTION, false), path: PATH });
 
 const STEPS = [
   { icon: HandHeart, title: "Help someone today", text: "A stranger, a neighbour, a classmate, anyone. Big or small, it counts the same to us." },

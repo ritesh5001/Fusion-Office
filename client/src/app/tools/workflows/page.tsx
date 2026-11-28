@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { serpDescription, serpTitle } from "@/lib/seo/serp";
 import { TOOL_CONTENT } from "@/lib/seo/toolContent";
 import { pageMetadata } from "@/lib/seo/site";
 import { ToolLayout } from "@/components/tools/ToolLayout";
 import { ToolClient } from "@/components/tools/ToolClient";
 
 const c = TOOL_CONTENT.workflows;
-export const metadata: Metadata = pageMetadata({ title: `${c.title} | Fusion Office`, description: c.description, path: "/tools/workflows" });
+export const metadata: Metadata = pageMetadata({ title: serpTitle(c.title, "Fusion Office"), description: serpDescription(c.description, true), path: "/tools/workflows" });
 
 export default function WorkflowsPage() {
   return (

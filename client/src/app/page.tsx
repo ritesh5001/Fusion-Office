@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { serpDescription, serpTitle } from "@/lib/seo/serp";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { HomeWorkspace } from "@/components/home/HomeWorkspace";
@@ -15,8 +16,8 @@ import { SITE_DESCRIPTION, TOOL_COUNT, pageMetadata } from "@/lib/seo/site";
 export const revalidate = 1800;
 
 export const metadata = pageMetadata({
-  title: "Fusion Office – Free Online PDF, Office & Image Tools",
-  description: `Free online tools to edit, compress, merge, split, convert and sign PDFs, edit Word, Excel and PowerPoint files, and compress or resize images. ${TOOL_COUNT} tools, no sign-up, most run privately in your browser.`,
+  title: serpTitle("Fusion Office – Free Online PDF, Office & Image Tools", "Fusion Office"),
+  description: serpDescription(`Free online tools to edit, compress, merge, split, convert and sign PDFs, edit Word, Excel and PowerPoint files, and compress or resize images. ${TOOL_COUNT} tools, no sign-up, most run privately in your browser.`, false),
   path: "/",
 });
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { serpDescription, serpTitle } from "@/lib/seo/serp";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Lightbulb } from "lucide-react";
@@ -27,7 +28,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const g = guideBySlug((await params).slug);
   if (!g) return {};
-  return pageMetadata({ title: `${g.title} | Fusion Office`, description: g.description, path: `/guides/${g.slug}`, type: "article", publishedTime: g.published, modifiedTime: g.updated });
+  const unlimited = toolBySlug(g.tools[0] ?? "")?.runs === "browser";
+  return pageMetadata({ title: serpTitle(g.title, "Fusion Office"), description: serpDescription(g.description, unlimited), path: `/guides/${g.slug}`, type: "article", publishedTime: g.published, modifiedTime: g.updated });
 }
 
 const fmt = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

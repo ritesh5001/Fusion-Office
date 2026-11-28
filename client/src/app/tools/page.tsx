@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { serpDescription, serpTitle } from "@/lib/seo/serp";
 import { SiteShell } from "@/components/site/SiteShell";
 import { ToolsHub } from "@/components/tools/ToolsHub";
 import { TOOLS } from "@/lib/tools/registry";
 import { TOOL_COUNT, pageMetadata } from "@/lib/seo/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: `All ${TOOL_COUNT} Free Online Tools – PDF, Office & Image | Fusion Office`,
-  description: "The full Fusion Office catalogue: merge, split, compress, convert, edit, sign, protect and redact PDFs, edit Word, Excel and PowerPoint files, and compress, resize and convert images.",
+  title: serpTitle(`All ${TOOL_COUNT} Free Online Tools – PDF, Office & Image`, "Fusion Office"),
+  description: serpDescription("The full Fusion Office catalogue: merge, split, compress, convert, edit, sign, protect and redact PDFs, edit Word, Excel and PowerPoint files, and compress, resize and convert images.", false),
   path: "/tools",
 });
 
