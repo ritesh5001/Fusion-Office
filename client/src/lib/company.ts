@@ -1,12 +1,12 @@
 /**
  * NextGen Fusion, the team that builds and runs Fusion Office. Details come
- * from nextgenfusion.in (About and Contact pages). Team members are not named
+ * from nextgenfusiontech.com (About and Contact pages). Team members are not named
  * on this site on purpose.
  */
 export const COMPANY = {
   name: "NextGen Fusion",
-  url: "https://www.nextgenfusion.in",
-  email: "contact@nextgenfusion.in",
+  url: "https://www.nextgenfusiontech.com",
+  email: "contact@nextgenfusiontech.com",
   phone: { display: "+91 73482 28167", tel: "+917348228167" },
   whatsapp: "https://wa.me/917348228167",
   instagram: "https://www.instagram.com/nextgenfusion.devs/",
