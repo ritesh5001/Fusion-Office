@@ -76,7 +76,7 @@ export default function AboutPage() {
                 Contact us <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <a href={COMPANY.url} target="_blank" rel="noopener" className="btn btn-secondary btn-lg">
-                Visit nextgenfusion.in <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                Visit nextgenfusiontech.com <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
           </div>
