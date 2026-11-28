@@ -50,7 +50,7 @@ export function parseStory(body: unknown) {
 const save = (parse: typeof parseContact, thanks: typeof contactThanks) =>
   async (req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) => {
     try {
-      if (!dbEnabled) throw new HttpError(503, "This form isn't available right now. Please email contact@nextgenfusion.in.");
+      if (!dbEnabled) throw new HttpError(503, "This form isn't available right now. Please email contact@nextgenfusiontech.com.");
       const data = parse(req.body);
       await prisma.feedback.create({ data: { ...data, page: null, userAgent: req.get("user-agent")?.slice(0, 300) ?? null } });
       // Don't make the person wait for the email; it's a courtesy, not part of saving.
