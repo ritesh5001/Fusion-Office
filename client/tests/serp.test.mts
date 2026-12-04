@@ -1,7 +1,7 @@
 // Search-result titles and descriptions for tool pages.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { serpDescription, serpTitle } from "../src/lib/seo/serp.ts";
+import { serpDescription, serpTitle, toolSerpTitle } from "../src/lib/seo/serp.ts";
 import { TOOLS } from "../src/lib/tools/registry.ts";
 import { contentFor } from "../src/lib/seo/toolContent.ts";
 import { liveGuides } from "../src/lib/seo/guides.ts";
@@ -12,6 +12,12 @@ test("title gets the longest trust tag that fits", () => {
   assert.equal(serpTitle("Thumbmark Maker – Thumb Impression to Transparent PNG", "Fusion Office"), "Thumbmark Maker – Thumb Impression to Transparent PNG | No Ads");
   const long = "A".repeat(62);
   assert.equal(serpTitle(long, "Fusion Office"), long);
+});
+
+test("tool titles carry the full tag", () => {
+  assert.equal(toolSerpTitle("Thumbmark Maker – Thumb Impression to Transparent PNG", true), "Thumbmark Maker | No Ads, No Sign-up, Unlimited");
+  assert.equal(toolSerpTitle("Chat with PDF – Ask Questions and Get Answers", false), "Chat with PDF | No Ads, No Sign-up, Free");
+  assert.equal(toolSerpTitle("Remove Annotations from PDF Online", true), "Remove Annotations from PDF | No Ads, No Sign-up, Unlimited");
 });
 
 test("description leads with the trust line and doesn't repeat sign-up", () => {
@@ -34,9 +40,10 @@ test("every guide and category snippet is clean", () => {
 test("every tool's search snippet is clean", () => {
   for (const t of TOOLS) {
     const c = contentFor(t);
-    const title = serpTitle(c.title, "Fusion Office");
+    const title = toolSerpTitle(c.title, t.runs === "browser");
     const d = serpDescription(c.description, t.runs === "browser");
-    assert.ok(title.length <= 69, `${t.slug}: title too long`);
+    assert.ok(title.length <= 65, `${t.slug}: title too long: ${title}`);
+    assert.match(title, t.runs === "browser" ? / \| No Ads, No Sign-up, Unlimited$/ : / \| No Ads, No Sign-up, Free$/, t.slug);
     assert.equal((d.match(/sign-?up/gi) ?? []).length, 1, `${t.slug}: ${d}`);
     assert.doesNotMatch(d, /\.\.|,\.|,$|\s,/, `${t.slug}: ${d}`);
     if (t.runs !== "browser") assert.doesNotMatch(d, /Unlimited/, t.slug);

@@ -22,6 +22,35 @@ export function serpTitle(title: string, brand: string): string {
   return branded.length <= TITLE_MAX ? branded : title;
 }
 
+/** The full tag on every tool title: "Unlimited" only where it's true (AI and server tools have fair-use limits). */
+export const toolTitleTag = (unlimited: boolean) => ` | No Ads, No Sign-up, ${unlimited ? "Unlimited" : "Free"}`;
+
+/**
+ * Tool page title: the main keyword phrase (the part before " – ") followed
+ * by the full trust tag, so it shows in the blue link of every result.
+ * The rest of the written title ("Thumb Impression to Transparent PNG")
+ * would push the tag past Google's cut-off, so it's left to the description.
+ * A long phrase loses a trailing "Online"/"Free" first, which the tag implies.
+ */
+/** Shorter keyword phrases for the few tool names too long to sit next to the tag. */
+const SHORT_HEADS: Record<string, string> = {
+  "Split PDF by Blank Pages or QR Codes": "Split PDF by Blank Page or QR",
+  "Compress PDF to 100 KB, 200 KB or 1 MB Online": "Compress PDF to 100 KB or 200 KB",
+  "Scan to PDF with Your Phone Camera": "Scan to PDF with Phone Camera",
+  "ID Card Front and Back on One Page PDF": "ID Card Front & Back on One Page",
+  "Bank Statement PDF to Excel Converter": "Bank Statement PDF to Excel",
+  "Digitally Sign PDF with DSC Certificate (.pfx / .p12) Online": "Sign PDF with DSC (.pfx/.p12)",
+  "Photo & Signature Resizer for SSC, UPSC, IBPS, NEET Forms": "Exam Photo & Signature Resizer",
+};
+
+export function toolSerpTitle(title: string, unlimited: boolean): string {
+  const tag = toolTitleTag(unlimited);
+  let head = title.split(/ – | — | \| /)[0].trim();
+  head = SHORT_HEADS[head] ?? head;
+  if ((head + tag).length > TITLE_MAX) head = head.replace(/(\s+(Online|Free))+$/i, "");
+  return head + tag;
+}
+
 const NO_SIGNUP = String.raw`no sign-?up(?: needed| required)?`;
 
 /**
