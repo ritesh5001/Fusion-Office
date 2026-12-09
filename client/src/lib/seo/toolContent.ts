@@ -8,6 +8,7 @@ import { IMAGE, OFFICE } from "./content/image-office";
 import { WAVE3 } from "./content/wave3";
 import { WAVE4 } from "./content/wave4";
 import { VIEWERS } from "./content/viewers";
+import { UTILITIES } from "./content/utilities";
 
 export type { ToolSeo };
 
@@ -37,6 +38,7 @@ export const TOOL_CONTENT: Record<string, ToolSeo> = {
   ...WAVE3,
   ...WAVE4,
   ...VIEWERS,
+  ...UTILITIES,
 };
 
 export function contentFor(tool: Pick<ToolDef, "slug" | "name" | "description">): ToolSeo {

@@ -1,0 +1,333 @@
+# Fusion Office: tools expansion plan (566-tool parity with JellyKit)
+
+Research date: 9 Dec 2026. Source: https://jellykit.net/all-tools/ and its 13 category pages.
+Full per-tool data:
+
+- [tools-expansion-coverage.csv](tools-expansion-coverage.csv): all 566 JellyKit tools, each marked `have` / `partial` / `new` with the Fusion equivalent.
+- [tools-expansion-map.csv](tools-expansion-map.csv): the 486 tools to build, each with its phase, layout type and engine.
+
+## 1. Summary
+
+| | Count |
+| --- | --- |
+| JellyKit tools | **566** (100 images, 61 PDF, 41 data, 149 developer, 75 text, 49 design, 3 career, 18 files, 93 utilities, 37 business, 34 social, 38 security, 42 media; many tools sit in two categories) |
+| Already in Fusion (same tool) | **80** |
+| Partial (Fusion already has the engine; the tool needs its own page or mode) | **59** |
+| Net new | **427** |
+| **To build** | **486 tool pages** from **66 shared engines** and **8 page layouts** |
+| Fusion after the plan | **~640 tools** (155 today + 486), **~650** with the India extras in Phase 2 |
+
+Where the gap is, by JellyKit's primary category:
+
+| Category | Total | Have | Partial | New |
+| --- | --- | --- | --- | --- |
+| PDF | 58 | 41 | 17 | 0 |
+| Images | 100 | 23 | 25 | 52 |
+| Developer | 121 | 1 | 1 | 119 |
+| Utilities (calculators, converters, timers) | 80 | 3 | 3 | 74 |
+| Text | 54 | 4 | 4 | 46 |
+| Data | 41 | 1 | 1 | 39 |
+| Media (audio, video) | 35 | 0 | 0 | 35 |
+| Design | 21 | 0 | 0 | 21 |
+| Business | 20 | 4 | 5 | 11 |
+| Social | 16 | 0 | 0 | 16 |
+| Files | 12 | 3 | 3 | 6 |
+| Security | 8 | 0 | 0 | 8 |
+
+**Takeaway:** Fusion's PDF and Office tools already match or beat JellyKit's. The work is a new "everyday utilities" layer: developer, text, data, calculators, media, design and social.
+
+## 2. The approach: build engines, publish many tool pages from each
+
+JellyKit's 566 tools aren't 566 separate programs. For example, `camel-case`, `snake-case`, `kebab-case` and 10 more are one case-conversion function with a preset. Fusion already uses this pattern: 15 viewer pages share one viewer through `?v=<slug>` presets, and quotation, proforma and challan share `GstInvoiceTool kind=…`.
+
+So each phase builds a few **engines** (pure TypeScript logic, unit-tested, no UI) and publishes many **presets** (registry entries, each with its own URL, title, defaults and SEO content).
+
+```
+engine (lib/tools/engines/case.ts)          one tested function
+  └─ layout (TextShell)                      one shared page component
+       └─ presets (registry + content)       13 indexable tool pages
+           camel-case, snake-case, kebab-case, title-case, slug-generator…
+```
+
+The engines with the most presets: pixel effects (21 tools), encoders (21), math (21), CSS studio (18), format (17), and finance, date, CSV, random and business calculators (14 each).
+
+## 3. Information architecture
+
+### 3.1 Categories (registry `Category`)
+
+Keep Fusion's 10 categories and add 9. These are also the hub pages and sidebar groups.
+
+| New category id | Label | Hub page | Approx. tools |
+| --- | --- | --- | --- |
+| `developer` | Developer tools | `/developer-tools` | 95 |
+| `text` | Text tools | `/text-tools` | 60 |
+| `data` | Data & CSV | `/data-tools` | 45 |
+| `calculator` | Calculators | `/calculators` | 85 (+ India extras) |
+| `utility` | Everyday utilities (timers, random, QR, barcode) | `/utilities` | 25 |
+| `design` | Design & CSS | `/design-tools` | 35 |
+| `media` | Audio & video | `/audio-video-tools` | 37 |
+| `social` | Social media | `/social-media-tools` | 16 |
+| `files` | Files & privacy | `/file-tools` | 20 |
+
+Existing `image`, `security`, `office` and the PDF categories absorb the image, security, business-document and PDF-inspector additions.
+
+### 3.2 Navigation (JellyKit is good here; match it with your own design)
+
+- **Left sidebar on `/tools`** with category counts, Recent and Favorites (both in `localStorage`, never sent anywhere).
+- **⌘K / Ctrl+K command palette** for search across 640 tools. Extend `lib/tools/search.ts` with keywords and synonyms ("emi" → EMI calculator, "jwt" → token decoder).
+- **Breadcrumbs** on every tool page: Fusion › Developer tools › Regex tester.
+- **Star / Save** button on each tool (favourites).
+- **Mega menu** (`components/landing/ToolsMenu.tsx`): show top tools per new category, not all 640.
+- **Pipelines**: JellyKit has 3. Fusion already has Workflows for PDFs; extend them to images and text later (Phase 7).
+
+### 3.3 URLs and slugs
+
+- Keep `/tools/<slug>`. Use JellyKit's generic slugs where they read naturally (`emi-calculator`, `json-formatter`), but follow Fusion's existing verb-first style for image tools (`compress-image` already exists, so there's no `image-compress`).
+- One clash: `blur-image`. Fusion's version blurs selected areas; JellyKit's blurs the whole image. Add "whole image" as a mode of the existing tool, not a new slug.
+- Calculators keep their inputs in the URL hash (`#p=500000&r=8.5&n=60`), so a result can be bookmarked or shared and still never reaches the server.
+
+## 4. Page layout
+
+### 4.1 What every tool page has (`ToolLayout`, extended)
+
+```
+┌────────────────────────────────────────────────────────────────────┐
+│ Breadcrumb: Fusion › Calculators › EMI calculator   ☆ Save  Share  │
+│ H1: EMI Calculator: monthly payment and amortisation               │
+│ One-line promise                                                   │
+│ ┌ Trust strip ───────────────────────────────────────────────────┐ │
+│ │ Runs on this device · 0 bytes uploaded · No sign-in · Engine:… │ │
+│ └────────────────────────────────────────────────────────────────┘ │
+│ ┌ TOOL (one of the 8 layouts below) ─────────────────────────────┐ │
+│ │                                                                │ │
+│ └────────────────────────────────────────────────────────────────┘ │
+│ Quick answer (2 to 3 sentences, written so AI search can quote it) │
+│ How to use (steps) · Formula / how it works · Examples             │
+│ FAQ (FAQPage schema) · Related tools (6 to 8) · Guides             │
+└────────────────────────────────────────────────────────────────────┘
+```
+
+JellyKit's "Inspection tag · Verified locally" box is part of its brand. Fusion keeps its own trust strip and wording. Write all descriptions, FAQs and guides fresh; copy the tool list, never their text.
+
+### 4.2 The 8 layout types
+
+| Layout | Tools | Used for | Key elements |
+| --- | --- | --- | --- |
+| **TextShell** | 145 | Encoders, formatters, case, line tools, extractors, data converters, JWT, URL tools | Input editor (paste / drop file / sample), live output (no Run button for fast transforms), options bar, Copy / Download / Swap (input ⇄ output), error with line and column, character and line counts |
+| **FileShell** (existing `ToolRunner`) | 112 | Image effects and conversions, icons, GIF, audio, video, file tools | Dropzone, batch list, options, before/after preview, ZIP download. Add: live preview, "Try sample file" |
+| **CalcShell** | 88 | Finance, maths, units, dates, business, network | Labelled number inputs with units (₹, %, years), result cards, formula block, breakdown table (amortisation, schedule), chart, URL-hash sharing, Indian number grouping (lakh / crore) |
+| **StudioShell** | 69 | CSS generators, social image maker, mockups, CSV studio, playgrounds, business documents | Split view: controls panel, live canvas or preview, code / export tab (CSS, Tailwind, PNG, PDF) |
+| **GeneratorShell** | 35 | Passwords, UUIDs, mock data, lorem, barcodes, textures, gitignore | Options, "Generate" with re-roll, quantity, copy-all, download (TXT / CSV / JSON / PNG), entropy or strength meter where it applies |
+| **LiveShell** | 16 | Timers, stopwatch, metronome, tone generators, recorders, webcam, QR scanner, keyboard tester | Big display, start / pause / reset, permission prompt explainer, full-screen mode, keyboard shortcuts |
+| **InspectorShell** | 14 | EXIF, PDF structure / fonts / version, HAR analyzer, file inspector | Dropzone, then a report of key-value cards, tables and warnings, plus "fix it" links (EXIF viewer → EXIF remover) |
+| **ReferenceShell** | 7 | HTTP status, MIME types, headers, git commands, ASCII table, user agent | Searchable, filterable table, with copy on each row |
+
+Wireframes:
+
+```
+TextShell                                   CalcShell
+┌ options: [mode ▾] [indent 2 ▾] [x] sort ┐  ┌ inputs ───────────┐┌ results ───────────┐
+├ input ──────────────┬ output ───────────┤  │ Loan amount ₹     ││ EMI  ₹10,624 / mo   │
+│ {"a":1,"b":[1,2]}   │ {                 │  │ Rate % p.a.       ││ Interest ₹1,37,440  │
+│                     │   "a": 1,         │  │ Tenure  [yrs|mo]  ││ Total    ₹6,37,440  │
+│ Paste · Drop · Try  │   …               │  │ [Reset] [Share]   │├ chart (pie / bars) ─┤
+│ sample              │ Copy  Download  ⇄ │  └───────────────────┘├ amortisation table ─┤
+└ Ln 1, Col 12 · 18 chars ────────────────┘                        └ formula ───────────┘
+
+StudioShell                                 FileShell (existing, extended)
+┌ controls ─────┬ live preview ──────────┐  ┌ drop files ─────────────────────────┐
+│ angle  [===]  │                        │  │ options       │ before │ after     │
+│ stops  + ─    │    (gradient / card /  │  │ [effect ▾]    │        │           │
+│ type  linear▾ │     social canvas)     │  │ strength [==] │        │           │
+├───────────────┴────────────────────────┤  ├ files: a.jpg ✓ b.jpg ✓  [ZIP ↓]     │
+│ CSS | Tailwind | PNG   [Copy]          │  └─────────────────────────────────────┘
+```
+
+## 5. Technical foundation (Phase 0, required before adding tools)
+
+These are problems in today's code that 486 more tools would make serious.
+
+1. **Load each tool's code only on its own page.** `components/tools/specs.tsx` imports every `*Specs.tsx` file into one `SPECS` map, so every tool page ships every tool's options code. Replace it with a loader per slug:
+   ```ts
+   // lib/tools/loaders.ts
+   export const LOADERS: Record<string, () => Promise<ToolSpec<never>>> = {
+     "json-formatter": () => import("@/components/tools/text/format").then(m => m.preset("json-formatter")),
+     …
+   };
+   ```
+   `ToolClient` awaits the loader with `next/dynamic` / `React.lazy`. Engines stay in `lib/tools/engines/*` and are imported only by their own shell.
+2. **Registry metadata.** Add `layout: "text" | "file" | "calc" | "studio" | "generator" | "live" | "inspector" | "reference"`, `engine`, `preset` (the defaults to pass), `keywords[]`, and `tags` ("india", "popular"). Split the registry per category (`lib/tools/registry/*.ts`), with a slim client index (slug, name, category, icon, keywords) for search and the hub. The full descriptions stay on the server.
+3. **Shells:** build the 8 layouts in `components/tools/shells/` on top of the existing `controls.tsx` (`Segmented`, `Slider`, `NumberField`…). Add shared parts: `CodeEditor` (a lightweight textarea with line numbers; CodeMirror 6 only for the playgrounds), `CopyButton`, `OutputPane`, `ResultCard`, `BreakdownTable`, `MiniChart` (plain SVG; no chart library for simple pie / bar / line), `SampleButton`, `HashState` (URL-hash sync).
+4. **SEO at scale.** `lib/seo/content/*` today holds hand-written `ToolSeo` per tool. Add a `formula`, `examples` and `faq` field. Keep `isIndexable()` false until a tool has real content, so no thin pages are indexed. Generate `opengraph-image` per category template. Add `SoftwareApplication` + `FAQPage` JSON-LD. 640 URLs still fit in one sitemap (limit 50,000).
+5. **Tests.** Every engine gets golden-value tests in `client/tests/engines/*.test.mts`: EMI against a bank's published table, SHA-256 / Base32 / TOTP against RFC vectors, case conversion edge cases, CSV quoting, timezone DST transitions.
+6. **Performance budget.** A text or calculator tool page should load under 80 KB of JavaScript (gzip). Heavy libraries (Prettier, Faker, SVGO, video and audio engines) load only after the user acts.
+7. **Hub pages** for the 9 new categories, the same pattern as `app/image-tools/page.tsx`.
+
+Effort: **1.5 to 2 weeks.** Done when one tool of each layout type is live, the bundle-size check passes, and `/tools` has the sidebar and ⌘K search.
+
+### Phase 0 status (built on `feat/tools-phase-0`)
+
+| Item | What was built |
+| --- | --- |
+| Per-tool loading | `ToolClient` picks one of: custom tool, widget module (`components/tools/widgets/*`), or spec module, each a separate `next/dynamic` chunk. `specModules.ts` says which module serves each slug; `loadSpec.ts` loads it for the homepage drop flow; `allSpecs.ts` (every spec) is only for Workflows. |
+| Registry | `layout` and `keywords` on `ToolDef`; categories `developer`, `calculator`, `utility`, `design`. Search matches keywords. The registry is not split yet (it is already in the shared bundle through ⌘K); do that when it grows. |
+| Shells | `shells/`: `TextShell`, `CalcShell`, `GeneratorShell`, `LiveShell`, `InspectorShell`, `ReferenceShell`, `StudioShell` (`FileShell` is the existing `ToolRunner`), with shared parts in `parts.tsx` (copy, download, result cards, table with CSV, donut, stacked bars) and `hashState.ts` (URL-hash state). |
+| Engines | `lib/tools/engines/`: `json`, `finance`, `random`, `gradient`; `lib/image/effects.ts`; data in `lib/tools/data/httpStatus.ts`. |
+| Pilots (one per layout) | file: Black and white image · text: JSON formatter · calc: EMI calculator · generator: Password generator · live: Stopwatch · inspector: EXIF viewer · reference: HTTP status codes · studio: CSS gradient generator. |
+| Navigation | Star button on every tool page; ⌘K shows Starred, Recent, then Suggested; `/tools` shows "Starred and recent". Stored in this browser only (`lib/tools/prefs.ts`). |
+| Hubs and SEO | `/developer-tools`, `/calculators`, `/utilities`, `/design-tools`. A hub is `noindex` and left out of the sitemap until it has `MIN_INDEXABLE_TOOLS` (3) ready tools (`lib/seo/clusterTools.ts`). |
+| Tests | `tests/engines.test.mts` (engine golden values) and `tests/specs.test.mts` (every ready tool has exactly one thing to run; indexes match the modules). |
+| Budget | `npm run check:bundle` after `next build`. `/tools/[slug]` first load went from **450 kB to 171 kB** gzip. A new-layout tool adds 13 to 16 kB on its own page. About 105 kB of every page is the Next/React base, so the "80 KB per tool page" target above is met only if read as JS beyond that base. |
+
+Still open: `textSpecs`, `docSpecs` and `photoSpecs` are about 200 kB each and load whole for any of their tools. Split them per tool, or move their heavy libraries behind a run-time `import()`, before Phase 4.
+
+## 6. Phases
+
+Effort assumes one developer working with Claude Code, with tool pages built per engine. Each phase ships to production as it finishes: tools go live as soon as they're built, and become indexable once their content is written.
+
+### Phase 1: Text & developer basics (104 tools, 12 engines, 2 weeks)
+
+Cheapest per tool and high search volume. All TextShell.
+
+| Engine | Tools | Notes / libraries |
+| --- | --- | --- |
+| encode | 21 | Base64, URL, HTML entities, hex, binary, ASCII, octal, Unicode, code points, Base32, ROT13, Morse, number bases, JSON escape. No libraries needed |
+| format | 17 | JSON, XML, YAML, SQL, HTML, CSS, GraphQL, Markdown: format, validate, minify. `sql-formatter`, `js-yaml`, `fast-xml-parser`; Prettier standalone loaded only for HTML / CSS / GraphQL / Markdown |
+| line | 14 | Sort, dedupe, reverse, shuffle, trim, find & replace (with regex), strip HTML, smart quotes, prompt cleaner |
+| case | 13 | camel, Pascal, snake, kebab, CONSTANT, dot, path, lower, UPPER, Title, Sentence, slug |
+| count | 10 | Word, character, sentence, paragraph, line, reading time, duplicate words, repeated phrases, AI token counter (`gpt-tokenizer`, labelled as an estimate) |
+| unicode-style | 9 | Fancy, bold, italic, cursive, strikethrough, upside-down, small caps, bubble text, back to plain |
+| extract | 8 | URLs, emails, phone numbers (India +91 aware), numbers, hashtags, mentions, Markdown links, regex matches |
+| diff | 4 | Text, Markdown, JSON (key-order aware) diff. `diff` (jsdiff) |
+| markdown | 3 | Markdown ⇄ HTML (`marked` already installed, `turndown`), Markdown TOC |
+| regex | 3 | Regex tester with groups and replace, pattern library, regex splitter |
+| lorem, text-redactor | 2 | Text redactor reuses `lib/tools/pii.ts` |
+
+### Phase 2: Calculators & everyday utilities (104 tools, 10 engines, 2 weeks)
+
+Calculators bring a lot of Indian search traffic. Ship **India extras** in this phase too (not on JellyKit): GST calculator, income tax (old vs new regime), HRA, PPF, FD, RD, gratuity, TDS, lakh / crore converter. That's about 10 more tools on the finance engine.
+
+| Engine | Tools | Notes |
+| --- | --- | --- |
+| math | 21 | Percentage, ratio, average, weighted average, prime, GCD/LCM, quadratic, fractions, scientific calculator, Roman numerals, number to words (Indian and international), statistics, standard deviation, percentiles |
+| finance | 14 | EMI, loan, mortgage, SIP, compound / simple interest, CAGR, inflation, ROI, salary, freelance rate, VAT, savings goal, rule of 72. Amortisation table and chart |
+| business-calc | 14 | Margin, markup, break-even, revenue, commission, ROAS, CTR, CPM, CPC, conversion rate, discount, tip, split bill, unit price |
+| date | 14 | Date difference, add days, working days (with an Indian holiday list), timezone, world clock, week number, ISO 8601, Unix timestamp, cron builder (`cronstrue`) |
+| random | 14 | Passwords, passphrases, PINs, UUIDs, nanoid, random strings / hex / Base64 / secrets (`crypto.getRandomValues`), random number, colour, name, picker, dice |
+| unit | 10 | One unit table: length, weight, temperature, speed, area, volume, bytes, px ⇄ rem |
+| life-calc | 9 | BMI, calories, age, pace, fuel cost, electricity bill, screen resolution, aspect ratio, DPI |
+| timer | 4 | Stopwatch, timer, countdown, Pomodoro (LiveShell, Wake Lock API, notification sound) |
+| barcode | 3 | Code 128, EAN, UPC (`jsbarcode`, SVG and PNG export) |
+| qr-scan | 1 | Camera QR scanner (`jsQR` is already installed) |
+
+### Phase 3: Data & developer workbench (81 tools, 13 engines, 2.5 to 3 weeks)
+
+| Engine | Tools | Notes |
+| --- | --- | --- |
+| csv | 14 | One CSV Studio (StudioShell): profile, clean, dedupe, missing values, split / merge columns, sort / filter, validate, chart, delimiter converter, TSV ⇄ CSV. `papaparse`, run in a Web Worker for big files. The 14 presets open the studio on a different tab |
+| data-convert | 14 | CSV ⇄ JSON, YAML ⇄ JSON, TOML ⇄ JSON (`smol-toml`), JSON → TypeScript, JSON Schema, JSONPath (`jsonpath-plus`), CSV / JSON → SQL INSERT, SQL IN clause, Markdown tables, SVG → JSX |
+| devgen | 9 | .gitignore, conventional commits, branch names, semver calculator / parser, robots.txt, JSON-LD schema, .env validator, chmod |
+| crypto | 8 | Hashes (WebCrypto + MD5), JWT decode / inspect / sign, TOTP (`otpauth`), key pair / SSH / RSA keys (WebCrypto + `node-forge`, already installed) |
+| web | 7 | URL parser, URL / UTM cleaner, UTM builder, query string builder / parser, GitHub URL parser |
+| reference | 7 | HTTP status codes, MIME types, headers, git commands, ASCII table, user agent, browser info |
+| http | 6 | cURL ⇄ fetch / axios / HTTPie converters, HTTP client (see risks: CORS) |
+| network | 5 | Subnet / CIDR / IP range / IPv6 / IP converter (`ipaddr.js`) |
+| playground | 3 | HTML / CSS / JS playground (CodeMirror 6, sandboxed iframe; see risks) |
+| seo-preview | 3 | Meta tag / OG previewer, OG image maker, code to image |
+| mock | 3 | Mock data / CSV / JSON (`@faker-js/faker` loaded on demand; Indian names and locales) |
+| har, keyboard | 2 | HAR analyzer (Worker), keyboard tester |
+
+### Phase 4: Image expansion (79 tools, 15 engines, 2.5 to 3 weeks)
+
+Builds on `lib/image/*` (pixels, canvas, encode, matte), which already exists.
+
+| Engine | Tools | Notes |
+| --- | --- | --- |
+| pixel-effects | 21 | Effects pipeline added to `lib/image/pixels.ts`: filters, duotone, posterize, threshold, emboss, edges, sketch, halftone, pixel art, colourise, vignette, grain, sharpen, gamma, hue, solarize, sepia, grayscale, invert, whole-image blur (as a mode of `blur-image`). Live preview, batch, ZIP |
+| transform / convert presets | 18 | Batch rotate / crop / flip, circle crop, rounded corners, borders, WebP / AVIF / BMP / GIF / SVG conversion pages, image → Base64, one-click optimizer |
+| frames | 6 | Screenshot studio, browser / macOS / Windows / phone / laptop mockups (StudioShell; draw your own frame artwork, don't copy JellyKit's) |
+| exif | 5 | EXIF viewer (map preview off by default), metadata remover that strips JPEG APP1 / PNG chunks **without re-encoding** (`exifr` for reading) |
+| texture | 5 | Placeholder images, backgrounds, mesh gradients, patterns, noise |
+| compose, icon, colour, gif | 15 | Split / stitch / sprite sheet; favicon / ICO / app icon sets; colour extractor / palette / colour-blindness preview; GIF maker and frame extractor (`gifenc`, `gifuct-js`) |
+| text-on-image, matte, misc | 8 | Meme, caption, text on image; green screen; signature extractor (reuses `matte.ts`); image compare slider; ASCII art; webcam photo; WebP / AVIF bandwidth calculator |
+
+### Phase 5: Design & social (44 tools, 6 engines, 1.5 to 2 weeks)
+
+| Engine | Tools | Notes |
+| --- | --- | --- |
+| css-studio | 18 | Gradient, box / text shadow, border radius, glassmorphism, neumorphism, neo-brutalism, buttons, blobs, noise, CSS patterns, grid builder, clamp(), type scale, fluid font, viewport, golden ratio. Every one outputs CSS + Tailwind |
+| social-canvas | 11 | One canvas editor with platform presets: Instagram post / story, X post / header, LinkedIn post / banner, YouTube thumbnail / banner, profile picture, resize for any platform. Safe-zone overlays |
+| colour-tools | 5 | Palette generator, colour converter / picker, contrast checker, WCAG matrix, Tailwind shades |
+| social-text | 5 | Character counter per platform, caption / line-break formatter, hashtag formatter, thread splitter |
+| svg, font | 5 | SVG viewer / inspector / optimizer (`svgo` browser build, loaded on demand); font preview and font pairing (`opentype.js`) |
+
+### Phase 6: Audio & video (37 tools, 4 engines, 3 weeks)
+
+The hardest phase. Do it after the cheap tools have built up traffic.
+
+| Engine | Tools | Notes |
+| --- | --- | --- |
+| audio | 15 | Web Audio API + `OfflineAudioContext`: trim, volume, fade, speed, tempo and pitch (`soundtouchjs`), reverse, normalise, remove silence, stereo ⇄ mono, join, convert to WAV, waveform, spectrogram, inspector. MP3 output via `@breezystack/lamejs` |
+| video | 13 | **WebCodecs + `mediabunny`** first (fast, small): trim, crop, resize, rotate, speed, mute, extract audio, convert WebM ⇄ MP4, frames, thumbnails, metadata, video → GIF. `@ffmpeg/ffmpeg` (single-thread core, about 30 MB, downloaded only when needed) as a fallback for browsers or codecs WebCodecs can't handle |
+| tone | 6 | Tone, noise (white / pink / brown), frequency sweep, binaural beats, DTMF, metronome |
+| recorder | 3 | Screen, webcam and voice recorders (`MediaRecorder`; nothing uploaded) |
+
+### Phase 7: Files, privacy, business documents, PDF extras (37 tools, 6 engines, 1.5 to 2 weeks)
+
+| Engine | Tools | Notes |
+| --- | --- | --- |
+| pdf-presets | 9 | PDF → WebP, odd / even pages, duplicate pages, change password, add date, add margins, text → PDF, presentation mode, PDF screenshot. All use existing processors |
+| pdf-inspect | 8 | Size analyzer, structure, page counter, page sizes, version, fonts, colour spaces, word counter. Extends `processors/inspect.ts` |
+| file | 8 | File inspector / type detector / hex viewer, duplicate file finder and folder overview (folder drop, SHA-256 in a Worker), file compare, file size analyzer, ZIP creator (`fflate`, already installed) |
+| biz-doc | 6 | Bill, purchase order, credit note, packing slip, expense report, timesheet → invoice. New `kind`s on `GstInvoiceTool` |
+| vault | 4 | Encrypt / decrypt files and text: AES-256-GCM + PBKDF2 (WebCrypto), with a documented file format |
+| career | 2 | Resume bullet scorer, cover letter audit (rule-based; optional AI rewrite through the existing Groq route) |
+
+This phase also extends **Workflows** to image and text steps (JellyKit's "Pipelines").
+
+## 7. Timeline
+
+| Phase | Scope | Tools | Weeks | Cumulative tools in Fusion |
+| --- | --- | --- | --- | --- |
+| 0 | Foundation: lazy loading, registry, 8 layouts, navigation, ⌘K search, hubs | 8 pilots | 1.5–2 | 163 |
+| 1 | Text & developer basics | 104 | 2 | ~260 |
+| 2 | Calculators & utilities (+ ~10 India extras) | 104 (+10) | 2 | ~375 |
+| 3 | Data & developer workbench | 81 | 2.5–3 | ~455 |
+| 4 | Image expansion | 79 | 2.5–3 | ~535 |
+| 5 | Design & social | 44 | 1.5–2 | ~580 |
+| 6 | Audio & video | 37 | 3 | ~615 |
+| 7 | Files, privacy, business documents, PDF extras | 37 | 1.5–2 | **~650** |
+| | **Total** | **486 (+10)** | **16.5–19 weeks (about 4 to 4.5 months)** | |
+
+**SEO content is the bottleneck, not the code.** About 500 pages each need a quick answer, steps, FAQ and related tools. Plan to write it alongside each phase (Claude drafts, a person reviews), and keep a page `noindex` until its content is checked.
+
+Order rationale: Phases 1 and 2 give the most tools and search traffic for the least risk. Phase 3 serves your developer audience. Phase 4 deepens a category you already rank in. Media comes late because it costs the most and has the most browser differences.
+
+## 8. Definition of done (every tool)
+
+- Engine has unit tests; the tool works offline after the first load.
+- Works at 360 px wide, by keyboard, with visible focus and labelled inputs.
+- Sample input or sample file, a clear empty state, and error messages that say how to fix the problem.
+- Trust strip states where it runs. Nothing leaves the device unless the page says so before the action.
+- Copy / download names follow Fusion's existing pattern (`derived()` / `stem()` in `lib/tools/files.ts`).
+- SEO content written, `related` links set, hub page and sitemap updated, OG image renders.
+- JS budget met (text / calculator pages under 80 KB gzip before user action).
+
+## 9. Risks and decisions
+
+| Risk | Plan |
+| --- | --- |
+| **Bundle size** grows with every tool | Phase 0 loaders per slug; CI check on route chunk sizes |
+| **Thin or duplicate content** across 13 case-converter pages | Each page gets distinct examples and use cases; weak presets become `noindex` modes on one page |
+| **JS playground** runs user code | Sandboxed iframe (`sandbox="allow-scripts"`, no `allow-same-origin`). The site CSP has no `unsafe-eval` in production and a `srcdoc` iframe inherits it, so either serve the playground from a separate sandbox origin or give that route its own CSP |
+| **HTTP client** hits CORS for most APIs | Ship browser-only with a clear CORS explanation. A server proxy would need the `netGuard.ts` SSRF guard, rate limits and a privacy notice, so leave it out of v1 |
+| **Video in Safari** (WebCodecs gaps, memory) | Feature-detect, fall back to ffmpeg.wasm, set file-size limits per device, and say so on the page |
+| **Low-value tools** (dice, binaural beats, DTMF, upside-down text) | Building them is cheap on shared engines; put them at the end of each phase and drop any that don't fit the Fusion Office brand |
+| **Copying** | Copy the tool list, never JellyKit's text, frame artwork, "inspection tag" design or branding |
+| **Mobile app** (`mobile/`) | Expose new categories in the app's tool list once Phase 0 is done; text and calculator tools work in the WebView as they are |
+
+## 10. Later ideas (not in scope)
+
+- Hindi UI (JellyKit offers Hindi, Arabic and Traditional Chinese).
+- An MCP endpoint and `llms.txt` listing Fusion tools, so AI agents can call them (JellyKit has `/api/mcp`).
+- Tool request form feeding a public "coming soon" list (`app/coming-soon` already exists).

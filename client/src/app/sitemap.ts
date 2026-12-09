@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { TOOLS } from "@/lib/tools/registry";
 import { CLUSTERS } from "@/lib/seo/clusters";
+import { isClusterIndexable } from "@/lib/seo/clusterTools";
 import { liveGuides } from "@/lib/seo/guides";
 import { isIndexable } from "@/lib/seo/toolContent";
 import { CONTENT_UPDATED, absoluteUrl } from "@/lib/seo/site";
@@ -24,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     entry("/", 1),
     entry("/tools", 0.8),
-    ...CLUSTERS.map((c) => entry(c.path, 0.9)),
+    ...CLUSTERS.filter((c) => isClusterIndexable(c.id)).map((c) => entry(c.path, 0.9)),
     ...TOOLS.filter(isIndexable).map((t) => entry(`/tools/${t.slug}`, 0.8)),
     entry("/tools/workflows", 0.6),
     entry("/guides", 0.6),

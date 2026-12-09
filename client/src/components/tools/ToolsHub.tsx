@@ -8,6 +8,7 @@ import { CATEGORIES, TOOLS, type Category, type ToolDef } from "@/lib/tools/regi
 import { accepts, appPath, handFiles, toolPath } from "@/lib/tools/handoff";
 import { formatBytes } from "@/lib/tools/files";
 import { matches, queryWords, rank } from "@/lib/tools/search";
+import { useToolPrefs } from "@/lib/tools/prefs";
 import { ToolTile } from "./icons";
 import { Mascot } from "../mascot/Mascot";
 import { CATEGORY_COLOR, CATEGORY_META } from "../site/categories";
@@ -230,6 +231,7 @@ export function ToolsHub({
           </div>
         ) : grouped ? (
           <div className="space-y-10">
+            {!staged?.length && <YourTools />}
             {CATEGORIES.map((c) => {
               const inCat = results.filter((t) => t.category === c.id);
               return inCat.length ? (
@@ -253,6 +255,28 @@ export function ToolsHub({
           <ToolGrid tools={results} staged={staged} />
         )}
       </div>
+    </section>
+  );
+}
+
+/** Starred, then recently opened tools (this browser only); hidden until there are some. */
+function YourTools() {
+  const { starred, recent } = useToolPrefs();
+  const tools = useMemo(() => {
+    const bySlug = new Map(TOOLS.map((t) => [t.slug, t]));
+    return [...new Set([...starred, ...recent])]
+      .map((s) => bySlug.get(s))
+      .filter((t): t is ToolDef => !!t && t.status === "ready")
+      .slice(0, 8);
+  }, [starred, recent]);
+  if (!tools.length) return null;
+  return (
+    <section aria-labelledby="your-tools-title">
+      <h3 id="your-tools-title" className="text-[16px] font-semibold tracking-[-0.01em] text-fg">
+        {starred.length ? "Starred and recent" : "Recently used"}
+        <span className="ml-2 text-[13px] font-normal text-fg-subtle">on this device</span>
+      </h3>
+      <ToolGrid tools={tools} />
     </section>
   );
 }

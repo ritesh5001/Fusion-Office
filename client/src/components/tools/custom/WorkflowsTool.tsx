@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Download, Loader2, Play, Plus, Save, Trash2 } from "lucide-react";
 import { TOOLS, toolBySlug } from "@/lib/tools/registry";
 import { downloadFile, formatBytes, toToolFile, zipFiles, type ToolFile } from "@/lib/tools/files";
-import { SPECS } from "../specs";
+import { SPECS } from "../allSpecs";
 import type { LoadedFile } from "../ToolRunner";
 import { Dropzone } from "../Dropzone";
 import { ToolIcon } from "../icons";

@@ -198,7 +198,7 @@ function hay(t: ToolDef) {
   let h = HAY.get(t);
   if (!h) {
     const name = t.name.toLowerCase();
-    const all = `${name} ${t.description} ${CATEGORIES.find((c) => c.id === t.category)?.label ?? ""}`.toLowerCase();
+    const all = `${name} ${t.description} ${CATEGORIES.find((c) => c.id === t.category)?.label ?? ""} ${(t.keywords ?? []).join(" ")}`.toLowerCase();
     h = { name, all, tokens: all.split(/[^\p{L}\p{N}]+/u).filter((x) => x.length > 2) };
     HAY.set(t, h);
   }

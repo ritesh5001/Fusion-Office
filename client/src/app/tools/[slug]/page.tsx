@@ -52,7 +52,7 @@ function Tool({ tool }: { tool: ToolDef }) {
     const viewer = tool.category === "view";
     return <AppLauncher href={tool.href} {...l} note={viewer ? "The file is read on this device and never uploaded. You can also paste a link to a file in the viewer." : undefined} />;
   }
-  return <ToolClient slug={tool.slug} />;
+  return <ToolClient slug={tool.slug} tool={tool} />;
 }
 
 export default async function ToolPage({ params }: { params: Promise<{ slug: string }> }) {

@@ -5,24 +5,21 @@ import { SiteShell } from "../site/SiteShell";
 import { ToolTile } from "../tools/icons";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { JsonLd } from "./JsonLd";
-import { TOOLS, toolBySlug, type ToolDef } from "@/lib/tools/registry";
+import type { ToolDef } from "@/lib/tools/registry";
 import { CLUSTERS, clusterById, type ClusterId } from "@/lib/seo/clusters";
 import { guideBySlug } from "@/lib/seo/guides";
 import { breadcrumbs, collectionPage, faqPage } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/site";
+import { isClusterIndexable, sectionTools } from "@/lib/seo/clusterTools";
 
 const toolUrl = (t: ToolDef) => `/tools/${t.slug}`;
 
 export function clusterMetadata(id: ClusterId) {
   const c = clusterById(id);
   // AI tools have fair-use limits, so that page says "Free" instead of "Unlimited".
-  return pageMetadata({ title: serpTitle(c.title, "Fusion Office"), description: serpDescription(c.description, id !== "ai-pdf-tools"), path: c.path });
+  return pageMetadata({ title: serpTitle(c.title, "Fusion Office"), description: serpDescription(c.description, id !== "ai-pdf-tools"), path: c.path, noindex: !isClusterIndexable(id) });
 }
 
-function sectionTools(s: (typeof CLUSTERS)[number]["sections"][number]) {
-  const list = s.category ? TOOLS.filter((t) => t.category === s.category) : (s.slugs ?? []).map(toolBySlug).filter((t): t is ToolDef => !!t);
-  return list.filter((t) => t.status === "ready");
-}
 
 /** A category landing page: what the group of tools is for, every tool in it, questions, guides. */
 export function ClusterPage({ id }: { id: ClusterId }) {

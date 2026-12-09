@@ -2,8 +2,29 @@
  * The tool catalogue. One entry per tool; pages, the hub, navigation and
  * workflows all read from here.
  */
-export type Category = "view" | "office" | "organize" | "optimize" | "convert-to" | "convert-from" | "edit" | "security" | "intelligence" | "image";
+export type Category =
+  | "view"
+  | "office"
+  | "organize"
+  | "optimize"
+  | "convert-to"
+  | "convert-from"
+  | "edit"
+  | "security"
+  | "intelligence"
+  | "image"
+  | "developer"
+  | "calculator"
+  | "utility"
+  | "design";
 export type Runs = "browser" | "server" | "ai";
+
+/**
+ * Which page layout a tool uses (components/tools/shells). "file" is the
+ * upload → options → result runner; the others are for tools that start from
+ * typed input rather than a file.
+ */
+export type ToolLayoutKind = "file" | "text" | "calc" | "generator" | "live" | "inspector" | "reference" | "studio";
 
 export interface ToolDef {
   slug: string;
@@ -20,6 +41,10 @@ export interface ToolDef {
   status: "ready" | "soon";
   /** Single PDF in → single PDF out: can be a workflow step. */
   chainable?: boolean;
+  /** Page layout; omitted means "file" (or the tool's own interface, for custom tools). */
+  layout?: ToolLayoutKind;
+  /** Extra words people search with ("emi" for the loan calculator). Used by search only. */
+  keywords?: string[];
 }
 
 export const CATEGORIES: { id: Category; label: string }[] = [
@@ -33,6 +58,10 @@ export const CATEGORIES: { id: Category; label: string }[] = [
   { id: "security", label: "Security" },
   { id: "intelligence", label: "Intelligence" },
   { id: "image", label: "Images" },
+  { id: "developer", label: "Developer" },
+  { id: "calculator", label: "Calculators" },
+  { id: "utility", label: "Utilities" },
+  { id: "design", label: "Design" },
 ];
 
 const PDF = "application/pdf,.pdf";
@@ -208,6 +237,18 @@ export const TOOLS: ToolDef[] = [
   { slug: "photo-collage", name: "Photo collage maker", description: "Arrange photos in a grid collage for social media or print.", category: "image", icon: "LayoutDashboard", accept: ANY_IMAGE, multiple: true, runs: "browser", status: "ready" },
   { slug: "batch-rename", name: "Batch rename files", description: "Rename many files at once with numbers, dates and find-and-replace.", category: "image", icon: "TextCursor", accept: "*/*", multiple: true, runs: "browser", status: "ready" },
   { slug: "qr-code-generator", name: "QR code generator", description: "Make QR codes for links, UPI payments, Wi-Fi and contacts, as PNG and SVG.", category: "image", icon: "ScanQrCode", accept: "", multiple: false, runs: "browser", status: "ready" },
+  { slug: "grayscale-image", name: "Black and white image", description: "Turn colour photos into black and white, one or many at once.", category: "image", icon: "Contrast", accept: ANY_IMAGE, multiple: true, runs: "browser", status: "ready", keywords: ["grayscale", "greyscale", "monochrome", "b&w", "desaturate"] },
+  { slug: "exif-viewer", name: "EXIF viewer", description: "See what a photo reveals: camera, date, settings and GPS location.", category: "image", icon: "ScanSearch", accept: "image/jpeg,image/png,image/webp,image/tiff,.heic,.heif,.avif,.tif,.tiff", multiple: false, runs: "browser", status: "ready", layout: "inspector", keywords: ["metadata", "photo info", "gps", "location", "camera"] },
+  // Developer
+  { slug: "json-formatter", name: "JSON formatter", description: "Format, validate and minify JSON, with the exact line of any error.", category: "developer", icon: "Braces", accept: ".json,application/json,.txt", multiple: false, runs: "browser", status: "ready", layout: "text", keywords: ["beautify", "pretty print", "validate", "validator", "minify", "lint"] },
+  { slug: "http-status", name: "HTTP status codes", description: "Every HTTP status code with what it means and when servers send it.", category: "developer", icon: "Globe", accept: "", multiple: false, runs: "browser", status: "ready", layout: "reference", keywords: ["404", "500", "403", "301", "status code", "error code", "response code"] },
+  // Calculators
+  { slug: "emi-calculator", name: "EMI calculator", description: "Monthly EMI, total interest and a month-by-month repayment schedule.", category: "calculator", icon: "Landmark", accept: "", multiple: false, runs: "browser", status: "ready", layout: "calc", keywords: ["loan", "home loan", "car loan", "personal loan", "amortization", "amortisation", "instalment", "installment", "interest"] },
+  // Utilities
+  { slug: "password-generator", name: "Password generator", description: "Strong random passwords, made on your device, with a strength check.", category: "utility", icon: "KeyRound", accept: "", multiple: false, runs: "browser", status: "ready", layout: "generator", keywords: ["random password", "strong password", "secure password", "passcode"] },
+  { slug: "stopwatch", name: "Stopwatch", description: "An online stopwatch with laps, split times and keyboard shortcuts.", category: "utility", icon: "Timer", accept: "", multiple: false, runs: "browser", status: "ready", layout: "live", keywords: ["timer", "lap timer", "split", "chronometer"] },
+  // Design
+  { slug: "gradient-generator", name: "CSS gradient generator", description: "Design linear, radial and conic gradients and copy the CSS.", category: "design", icon: "Palette", accept: "", multiple: false, runs: "browser", status: "ready", layout: "studio", keywords: ["gradient", "background", "linear-gradient", "css background", "tailwind gradient"] },
 ];
 
 /** How many tools people can use today. Every page and the app show this one number. */

@@ -3,7 +3,7 @@ import {
   Globe, Image, ImageDown, ImagePlus, Languages, LayoutGrid, ListOrdered, Lock, Minimize2, PenLine, Presentation, RotateCw, Scaling,
   MonitorSmartphone, ScanText, Scissors, ShieldCheck, Signature, SlidersHorizontal, Sparkles, Stamp, Unlock, Workflow, Wrench,
   Bookmark, BookOpen, BookText, Code, Headphones, MessagesSquare, ReceiptIndianRupee, Columns2, Contrast, FileArchive, FileCode2, FileCog, FileType, Fingerprint, Grid2x2, Hash, Images, Layers, LockOpen, NotebookPen, PanelTop, PenTool, Receipt, Scale, ScanSearch, Sheet, ShieldOff, Shuffle, Table, TextSearch,
-  ArrowDownUp, Banknote, BookCopy, FileClock, FileImage, FileMinus2, FileOutput, FilePlus2, FileSignature, FileX2, GraduationCap, Grid3x3, House, IdCard, ImageOff, Landmark, ListTree, MessageSquareOff, Palette, Paperclip, Proportions, QrCode, Ruler, Shrink, Smartphone, SquareUser, Target, Truck, Blend, Braces, Copyright, Droplets, FileCheck, FileKey, FileUser, Highlighter, Layers2, LayoutDashboard, ListChecks, Mail, MonitorPlay, NotebookText, Repeat, ScanLine, ScanQrCode, Spline, Split, SquareStack, TableProperties, TextCursor, Type, UserCheck, WandSparkles, Zap, type LucideIcon,
+  Calculator, KeyRound, Timer, ArrowDownUp, Banknote, BookCopy, FileClock, FileImage, FileMinus2, FileOutput, FilePlus2, FileSignature, FileX2, GraduationCap, Grid3x3, House, IdCard, ImageOff, Landmark, ListTree, MessageSquareOff, Palette, Paperclip, Proportions, QrCode, Ruler, Shrink, Smartphone, SquareUser, Target, Truck, Blend, Braces, Copyright, Droplets, FileCheck, FileKey, FileUser, Highlighter, Layers2, LayoutDashboard, ListChecks, Mail, MonitorPlay, NotebookText, Repeat, ScanLine, ScanQrCode, Spline, Split, SquareStack, TableProperties, TextCursor, Type, UserCheck, WandSparkles, Zap, type LucideIcon,
 } from "lucide-react";
 import type { Category, ToolDef } from "@/lib/tools/registry";
 import { cn } from "@/lib/cn";
@@ -13,7 +13,7 @@ const ICONS: Record<string, LucideIcon> = {
   Globe, Image, ImageDown, ImagePlus, Languages, LayoutGrid, ListOrdered, Lock, Minimize2, PenLine, Presentation, RotateCw, Scaling,
   MonitorSmartphone, ScanText, Scissors, ShieldCheck, Signature, SlidersHorizontal, Sparkles, Stamp, Unlock, Workflow, Wrench,
   Bookmark, BookOpen, BookText, Code, Headphones, MessagesSquare, ReceiptIndianRupee, Columns2, Contrast, FileArchive, FileCode2, FileCog, FileType, Fingerprint, Grid2x2, Hash, Images, Layers, LockOpen, NotebookPen, PanelTop, PenTool, Receipt, Scale, ScanSearch, Sheet, ShieldOff, Shuffle, Table, TextSearch,
-  ArrowDownUp, Banknote, BookCopy, FileClock, FileImage, FileMinus2, FileOutput, FilePlus2, FileSignature, FileX2, GraduationCap, Grid3x3, House, IdCard, ImageOff, Landmark, ListTree, MessageSquareOff, Palette, Paperclip, Proportions, QrCode, Ruler, Shrink, Smartphone, SquareUser, Target, Truck,
+  Calculator, KeyRound, Timer, ArrowDownUp, Banknote, BookCopy, FileClock, FileImage, FileMinus2, FileOutput, FilePlus2, FileSignature, FileX2, GraduationCap, Grid3x3, House, IdCard, ImageOff, Landmark, ListTree, MessageSquareOff, Palette, Paperclip, Proportions, QrCode, Ruler, Shrink, Smartphone, SquareUser, Target, Truck,
   Blend, Braces, Copyright, Droplets, FileCheck, FileKey, FileUser, Highlighter, Layers2, LayoutDashboard, ListChecks, Mail, MonitorPlay, NotebookText, Repeat, ScanLine, ScanQrCode, Spline, Split, SquareStack, TableProperties, TextCursor, Type, UserCheck, WandSparkles, Zap,
 };
 
@@ -29,6 +29,10 @@ export const CATEGORY_TINT: Record<Category, string> = {
   security: "bg-raised text-fg-muted",
   intelligence: "bg-rose-500/10 text-rose-300",
   image: "bg-cyan-500/10 text-cyan-300",
+  developer: "bg-pink-500/10 text-pink-300",
+  calculator: "bg-emerald-500/10 text-emerald-300",
+  utility: "bg-amber-500/10 text-amber-300",
+  design: "bg-rose-500/10 text-rose-300",
 };
 
 export function ToolIcon({ name, className, strokeWidth }: { name: string; className?: string; strokeWidth?: number }) {
@@ -70,6 +74,10 @@ export const CATEGORY_SWATCH: Record<Category, Swatch> = {
   security: "ink",
   intelligence: "indigo",
   image: "teal",
+  developer: "pink",
+  calculator: "green",
+  utility: "amber",
+  design: "rose",
 };
 
 /** Per-tool colours, so neighbouring tiles differ and file types keep their usual colour. */

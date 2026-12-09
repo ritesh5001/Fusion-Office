@@ -1,13 +1,25 @@
 "use client";
 
+/**
+ * Picks what a tool page runs, and loads only that code:
+ * - custom tools: their own full interface,
+ * - new-layout tools (widgets/): the module with their preset,
+ * - upload → options → result tools: ToolRunner plus the one spec module they live in.
+ *
+ * Each `dynamic()` below is its own chunk. The `import()` calls are written out
+ * (not built in a loop) so Next can see them and pre-render the tool's HTML.
+ */
+import { useEffect, type ComponentType } from "react";
 import dynamic from "next/dynamic";
-import { toolBySlug } from "@/lib/tools/registry";
+import type { ToolDef } from "@/lib/tools/registry";
 import { isCustomTool, type CustomTool } from "@/lib/tools/custom";
-import { SPECS } from "./specs";
-import { ToolRunner } from "./ToolRunner";
+import { recordVisit } from "@/lib/tools/prefs";
+import { SPEC_MODULE_OF, type SpecModule, type Specs } from "./specModules";
+import { WIDGET_OF, type WidgetModule } from "./widgets";
+import { ToolLoading } from "./ToolLoading";
 
 // Tools with their own interface (browser-only, so no server rendering).
-const CUSTOM: Record<CustomTool, React.ComponentType> = {
+const CUSTOM: Record<CustomTool, ComponentType> = {
   "organize-pdf": dynamic(() => import("./custom/OrganizeTool").then((m) => m.OrganizeTool), { ssr: false }),
   "crop-pdf": dynamic(() => import("./custom/CropTool").then((m) => m.CropTool), { ssr: false }),
   "pdf-forms": dynamic(() => import("./custom/FormsTool").then((m) => m.FormsTool), { ssr: false }),
@@ -28,13 +40,61 @@ const CUSTOM: Record<CustomTool, React.ComponentType> = {
   "delivery-challan": dynamic(() => import("./custom/GstInvoiceTool").then((m) => () => <m.GstInvoiceTool kind="challan" />), { ssr: false }),
 };
 
-export function ToolClient({ slug }: { slug: string }) {
+type Props = { tool: ToolDef };
+const loading = () => <ToolLoading />;
+
+// New-layout tools. Server-rendered, so the tool's controls are in the page's HTML.
+const WIDGETS: Record<WidgetModule, ComponentType<Props>> = {
+  json: dynamic(() => import("./widgets/jsonTools"), { loading }),
+  finance: dynamic(() => import("./widgets/financeTools"), { loading }),
+  random: dynamic(() => import("./widgets/randomTools"), { loading }),
+  timer: dynamic(() => import("./widgets/timerTools"), { loading }),
+  exif: dynamic(() => import("./widgets/exifTools"), { loading }),
+  reference: dynamic(() => import("./widgets/referenceTools"), { loading }),
+  css: dynamic(() => import("./widgets/cssTools"), { loading }),
+};
+
+type RunnerModule = typeof import("./ToolRunner");
+/** ToolRunner bound to one spec module. */
+const bind = ([{ ToolRunner }, specs]: [RunnerModule, Specs]) =>
+  function Runner({ tool }: Props) {
+    const spec = specs[tool.slug];
+    return spec ? <ToolRunner tool={tool} spec={spec} /> : null;
+  };
+
+const RUNNERS: Record<SpecModule, ComponentType<Props>> = {
+  core: dynamic(() => Promise.all([import("./ToolRunner"), import("./specs").then((m) => m.CORE_SPECS)]).then(bind), { loading }),
+  image: dynamic(() => Promise.all([import("./ToolRunner"), import("./imageSpecs").then((m) => m.IMAGE_SPECS as unknown as Specs)]).then(bind), { loading }),
+  more: dynamic(() => Promise.all([import("./ToolRunner"), import("./moreSpecs").then((m) => m.MORE_SPECS)]).then(bind), { loading }),
+  pdf3: dynamic(() => Promise.all([import("./ToolRunner"), import("./pdfSpecs3").then((m) => m.PDF_SPECS_3 as unknown as Specs)]).then(bind), { loading }),
+  photo: dynamic(() => Promise.all([import("./ToolRunner"), import("./photoSpecs").then((m) => m.PHOTO_SPECS as unknown as Specs)]).then(bind), { loading }),
+  doc: dynamic(() => Promise.all([import("./ToolRunner"), import("./docSpecs").then((m) => m.DOC_SPECS as unknown as Specs)]).then(bind), { loading }),
+  pdf4: dynamic(() => Promise.all([import("./ToolRunner"), import("./pdfSpecs4").then((m) => m.PDF_SPECS_4 as unknown as Specs)]).then(bind), { loading }),
+  ai: dynamic(() => Promise.all([import("./ToolRunner"), import("./aiSpecs").then((m) => m.AI_SPECS as unknown as Specs)]).then(bind), { loading }),
+  image4: dynamic(() => Promise.all([import("./ToolRunner"), import("./imageSpecs4").then((m) => m.IMAGE_SPECS_4 as unknown as Specs)]).then(bind), { loading }),
+  text: dynamic(() => Promise.all([import("./ToolRunner"), import("./textSpecs").then((m) => m.TEXT_SPECS as unknown as Specs)]).then(bind), { loading }),
+  effects: dynamic(() => Promise.all([import("./ToolRunner"), import("./effectSpecs").then((m) => m.EFFECT_SPECS)]).then(bind), { loading }),
+};
+
+/** `tool` is required for every registry tool; only the Workflows page (not a registry tool) passes a slug alone. */
+export function ToolClient({ slug, tool }: { slug: string; tool?: ToolDef }) {
+  // Remember the tool for "Recent" in search (this device only).
+  useEffect(() => {
+    if (tool) recordVisit(tool.slug);
+  }, [tool]);
+
   if (isCustomTool(slug)) {
     const Custom = CUSTOM[slug];
     return <Custom />;
   }
-  const tool = toolBySlug(slug);
-  const spec = SPECS[slug];
-  if (!tool || !spec) return null;
-  return <ToolRunner tool={tool} spec={spec} />;
+  if (!tool) return null;
+  const widget = WIDGET_OF[slug];
+  if (widget) {
+    const Widget = WIDGETS[widget];
+    return <Widget tool={tool} />;
+  }
+  const module = SPEC_MODULE_OF[slug];
+  if (!module) return null;
+  const Runner = RUNNERS[module];
+  return <Runner tool={tool} />;
 }

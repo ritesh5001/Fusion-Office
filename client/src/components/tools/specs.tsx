@@ -11,15 +11,6 @@ const security = () => import("@/lib/tools/processors/security");
 import { apiFetch } from "@/lib/api";
 import type { LoadedFile, ToolResult, ToolSpec } from "./ToolRunner";
 import { ColorField, NumberField, PagesField, PositionPicker, Segmented, Slider, TextInput, Toggle } from "./controls";
-import { IMAGE_SPECS } from "./imageSpecs";
-import { MORE_SPECS } from "./moreSpecs";
-import { PDF_SPECS_3 } from "./pdfSpecs3";
-import { PHOTO_SPECS } from "./photoSpecs";
-import { DOC_SPECS } from "./docSpecs";
-import { PDF_SPECS_4 } from "./pdfSpecs4";
-import { AI_SPECS } from "./aiSpecs";
-import { IMAGE_SPECS_4 } from "./imageSpecs4";
-import { TEXT_SPECS } from "./textSpecs";
 import { documentText } from "@/lib/tools/documentText";
 import { OCR_LANGUAGES } from "@/lib/tools/ocrLanguages";
 
@@ -614,7 +605,8 @@ const translate: ToolSpec<TrOpts> = {
   },
 };
 
-export const SPECS: Record<string, ToolSpec<never>> = {
+/** The original tools' specs. Other spec modules are listed in specIndex.ts; each loads only on its own tools' pages. */
+export const CORE_SPECS: Record<string, ToolSpec<never>> = {
   "merge-pdf": merge,
   "split-pdf": split,
   "rotate-pdf": rotate,
@@ -640,15 +632,6 @@ export const SPECS: Record<string, ToolSpec<never>> = {
   "redact-pdf": redact,
   "summarize-pdf": summarize,
   "translate-pdf": translate,
-  ...IMAGE_SPECS,
-  ...MORE_SPECS,
-  ...PDF_SPECS_3,
-  ...PHOTO_SPECS,
-  ...DOC_SPECS,
-  ...PDF_SPECS_4,
-  ...AI_SPECS,
-  ...IMAGE_SPECS_4,
-  ...TEXT_SPECS,
 } as unknown as Record<string, ToolSpec<never>>;
 
 export type { ToolResult };

@@ -47,6 +47,10 @@ const APP_CATEGORY: Record<ToolDef["category"], string> = {
   security: "SecurityApplication",
   intelligence: "BusinessApplication",
   image: "MultimediaApplication",
+  developer: "DeveloperApplication",
+  calculator: "FinanceApplication",
+  utility: "UtilitiesApplication",
+  design: "DesignApplication",
 };
 
 export const toolApplication = (tool: ToolDef, content: ToolSeo, path: string) => ({

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, Check, ChevronRight, Info, Server, ShieldCheck, Sparkles } from "lucide-react";
 import { SiteShell } from "../site/SiteShell";
 import { ToolTile } from "./icons";
+import { StarButton } from "./StarButton";
 import { Breadcrumbs } from "../seo/Breadcrumbs";
 import { JsonLd } from "../seo/JsonLd";
 import { TOOLS, toolBySlug, type ToolDef } from "@/lib/tools/registry";
@@ -72,14 +73,17 @@ export function ToolLayout({ tool, children }: { tool: ToolDef; children: ReactN
               <p className="site-chrome mt-1.5 max-w-[68ch] text-[15px] leading-relaxed text-fg-muted">{c.intro}</p>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-3 self-start rounded-xl border border-line bg-surface px-3.5 py-2.5 md:self-auto">
-            <span className={cn("flex h-8 w-8 items-center justify-center rounded-lg", badge.tint)}>
-              <badge.icon className="h-[18px] w-[18px]" aria-hidden="true" />
-            </span>
-            <span>
-              <span className="block text-[13px] font-semibold text-fg">{badge.title}</span>
-              <span className="block text-[12px] text-fg-muted">{badge.text}</span>
-            </span>
+          <div className="flex shrink-0 items-center gap-2 self-start md:self-auto">
+            <div className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5">
+              <span className={cn("flex h-8 w-8 items-center justify-center rounded-lg", badge.tint)}>
+                <badge.icon className="h-[18px] w-[18px]" aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block text-[13px] font-semibold text-fg">{badge.title}</span>
+                <span className="block text-[12px] text-fg-muted">{badge.text}</span>
+              </span>
+            </div>
+            {ready && <StarButton slug={tool.slug} name={tool.name} />}
           </div>
         </header>
 

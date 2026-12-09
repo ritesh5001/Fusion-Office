@@ -186,8 +186,9 @@ export function DropStage({
     try {
       const loaded: LoadedFile[] = await Promise.all(staged.map(async (f, i) => ({ ...(await toToolFile(f)), id: `home-${i}`, pages: staged.length === 1 ? info.pages : undefined })));
       setJob((j) => j && { ...j, step: 1 });
-      const { SPECS } = await import("../tools/specs");
-      const spec = SPECS[tool.slug] as unknown as ToolSpec<unknown>;
+      const { loadSpec } = await import("../tools/loadSpec");
+      const spec = (await loadSpec(tool.slug)) as unknown as ToolSpec<unknown> | undefined;
+      if (!spec) throw new Error("This tool can't run here. Open its page instead.");
       const invalid = spec.validate?.(loaded, spec.defaults);
       if (invalid) throw new Error(invalid);
       const result = await spec.run(loaded, spec.defaults, (_m, f) => {

@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CornerDownLeft, Search, Server, Sparkles, X } from "lucide-react";
 import { TOOLS, toolBySlug, type ToolDef } from "@/lib/tools/registry";
 import { searchTools } from "@/lib/tools/search";
+import { useToolPrefs } from "@/lib/tools/prefs";
 import { toolPath } from "@/lib/tools/handoff";
 import { isReducedMotion, useScrollLock } from "@/lib/motion";
 import { ToolTile } from "../tools/icons";
@@ -33,11 +34,32 @@ export function CommandPalette() {
   const returnFocus = useRef<HTMLElement | null>(null);
   const id = useId();
 
+  const prefs = useToolPrefs();
   const ready = useMemo(() => TOOLS.filter((t) => t.status === "ready"), []);
-  const results = useMemo<ToolDef[]>(
-    () => (query.trim() ? searchTools(ready, query).slice(0, 8) : SUGGESTED.map(toolBySlug).filter((t): t is ToolDef => !!t)),
-    [query, ready],
-  );
+  // Before anything is typed: starred, then recent, then suggested tools (each once).
+  // `heading[i]` names the group that starts at result i.
+  const { results, heading } = useMemo(() => {
+    if (query.trim()) {
+      // Starred tools win ties, so a favourite comes first among equally good matches.
+      const found = searchTools(ready, query);
+      const starred = found.slice(0, 8).filter((t) => prefs.starred.includes(t.slug));
+      const list = [...starred, ...found.filter((t) => !starred.includes(t))].slice(0, 8);
+      return { results: list, heading: { 0: list.length ? "Best matches" : "No matches" } as Record<number, string> };
+    }
+    const seen = new Set<string>();
+    const list: ToolDef[] = [];
+    const heading: Record<number, string> = {};
+    const group = (label: string, slugs: string[], max: number) => {
+      const tools = slugs.map(toolBySlug).filter((t): t is ToolDef => !!t && t.status === "ready" && !seen.has(t.slug)).slice(0, max);
+      if (!tools.length) return;
+      heading[list.length] = label;
+      for (const t of tools) seen.add(t.slug), list.push(t);
+    };
+    group("Starred", prefs.starred, 6);
+    group("Recent", prefs.recent, 5);
+    group("Suggested", SUGGESTED, Math.max(4, 8 - list.length));
+    return { results: list, heading };
+  }, [query, ready, prefs]);
 
   const show = () => {
     returnFocus.current = document.activeElement as HTMLElement | null;
@@ -142,11 +164,12 @@ export function CommandPalette() {
           </button>
         </div>
 
-        <p className="px-5 pb-1 pt-3 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-fg-subtle">{query.trim() ? `${results.length ? "Best matches" : "No matches"}` : "Suggested"}</p>
         <ul ref={list} id={`${id}-list`} role="listbox" aria-label="Tools" className="thin-scroll max-h-[min(420px,55vh)] overflow-y-auto px-2 pb-2">
+          {!results.length && <GroupHeading>{heading[0]}</GroupHeading>}
           {results.map((t, i) => {
             const on = i === active;
-            return (
+            return [
+              heading[i] && <GroupHeading key={`h-${heading[i]}`}>{heading[i]}</GroupHeading>,
               <li
                 key={`${query}-${t.slug}`}
                 id={`${id}-${t.slug}`}
@@ -180,8 +203,8 @@ export function CommandPalette() {
                 </span>
                 <span className={cn("hidden shrink-0 text-[11.5px] text-fg-subtle sm:block", on && "text-fg-muted")}>{CATEGORY_META[t.category].short}</span>
                 <CornerDownLeft className={cn("h-4 w-4 shrink-0 text-fg-subtle transition-opacity", on ? "opacity-100" : "opacity-0")} aria-hidden="true" />
-              </li>
-            );
+              </li>,
+            ];
           })}
           {!results.length && <li className="px-3 py-8 text-center text-[14px] text-fg-muted">Try a simpler word, like “pdf”, “image” or “convert”.</li>}
         </ul>
@@ -202,6 +225,14 @@ export function CommandPalette() {
         </div>
       </div>
     </div>
+  );
+}
+
+function GroupHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <li role="presentation" className="px-3 pb-1 pt-3 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-fg-subtle">
+      {children}
+    </li>
   );
 }
 
