@@ -10,9 +10,9 @@ import { Feedback } from "./Feedback";
 import { Coffee } from "./Coffee";
 import { ToolIcon } from "../tools/icons";
 import { CATEGORY_META } from "./categories";
-import { CATEGORIES, type Category } from "@/lib/tools/registry";
+import { CATEGORIES, type Category } from "@/lib/tools/categories";
 import { cn } from "@/lib/cn";
-import { categoryHref } from "@/lib/seo/clusters";
+import { categoryHref } from "@/lib/seo/clusterPaths";
 import { scrollBehavior } from "@/lib/motion";
 
 /**

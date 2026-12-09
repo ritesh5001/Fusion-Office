@@ -11,6 +11,8 @@ import { VIEWERS } from "./content/viewers";
 import { UTILITIES } from "./content/utilities";
 import { TEXT_TOOLS } from "./content/textTools";
 import { DEV_TOOLS } from "./content/devTools";
+import { CALCULATORS } from "./content/calculators";
+import { EVERYDAY } from "./content/everyday";
 
 export type { ToolSeo };
 
@@ -43,6 +45,8 @@ export const TOOL_CONTENT: Record<string, ToolSeo> = {
   ...UTILITIES,
   ...TEXT_TOOLS,
   ...DEV_TOOLS,
+  ...CALCULATORS,
+  ...EVERYDAY,
 };
 
 export function contentFor(tool: Pick<ToolDef, "slug" | "name" | "description">): ToolSeo {

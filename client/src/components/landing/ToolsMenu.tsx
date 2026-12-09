@@ -7,7 +7,7 @@ import { ToolIcon, ToolTile } from "../tools/icons";
 import { CATEGORY_META } from "../site/categories";
 import { CATEGORIES, TOOLS, type Category, TOOL_COUNT } from "@/lib/tools/registry";
 import { cn } from "@/lib/cn";
-import { categoryHref } from "@/lib/seo/clusters";
+import { categoryHref } from "@/lib/seo/clusterPaths";
 
 const ready = TOOLS.filter((t) => t.status === "ready");
 const toolHref = (t: (typeof TOOLS)[number]) => `/tools/${t.slug}`;

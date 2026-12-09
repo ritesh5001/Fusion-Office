@@ -11,18 +11,18 @@ import { isReducedMotion, useScrollLock } from "@/lib/motion";
 import { ToolTile } from "../tools/icons";
 import { CATEGORY_META } from "./categories";
 import { cn } from "@/lib/cn";
+import { PALETTE_EVENT, isPaletteKey } from "./paletteEvents";
 
 /** What the palette suggests before anything is typed. */
 const SUGGESTED = ["edit-pdf", "merge-pdf", "compress-pdf", "pdf-to-word", "word-to-pdf", "jpg-to-pdf", "compress-image", "sign-pdf"];
 
-/** Opens the palette from anywhere (the header's search button). */
-export const openCommandPalette = () => window.dispatchEvent(new Event("fo-open-palette"));
+export { openCommandPalette } from "./paletteEvents";
 
 /**
  * Tool search as a command palette: "/" or Ctrl/⌘+K from any page, arrow keys
  * to move, Enter to open. The chosen tool zooms forward as its page opens.
  */
-export function CommandPalette() {
+export function CommandPalette({ startOpen = false }: { startOpen?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -82,19 +82,18 @@ export function CommandPalette() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement;
-      const typing = el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
-      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey)) {
-        e.preventDefault();
-        show();
-      }
+      if (!isPaletteKey(e)) return;
+      e.preventDefault();
+      show();
     };
     const onOpen = () => show();
     window.addEventListener("keydown", onKey);
-    window.addEventListener("fo-open-palette", onOpen);
+    window.addEventListener(PALETTE_EVENT, onOpen);
+    // Loaded because someone asked for it: open straight away.
+    if (startOpen) show();
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("fo-open-palette", onOpen);
+      window.removeEventListener(PALETTE_EVENT, onOpen);
     };
   }, []);
 

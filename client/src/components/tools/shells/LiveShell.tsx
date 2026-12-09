@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Maximize2, Minimize2 } from "lucide-react";
 import { Panel } from "./parts";
 
-export function LiveShell({ display, controls, side, shortcuts }: { display: ReactNode; controls: ReactNode; side?: ReactNode; shortcuts?: [string, string][] }) {
+export function LiveShell({ display, controls, side, sideTitle = "Laps", shortcuts }: { display: ReactNode; controls: ReactNode; side?: ReactNode; sideTitle?: string; shortcuts?: [string, string][] }) {
   const stage = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
   useEffect(() => {
@@ -38,7 +38,7 @@ export function LiveShell({ display, controls, side, shortcuts }: { display: Rea
           </p>
         )}
       </div>
-      {side && <Panel title="Laps">{side}</Panel>}
+      {side && <Panel title={sideTitle}>{side}</Panel>}
     </div>
   );
 }

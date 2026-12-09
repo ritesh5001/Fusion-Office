@@ -6,14 +6,19 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, Search, X } from "lucide-react";
 import { Logo } from "../Logo";
 import { AccountLinks, SHOW_MY_DOCUMENTS } from "../home/AccountLinks";
-import { ToolsMenu } from "./ToolsMenu";
-import { CommandPalette, openCommandPalette } from "../site/CommandPalette";
+import dynamic from "next/dynamic";
+import { PaletteHost, prefetchPalette } from "../site/PaletteHost";
+import { openCommandPalette } from "../site/paletteEvents";
 import { scrollBehavior, useScrollLock } from "@/lib/motion";
 import { CATEGORY_META } from "../site/categories";
 import { ToolIcon } from "../tools/icons";
-import { CATEGORIES } from "@/lib/tools/registry";
-import { categoryHref } from "@/lib/seo/clusters";
+import { CATEGORIES } from "@/lib/tools/categories";
+import { categoryHref } from "@/lib/seo/clusterPaths";
 import { cn } from "../ui/primitives";
+
+// The mega menu lists every tool, so it loads when first opened (or hovered), not with every page.
+const loadToolsMenu = () => import("./ToolsMenu").then((m) => m.ToolsMenu);
+const ToolsMenu = dynamic(loadToolsMenu, { ssr: false, loading: () => <div className="h-[420px] animate-pulse bg-surface motion-reduce:animate-none" aria-busy="true" /> });
 
 // Absolute paths so the links work from every page, not just the homepage.
 const LINKS = [
@@ -78,6 +83,8 @@ export function Nav() {
               aria-expanded={menu === "tools"}
               aria-controls="tools-menu"
               onClick={() => setMenu(menu === "tools" ? null : "tools")}
+              onPointerEnter={() => void loadToolsMenu()}
+              onFocus={() => void loadToolsMenu()}
               className={cn(link, "gap-1", menu === "tools" && "bg-raised text-fg")}
             >
               Tools
@@ -97,6 +104,8 @@ export function Nav() {
           <button
             type="button"
             onClick={openCommandPalette}
+            onPointerEnter={prefetchPalette}
+            onFocus={prefetchPalette}
             aria-label="Search tools (press /)"
             title="Search tools (/)"
             className="fo-press flex h-10 w-10 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-raised hover:text-fg"
@@ -163,7 +172,7 @@ export function Nav() {
     </header>
     {/* Dims the page behind the mobile menu; tapping it closes the menu (outside click). */}
     {menu === "mobile" && <div aria-hidden="true" className="fo-intro-fade fixed inset-x-0 bottom-0 top-16 z-30 bg-[#05060a]/60 backdrop-blur-[2px] [animation-duration:200ms] lg:hidden" />}
-    <CommandPalette />
+    <PaletteHost />
     </>
   );
 }

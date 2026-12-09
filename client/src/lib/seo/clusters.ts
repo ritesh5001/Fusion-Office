@@ -5,8 +5,9 @@
  * closely related tools from other categories.
  */
 import type { Category } from "@/lib/tools/registry";
+import { CATEGORY_CLUSTER, type ClusterId } from "./clusterPaths";
 
-export type ClusterId = "pdf-tools" | "pdf-converter" | "office-tools" | "image-tools" | "ai-pdf-tools" | "developer-tools" | "calculators" | "utilities" | "design-tools" | "text-tools";
+export { CATEGORY_CLUSTER, categoryHref, clusterPath, type ClusterId } from "./clusterPaths";
 
 export interface ClusterSection {
   /** Tools of this registry category are listed in the section (with `slugs`: only those, from this category). */
@@ -242,9 +243,9 @@ export const CLUSTERS: Cluster[] = [
     path: "/developer-tools",
     name: "Developer Tools",
     anchor: "Browse all developer tools",
-    title: "Free Developer Tools Online – JSON, Regex, Base64, Diff & More",
+    title: "Free Developer Tools Online – JSON, Regex, Base64, Cron & More",
     description:
-      "Developer tools that run in your browser: format and validate JSON, SQL, YAML and XML, test regex, encode Base64 and URLs, and diff files. Nothing is uploaded.",
+      "Developer tools that run in your browser: format JSON, SQL and YAML, test regex, encode Base64, read cron, convert Unix time and make UUIDs. Nothing is uploaded.",
     h1: "Free online developer tools",
     intro: [
       "Everyday tools for development work: tidy up a JSON response or SQL query, test a regular expression, decode a Base64 string or URL, compare two files, and rename things between camelCase and snake_case.",
@@ -275,6 +276,12 @@ export const CLUSTERS: Cluster[] = [
         blurb: "Naming-style converters, Markdown conversion, an AI token counter and quick references.",
         slugs: ["camel-case", "pascal-case", "snake-case", "kebab-case", "constant-case", "dot-case", "path-case", "slug-generator", "markdown-to-html", "html-to-markdown", "markdown-toc", "ai-token-counter", "http-status"],
       },
+      {
+        category: "developer",
+        heading: "Timestamps, cron and IDs",
+        blurb: "Convert Unix time, read and build cron schedules, and generate UUIDs, Nano IDs, random strings and secret keys.",
+        slugs: ["timestamp-converter", "unix-timestamp", "cron-helper", "cron-builder", "uuid-generator", "nanoid-generator", "random-string", "secret-generator"],
+      },
     ],
     faq: [
       [
@@ -293,25 +300,54 @@ export const CLUSTERS: Cluster[] = [
     path: "/calculators",
     name: "Calculators",
     anchor: "See all calculators",
-    title: "Free Online Calculators – EMI, Loan and Finance Calculators",
+    title: "Free Online Calculators – Loan, Tax, GST, SIP, Maths & More",
     description:
-      "Free online calculators for loans and money: monthly EMI, total interest and a full repayment schedule. Amounts in rupees with lakh and crore, all on your device.",
+      "Free online calculators: EMI, SIP, FD and PPF, income tax and GST for India, business margins and ads, percentages, statistics and maths, BMI and calories.",
     h1: "Free online calculators",
     intro: [
-      "Work out the numbers before you decide: what a loan really costs each month, how much of it is interest, and how the balance falls over the years.",
-      "Every calculator shows its formula and the full breakdown, not just one number, and you can share a result as a link. Nothing you enter is sent to a server.",
+      "Work out the numbers before you decide: what a loan really costs, which tax regime saves more, what a SIP grows to, the margin on a product, or just 18% of 2,400.",
+      "Every calculator shows its formula and the working, not just one number, and you can share a result as a link. Indian rules and rates are kept up to date for 2026-27, and nothing you enter is sent to a server.",
     ],
     sections: [
       {
         category: "calculator",
-        heading: "Loan and finance calculators",
-        blurb: "EMI, interest and repayment schedules, worked out the way banks in India calculate them.",
+        heading: "Loans and investing",
+        blurb: "EMI, loans and mortgages, compound interest, SIP, CAGR, ROI, inflation and savings goals.",
+        slugs: ["emi-calculator", "loan-calculator", "mortgage-calculator", "compound-interest", "simple-interest", "sip-calculator", "cagr-calculator", "roi-calculator", "inflation-calculator", "savings-goal", "rule-of-72", "lakh-crore-converter"],
+      },
+      {
+        category: "calculator",
+        heading: "India tax, salary and savings",
+        blurb: "Income tax under both regimes, GST, HRA, TDS and gratuity, with PPF, FD and RD returns and salary conversions.",
+        slugs: ["income-tax-calculator", "gst-calculator", "hra-calculator", "tds-calculator", "gratuity-calculator", "ppf-calculator", "fd-calculator", "rd-calculator", "salary-calculator", "freelance-rate-calculator", "vat-calculator"],
+      },
+      {
+        category: "calculator",
+        heading: "Business, marketing and shopping",
+        blurb: "Margins, markup and break-even, ad metrics like ROAS, CPC and CTR, and discounts, tips and unit prices.",
+        slugs: ["profit-margin", "markup-calculator", "break-even-calculator", "revenue-calculator", "commission-calculator", "roas-calculator", "conversion-rate", "ctr-calculator", "cpm-calculator", "cpc-calculator", "discount-calculator", "tip-calculator", "split-bill", "unit-price"],
+      },
+      {
+        category: "calculator",
+        heading: "Maths and statistics",
+        blurb: "Percentages, ratios, fractions, a scientific calculator, statistics, primes, logs and numbers in words.",
+        slugs: ["percentage-calculator", "percentage-change", "ratio-calculator", "proportion-calculator", "scientific-calculator", "fraction-calculator", "average-calculator", "weighted-average", "statistics-calculator", "standard-deviation", "percentile-calculator", "prime-checker", "gcd-lcm", "factorial-calculator", "exponent-calculator", "logarithm-calculator", "modulo-calculator", "quadratic-solver", "roman-numerals", "number-to-words", "amount-in-words"],
+      },
+      {
+        category: "calculator",
+        heading: "Health and everyday",
+        blurb: "BMI and daily calories, exact age, running pace, and what a trip or an appliance costs to run.",
+        slugs: ["bmi-calculator", "calorie-calculator", "age-calculator", "pace-calculator", "fuel-cost-calculator", "electricity-cost-calculator"],
       },
     ],
     faq: [
       [
         "Are these calculators accurate?",
-        "They use the standard formulas banks use, such as the reducing-balance EMI formula. Your lender's figure can differ slightly because of processing fees, rounding or the exact date your EMI starts.",
+        "They use the standard formulas banks, tax rules and textbooks use, and show the working so you can check it. A lender's or employer's figure can differ slightly because of fees, rounding or dates.",
+      ],
+      [
+        "Are the Indian tax rates current?",
+        "Yes. Income tax uses the 2026-27 slabs for both regimes, and GST the slabs in force since 22 September 2025. Each page notes the rules it follows.",
       ],
       [
         "Can I share a calculation?",
@@ -325,25 +361,58 @@ export const CLUSTERS: Cluster[] = [
     path: "/utilities",
     name: "Utilities",
     anchor: "See all everyday utilities",
-    title: "Free Online Utilities – Password Generator, Stopwatch and More",
+    title: "Free Online Utilities – Dates, Timers, Converters & Generators",
     description:
-      "Handy everyday tools in your browser: generate strong passwords, time laps with a stopwatch, and more. Free, private, and nothing to install.",
+      "Everyday tools in your browser: days between dates, time zones, timers, unit converters, random numbers and passwords, barcodes and a QR scanner. No install, free.",
     h1: "Everyday online utilities",
     intro: [
-      "Quick tools for small jobs: a strong password for a new account, a stopwatch for a workout or a talk, and more to come.",
-      "They run on your device. Passwords are generated by your browser's secure random generator and are never sent anywhere.",
+      "Quick tools for small jobs: count working days to a deadline, find a meeting time across time zones, run a Pomodoro, convert square feet to gaj, pick a giveaway winner or print a barcode.",
+      "They run on your device. Random values come from your browser's secure generator, and images you scan for QR codes never leave your phone or computer.",
     ],
     sections: [
       {
         category: "utility",
-        heading: "Generators and timers",
-        blurb: "Make secure random values and time things, right in the browser.",
+        heading: "Dates and time zones",
+        blurb: "Days and working days between dates, adding days, week numbers, time arithmetic, time zones and a world clock.",
+        slugs: ["date-difference", "working-days", "add-days", "week-number", "time-calculator", "duration-calculator", "relative-time", "iso-8601-formatter", "timezone-converter", "world-clock"],
+      },
+      {
+        category: "utility",
+        heading: "Timers",
+        blurb: "A countdown timer with an alarm, a Pomodoro focus timer, a stopwatch with laps and a countdown to any date.",
+        slugs: ["timer", "pomodoro-timer", "stopwatch", "countdown-timer"],
+      },
+      {
+        category: "utility",
+        heading: "Unit converters",
+        blurb: "Length, weight, temperature, speed, area, volume and data sizes, with Indian units like tola, gaj and guntha.",
+        slugs: ["unit-converter", "length-converter", "weight-converter", "temperature-converter", "speed-converter", "area-converter", "volume-converter", "bytes-converter"],
+      },
+      {
+        category: "utility",
+        heading: "Random and secure generators",
+        blurb: "Passwords, passphrases and PINs, random numbers, names and colours, fair pickers and dice.",
+        slugs: ["password-generator", "passphrase-generator", "pin-generator", "random-number", "random-picker", "dice-roller", "random-name", "random-color", "random-hex", "random-base64"],
+      },
+      {
+        category: "utility",
+        heading: "Barcodes and QR codes",
+        blurb: "Make Code 128, EAN-13 and UPC barcodes, and scan QR codes from images or your camera.",
+        slugs: ["barcode-generator", "ean-barcode", "upc-barcode", "qr-scanner"],
       },
     ],
     faq: [
       [
-        "Are the generated passwords stored anywhere?",
-        "No. They are created in your browser and only exist on this page until you copy them or close the tab.",
+        "Are generated passwords and numbers stored anywhere?",
+        "No. They are created in your browser with its cryptographic random generator and only exist on this page until you copy them or close the tab.",
+      ],
+      [
+        "Do the timers work when the tab is in the background?",
+        "Yes. Timers count to a fixed end time rather than counting ticks, so they stay accurate if the tab sleeps, and the alarm plays when time is up.",
+      ],
+      [
+        "Is the QR scanner private?",
+        "Yes. Images and camera frames are read on your device and never uploaded.",
       ],
     ],
     guides: [],
@@ -353,9 +422,9 @@ export const CLUSTERS: Cluster[] = [
     path: "/design-tools",
     name: "Design Tools",
     anchor: "Browse all design tools",
-    title: "Free CSS and Design Tools Online – Gradient Generator and More",
+    title: "Free CSS and Design Tools Online – Gradients, px to rem & More",
     description:
-      "Design tools for the web: build CSS gradients with a live preview and copy the code for CSS or Tailwind, or save the result as an image.",
+      "Design tools for the web: CSS gradients, px to rem, spacing scales, aspect ratios, screen PPI and print DPI, with code to copy for CSS or Tailwind.",
     h1: "Free CSS and design tools",
     intro: [
       "Visual tools that write the code for you. Adjust a design with sliders and colour pickers, see it change as you go, and copy CSS that works in every modern browser.",
@@ -365,7 +434,14 @@ export const CLUSTERS: Cluster[] = [
       {
         category: "design",
         heading: "CSS generators",
-        blurb: "Gradients and other CSS effects, designed visually and copied as code.",
+        blurb: "Gradients, px to rem and spacing scales, designed visually and copied as code.",
+        slugs: ["gradient-generator", "px-to-rem", "spacing-calculator"],
+      },
+      {
+        category: "design",
+        heading: "Screens, images and print",
+        blurb: "Aspect ratios, screen resolution and pixel density, and print sizes at any DPI.",
+        slugs: ["aspect-ratio", "resolution-calculator", "dpi-calculator"],
       },
     ],
     faq: [
@@ -437,26 +513,5 @@ export const CLUSTERS: Cluster[] = [
 /** Hubs with fewer ready tools than this stay out of search results and the sitemap until they grow. */
 export const MIN_INDEXABLE_TOOLS = 3;
 
-/** The cluster that is the breadcrumb parent of each registry category. */
-export const CATEGORY_CLUSTER: Record<Category, ClusterId> = {
-  view: "office-tools",
-  office: "office-tools",
-  organize: "pdf-tools",
-  optimize: "pdf-tools",
-  edit: "pdf-tools",
-  security: "pdf-tools",
-  "convert-to": "pdf-converter",
-  "convert-from": "pdf-converter",
-  intelligence: "ai-pdf-tools",
-  image: "image-tools",
-  developer: "developer-tools",
-  calculator: "calculators",
-  utility: "utilities",
-  design: "design-tools",
-  text: "text-tools",
-};
-
 export const clusterById = (id: ClusterId) => CLUSTERS.find((c) => c.id === id)!;
 export const clusterOf = (category: Category) => clusterById(CATEGORY_CLUSTER[category]);
-/** Where a category's tools are listed: its section on its cluster page. */
-export const categoryHref = (category: Category) => `${clusterOf(category).path}#cat-${category}`;

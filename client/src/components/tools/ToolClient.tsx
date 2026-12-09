@@ -62,6 +62,14 @@ const WIDGETS: Record<WidgetModule, ComponentType<Props>> = {
   format: dynamic(() => import("./widgets/formatTools"), { loading }),
   markdown: dynamic(() => import("./widgets/markdownTools"), { loading }),
   regex: dynamic(() => import("./widgets/regexTools"), { loading }),
+  math: dynamic(() => import("./widgets/mathTools"), { loading }),
+  tax: dynamic(() => import("./widgets/taxTools"), { loading }),
+  business: dynamic(() => import("./widgets/businessTools"), { loading }),
+  life: dynamic(() => import("./widgets/lifeTools"), { loading }),
+  date: dynamic(() => import("./widgets/dateTools"), { loading }),
+  unit: dynamic(() => import("./widgets/unitTools"), { loading }),
+  barcode: dynamic(() => import("./widgets/barcodeTools"), { loading }),
+  qrscan: dynamic(() => import("./widgets/qrScanTools"), { loading }),
 };
 
 type RunnerModule = typeof import("./ToolRunner");

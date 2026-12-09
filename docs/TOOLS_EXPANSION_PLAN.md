@@ -206,6 +206,24 @@ Still open (do before Phase 2 adds about 90 more tools):
 
 - **The registry is in every page's client bundle.** Phase 1's 103 entries added about 8 kB gzipped to every page, and the 41 new icons about 3 kB. At this rate the remaining phases would add about 35 kB everywhere. Split the registry into a small client index (slug, name, category, icon and search words) and keep the descriptions and layout data server-side.
 
+### Phase 2 status (built, not committed, 2026-12-09)
+
+All 104 Phase 2 tools plus 9 India extras are built. `emi-calculator`, `password-generator` and `stopwatch` already existed, so 110 pages are new.
+
+| Part | Where |
+| --- | --- |
+| Engines (pure, tested) | `lib/tools/engines/`: expr (safe expression parser), math, tax, date, cron, units, barcode, words; finance and random extended |
+| Widget modules | `components/tools/widgets/`: math, tax, business, life, date, unit, barcode, qrScan, plus finance, random and timer extended; shared helpers in `calcKit.tsx` |
+| Registry split | Categories moved to `lib/tools/categories.ts`, and the command palette loads on first open (`PaletteHost.tsx`), so the full registry is no longer in every page's bundle |
+| SEO | `lib/seo/content/calculators.ts` and `everyday.ts`. The calculators and utilities hubs have 5 sections each; developer and design hubs gained sections |
+| Tests | `tests/calcEngines.test.mts` |
+
+India figures used (checked against official sources): new regime slabs 0/4/8/12/16/20/24 lakh, rebate up to ₹12 lakh with marginal relief, standard deduction ₹75,000; old regime 5/20/30% with age-based exemptions; surcharge 10/15/25/37% and 4% cess; GST rates 0/0.25/3/5/18/40 from 22 Sep 2025; HRA 50% in 8 cities from 2026-27; PPF 7.1%; gratuity 15/26 with ₹20 lakh tax-free; TDS under the new section 393 with old section numbers kept as labels. These need a review every Budget.
+
+Measured: tool page first load 163.6 kB (182.9 after Phase 1, budget 200). 260 tests pass, and all 377 tool pages and the 4 hubs return 200 on a production build.
+
+Bugs found in QA and fixed: `√16` was read as the name `sqrt16`; the unit converter made plurals like "square yard (gaj)s"; several worked examples in the copy were wrong (RD maturity, working days per year).
+
 ## 6. Phases
 
 Effort assumes one developer working with Claude Code, with tool pages built per engine. Each phase ships to production as it finishes: tools go live as soon as they're built, and become indexable once their content is written.

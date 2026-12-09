@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { TOOLS, CATEGORIES } from "../src/lib/tools/registry.ts";
 import { TOOL_CONTENT, missingContent } from "../src/lib/seo/toolContent.ts";
-import { CLUSTERS, CATEGORY_CLUSTER } from "../src/lib/seo/clusters.ts";
+import { CLUSTERS, CATEGORY_CLUSTER, clusterPath } from "../src/lib/seo/clusters.ts";
 import { ALL_GUIDES as GUIDES, liveAt } from "../src/lib/seo/guides.ts";
 
 const slugs = new Set(TOOLS.map((t) => t.slug));
@@ -47,6 +47,10 @@ test("ready tools have instructions, features and uses", () => {
 
 test("related tools exist", () => {
   for (const [slug, c] of Object.entries(TOOL_CONTENT)) for (const r of c.related ?? []) assert.ok(slugs.has(r), `${slug} → unknown related tool ${r}`);
+});
+
+test("every hub lives at its id, which the header links rely on", () => {
+  for (const c of CLUSTERS) assert.equal(c.path, clusterPath(c.id));
 });
 
 test("every category belongs to a cluster that lists it", () => {
