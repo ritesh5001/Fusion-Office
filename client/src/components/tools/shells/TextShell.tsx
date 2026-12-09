@@ -5,8 +5,8 @@
  * options on top, input on the left, live output on the right. The output
  * updates as you type; nothing is sent anywhere.
  */
-import { useDeferredValue, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowLeftRight, CircleAlert, ClipboardPaste, FileUp, Sparkles, X } from "lucide-react";
+import { useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeftRight, CircleAlert, ClipboardPaste, FileUp, Loader2, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { CopyButton, DownloadButton, Panel } from "./parts";
 
@@ -23,12 +23,18 @@ export interface TextOutput {
   error?: TextIssue;
   /** Short facts shown under the output ("12 keys", "Depth 3"). */
   stats?: string[];
+  /**
+   * Shown instead of the output box (a report, highlighted matches, a table).
+   * `output` is still what Copy and Download use.
+   */
+  view?: ReactNode;
 }
 
 export interface TextToolSpec<O> {
   defaults: O;
   Options?: (p: { options: O; set: (patch: Partial<O>) => void }) => ReactNode;
-  transform: (input: string, options: O) => TextOutput;
+  /** May return a Promise: heavy libraries (Prettier, SQL) are loaded on first use. */
+  transform: (input: string, options: O) => TextOutput | Promise<TextOutput>;
   /** Example input for the "Try an example" button. */
   sample: string;
   inputLabel?: string;
@@ -42,7 +48,17 @@ export interface TextToolSpec<O> {
   mono?: boolean;
   /** Message shown when the output is empty but the input isn't (e.g. "Valid JSON"). */
   emptyOutput?: string;
+  /** The output is a report about the input (counts, matches), not new text: no "Use as input". */
+  report?: boolean;
+  /** What's shown while an async transform first loads ("Loading the SQL formatter…"). */
+  loading?: string;
+  /** Run even with an empty text box (e.g. a file was chosen in the options instead). */
+  runEmpty?: (options: O) => boolean;
+  /** Read once in the browser on load, e.g. from a link's #hash: starting input and options. */
+  initial?: () => { input?: string; options?: Partial<O> } | null;
 }
+
+const failed = (e: unknown): TextOutput => ({ output: "", error: { message: e instanceof Error ? e.message : "Something went wrong with this input." } });
 
 /** Biggest file the "Open file" button reads; larger text makes typing laggy on phones. */
 const MAX_FILE = 8 * 1024 * 1024;
@@ -55,18 +71,46 @@ export function TextShell<O>({ spec }: { spec: TextToolSpec<O> }) {
   const area = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    const init = spec.initial?.();
+    if (init?.options) setOptions((o) => ({ ...o, ...init.options }));
+    if (init?.input) setInput(init.input);
+  }, [spec]);
+
   // Typing stays instant; the transform follows as a lower-priority update.
   const deferred = useDeferredValue(input);
   const deferredOptions = useDeferredValue(options);
-  const result = useMemo<TextOutput>(() => {
-    if (!deferred) return { output: "" };
-    try {
-      return spec.transform(deferred, deferredOptions);
-    } catch (e) {
-      return { output: "", error: { message: e instanceof Error ? e.message : "Something went wrong with this input." } };
+  const [result, setResult] = useState<TextOutput>({ output: "" });
+  const [pending, setPending] = useState(false);
+  const run = useRef(0);
+  useEffect(() => {
+    const id = ++run.current;
+    if (!deferred && !spec.runEmpty?.(deferredOptions)) {
+      setResult({ output: "" });
+      setPending(false);
+      return;
     }
+    let r: TextOutput | Promise<TextOutput>;
+    try {
+      r = spec.transform(deferred, deferredOptions);
+    } catch (e) {
+      setResult(failed(e));
+      setPending(false);
+      return;
+    }
+    if (!(r instanceof Promise)) {
+      setResult(r);
+      setPending(false);
+      return;
+    }
+    // Only the latest run may show its result: an older, slower one is dropped.
+    setPending(true);
+    r.then(
+      (v) => id === run.current && (setResult(v), setPending(false)),
+      (e) => id === run.current && (setResult(failed(e)), setPending(false)),
+    );
   }, [deferred, deferredOptions, spec]);
-  const stale = deferred !== input || deferredOptions !== options;
+  const stale = pending || deferred !== input || deferredOptions !== options;
 
   const set = (patch: Partial<O>) => setOptions((o) => ({ ...o, ...patch }));
 
@@ -190,9 +234,11 @@ export function TextShell<O>({ spec }: { spec: TextToolSpec<O> }) {
             <>
               <CopyButton text={result.output} disabled={!result.output} />
               <DownloadButton data={result.output} filename={spec.outputFilename(options)} type={spec.outputType} disabled={!result.output} />
-              <button type="button" onClick={() => setInput(result.output)} disabled={!result.output} className="btn btn-ghost btn-sm" title="Use the output as the new input">
-                <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" /> Use as input
-              </button>
+              {!spec.report && (
+                <button type="button" onClick={() => setInput(result.output)} disabled={!result.output} className="btn btn-ghost btn-sm" title="Use the output as the new input">
+                  <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" /> Use as input
+                </button>
+              )}
             </>
           }
         >
@@ -214,6 +260,14 @@ export function TextShell<O>({ spec }: { spec: TextToolSpec<O> }) {
                   Show me where
                 </button>
               )}
+            </div>
+          ) : pending && !result.output && !result.view ? (
+            <p className="flex h-[clamp(280px,52vh,560px)] items-start gap-2 px-4 py-4 text-[14px] text-fg-muted" role="status">
+              <Loader2 className="mt-0.5 h-4 w-4 animate-spin" aria-hidden="true" /> {spec.loading ?? "Working…"}
+            </p>
+          ) : result.view && (input || spec.runEmpty?.(options)) ? (
+            <div aria-busy={stale} className={cn("thin-scroll h-[clamp(280px,52vh,560px)] overflow-auto px-4 py-3", stale && "opacity-70")}>
+              {result.view}
             </div>
           ) : (
             <textarea

@@ -55,6 +55,16 @@ test("every category belongs to a cluster that lists it", () => {
     assert.ok(cluster?.sections.some((s) => s.category === c.id), `${c.id} isn't listed on ${CATEGORY_CLUSTER[c.id]}`);
   }
   for (const cl of CLUSTERS) for (const s of cl.sections) for (const x of s.slugs ?? []) assert.ok(slugs.has(x), `${cl.id} → ${x}`);
+  // A category split into several sections must still list every one of its tools.
+  for (const c of CATEGORIES) {
+    const cluster = CLUSTERS.find((x) => x.id === CATEGORY_CLUSTER[c.id])!;
+    const own = cluster.sections.filter((s) => s.category === c.id);
+    if (!own.some((s) => s.slugs)) continue;
+    const listed = new Set(own.flatMap((s) => s.slugs ?? TOOLS.filter((t) => t.category === c.id).map((t) => t.slug)));
+    const missing = TOOLS.filter((t) => t.category === c.id && t.status === "ready" && !listed.has(t.slug)).map((t) => t.slug);
+    assert.deepEqual(missing, [], `${c.id} tools missing from ${cluster.id}`);
+    for (const s of own) for (const x of s.slugs ?? []) assert.equal(TOOLS.find((t) => t.slug === x)?.category, c.id, `${cluster.id}: ${x} isn't a ${c.id} tool`);
+  }
 });
 
 test("guides only link to real pages and tools", () => {

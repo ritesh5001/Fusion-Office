@@ -52,6 +52,16 @@ const WIDGETS: Record<WidgetModule, ComponentType<Props>> = {
   exif: dynamic(() => import("./widgets/exifTools"), { loading }),
   reference: dynamic(() => import("./widgets/referenceTools"), { loading }),
   css: dynamic(() => import("./widgets/cssTools"), { loading }),
+  case: dynamic(() => import("./widgets/caseTools"), { loading }),
+  count: dynamic(() => import("./widgets/countTools"), { loading }),
+  encode: dynamic(() => import("./widgets/encodeTools"), { loading }),
+  extract: dynamic(() => import("./widgets/extractTools"), { loading }),
+  lines: dynamic(() => import("./widgets/lineTools"), { loading }),
+  style: dynamic(() => import("./widgets/styleTools"), { loading }),
+  diff: dynamic(() => import("./widgets/diffTools"), { loading }),
+  format: dynamic(() => import("./widgets/formatTools"), { loading }),
+  markdown: dynamic(() => import("./widgets/markdownTools"), { loading }),
+  regex: dynamic(() => import("./widgets/regexTools"), { loading }),
 };
 
 type RunnerModule = typeof import("./ToolRunner");

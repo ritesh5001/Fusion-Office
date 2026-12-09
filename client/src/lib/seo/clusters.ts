@@ -6,10 +6,10 @@
  */
 import type { Category } from "@/lib/tools/registry";
 
-export type ClusterId = "pdf-tools" | "pdf-converter" | "office-tools" | "image-tools" | "ai-pdf-tools" | "developer-tools" | "calculators" | "utilities" | "design-tools";
+export type ClusterId = "pdf-tools" | "pdf-converter" | "office-tools" | "image-tools" | "ai-pdf-tools" | "developer-tools" | "calculators" | "utilities" | "design-tools" | "text-tools";
 
 export interface ClusterSection {
-  /** Tools of this registry category are listed in the section. */
+  /** Tools of this registry category are listed in the section (with `slugs`: only those, from this category). */
   category?: Category;
   /** Or an explicit list (tools from other clusters worth featuring here). */
   slugs?: string[];
@@ -242,19 +242,38 @@ export const CLUSTERS: Cluster[] = [
     path: "/developer-tools",
     name: "Developer Tools",
     anchor: "Browse all developer tools",
-    title: "Free Developer Tools Online – JSON Formatter, HTTP Codes & More",
+    title: "Free Developer Tools Online – JSON, Regex, Base64, Diff & More",
     description:
-      "Developer tools that run in your browser: format, validate and minify JSON, and look up what any HTTP status code means. Nothing you paste is uploaded.",
+      "Developer tools that run in your browser: format and validate JSON, SQL, YAML and XML, test regex, encode Base64 and URLs, and diff files. Nothing is uploaded.",
     h1: "Free online developer tools",
     intro: [
-      "Small tools for everyday development work: tidy up a JSON response, find the line where it breaks, or check what a status code means before you debug further.",
+      "Everyday tools for development work: tidy up a JSON response or SQL query, test a regular expression, decode a Base64 string or URL, compare two files, and rename things between camelCase and snake_case.",
       "Everything runs in your browser. API responses, tokens and config files you paste stay on your device, which matters when they contain keys or customer data.",
     ],
     sections: [
       {
         category: "developer",
-        heading: "Format, validate and look up",
-        blurb: "Formatters and validators for code and data, plus quick references you can search.",
+        heading: "Format and validate",
+        blurb: "Formatters, minifiers and validators for JSON, SQL, YAML, XML, HTML, CSS, GraphQL and Markdown.",
+        slugs: ["json-formatter", "json-validator", "json-minifier", "json-sort-keys", "json-flatten", "json-unflatten", "sql-formatter", "sql-minifier", "yaml-formatter", "xml-formatter", "xml-validator", "html-formatter", "html-minifier", "css-formatter", "css-minifier", "graphql-formatter", "markdown-formatter"],
+      },
+      {
+        category: "developer",
+        heading: "Encode and decode",
+        blurb: "Base64, URL, HTML entities, JSON strings, hex, binary, Unicode escapes and number bases, both ways.",
+        slugs: ["base64", "base64-decode", "url-encoder", "url-decoder", "html-entities", "html-decode", "json-escape", "json-unescape", "hex-encoder", "hex-decoder", "binary-converter", "ascii-converter", "octal-converter", "unicode-converter", "code-point-converter", "base32-encoder", "number-base-converter", "rot13", "morse-code"],
+      },
+      {
+        category: "developer",
+        heading: "Regex, compare and inspect",
+        blurb: "Test and borrow regular expressions, diff files and JSON, and find the characters you can't see.",
+        slugs: ["regex-tester", "regex-library", "regex-match-extractor", "regex-splitter", "regex-escape", "diff-checker", "json-diff", "unicode-inspector", "whitespace-visualizer"],
+      },
+      {
+        category: "developer",
+        heading: "Names, Markdown, AI and references",
+        blurb: "Naming-style converters, Markdown conversion, an AI token counter and quick references.",
+        slugs: ["camel-case", "pascal-case", "snake-case", "kebab-case", "constant-case", "dot-case", "path-case", "slug-generator", "markdown-to-html", "html-to-markdown", "markdown-toc", "ai-token-counter", "http-status"],
       },
     ],
     faq: [
@@ -356,6 +375,62 @@ export const CLUSTERS: Cluster[] = [
       ],
     ],
     guides: [],
+  },  {
+    id: "text-tools",
+    path: "/text-tools",
+    name: "Text Tools",
+    anchor: "Browse all text tools",
+    title: "Free Online Text Tools – Word Counter, Case Converter and More",
+    description:
+      "Text tools that work as you type: count words, change case, clean up and sort lines, compare two texts, pull out emails and links, and style text.",
+    h1: "Free online text tools",
+    intro: [
+      "Everyday tools for writing and editing: count words and reading time, fix capitalisation, tidy up pasted text, compare two drafts, and find every email, link or number in a page of text.",
+      "Everything runs in your browser as you type. Your text is never uploaded, so drafts, emails and notes stay on your device.",
+    ],
+    sections: [
+      {
+        category: "text",
+        heading: "Count words and characters",
+        blurb: "Word, character, sentence, paragraph and line counts, reading time and readability.",
+        slugs: ["word-counter", "character-counter", "reading-time", "text-analyzer", "sentence-counter", "paragraph-counter", "line-counter", "duplicate-word-finder", "repeated-phrase-finder"],
+      },
+      {
+        category: "text",
+        heading: "Change case and style",
+        blurb: "Upper, lower, title and sentence case, and Unicode styles like bold, italic and cursive that paste anywhere.",
+        slugs: ["case-converter", "uppercase", "lowercase", "title-case", "sentence-case", "fancy-text-generator", "bold-text-generator", "italic-text-generator", "cursive-text-generator", "strikethrough-text", "upside-down-text", "small-caps-text", "bubble-text", "fancy-to-plain-text"],
+      },
+      {
+        category: "text",
+        heading: "Clean up and edit lines",
+        blurb: "Fix pasted text, remove duplicates and blank lines, sort, number, find and replace.",
+        slugs: ["text-cleaner", "prompt-cleaner", "remove-duplicate-lines", "sort-lines", "reverse-lines", "shuffle-lines", "remove-empty-lines", "trim-whitespace", "remove-extra-spaces", "find-replace", "line-numbers", "strip-html-tags", "smart-quotes"],
+      },
+      {
+        category: "text",
+        heading: "Extract and redact",
+        blurb: "Pull emails, links, phone numbers and more out of text, or hide personal data before sharing.",
+        slugs: ["extract-emails", "extract-urls", "extract-phone-numbers", "extract-numbers", "extract-hashtags", "extract-mentions", "markdown-link-extractor", "text-redactor"],
+      },
+      {
+        category: "text",
+        heading: "Compare and generate",
+        blurb: "Compare two texts or Markdown files, and make placeholder text.",
+        slugs: ["text-diff", "markdown-diff", "lorem-ipsum"],
+      },
+    ],
+    faq: [
+      [
+        "Is my text sent to a server?",
+        "No. Every text tool works inside your browser. Nothing you paste or type is uploaded or stored.",
+      ],
+      [
+        "Is there a limit on how much text I can paste?",
+        "There's no fixed limit. Very long documents (several megabytes) can make typing slower on phones, so open them as a file instead.",
+      ],
+    ],
+    guides: [],
   },
 ];
 
@@ -378,6 +453,7 @@ export const CATEGORY_CLUSTER: Record<Category, ClusterId> = {
   calculator: "calculators",
   utility: "utilities",
   design: "design-tools",
+  text: "text-tools",
 };
 
 export const clusterById = (id: ClusterId) => CLUSTERS.find((c) => c.id === id)!;

@@ -16,6 +16,7 @@ export const CATEGORY_META: Record<Category, { short: string; title: string; ico
   calculator: { short: "Calculators", title: "Calculators", icon: "Calculator" },
   utility: { short: "Utilities", title: "Everyday utilities", icon: "Wrench" },
   design: { short: "Design", title: "Design & CSS", icon: "Palette" },
+  text: { short: "Text", title: "Text tools", icon: "Type" },
 };
 
 /** Each category's colour (matches its icon tiles), for hover borders and glows. */
@@ -34,4 +35,5 @@ export const CATEGORY_COLOR: Record<Category, string> = {
   calculator: "#79e29a",
   utility: "#ffcb66",
   design: "#ff86a6",
+  text: "#a3a3ff",
 };

@@ -3,7 +3,9 @@ import { MIN_INDEXABLE_TOOLS, clusterById, type Cluster, type ClusterId } from "
 
 /** The ready tools one section of a hub lists. */
 export function sectionTools(s: Cluster["sections"][number]): ToolDef[] {
-  const list = s.category ? TOOLS.filter((t) => t.category === s.category) : (s.slugs ?? []).map(toolBySlug).filter((t): t is ToolDef => !!t);
+  // A section can list some of a category's tools (category + slugs), a whole category, or hand-picked slugs.
+  const picked = (s.slugs ?? []).map(toolBySlug).filter((t): t is ToolDef => !!t);
+  const list = s.category ? (s.slugs ? picked.filter((t) => t.category === s.category) : TOOLS.filter((t) => t.category === s.category)) : picked;
   return list.filter((t) => t.status === "ready");
 }
 

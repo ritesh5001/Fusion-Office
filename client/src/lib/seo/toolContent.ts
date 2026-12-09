@@ -9,6 +9,8 @@ import { WAVE3 } from "./content/wave3";
 import { WAVE4 } from "./content/wave4";
 import { VIEWERS } from "./content/viewers";
 import { UTILITIES } from "./content/utilities";
+import { TEXT_TOOLS } from "./content/textTools";
+import { DEV_TOOLS } from "./content/devTools";
 
 export type { ToolSeo };
 
@@ -39,6 +41,8 @@ export const TOOL_CONTENT: Record<string, ToolSeo> = {
   ...WAVE4,
   ...VIEWERS,
   ...UTILITIES,
+  ...TEXT_TOOLS,
+  ...DEV_TOOLS,
 };
 
 export function contentFor(tool: Pick<ToolDef, "slug" | "name" | "description">): ToolSeo {

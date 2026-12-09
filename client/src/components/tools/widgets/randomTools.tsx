@@ -2,6 +2,7 @@
 
 /** Secure random generators (lib/tools/engines/random.ts). Passwords first; PINs, passphrases and IDs reuse this module. */
 import { entropyBits, generatePassword, pools, strength, type PasswordOptions } from "@/lib/tools/engines/random";
+import { lorem, type LoremOptions } from "@/lib/tools/engines/textMisc";
 import type { ToolDef } from "@/lib/tools/registry";
 import { Segmented, Slider, Toggle } from "../controls";
 import { GeneratorShell, type GeneratorSpec } from "../shells/GeneratorShell";
@@ -56,8 +57,37 @@ const password: GeneratorSpec<PwOpts> = {
   },
 };
 
+const LOREM_MAX: Record<LoremOptions["unit"], number> = { paragraphs: 20, sentences: 50, words: 500 };
+
+const loremIpsum: GeneratorSpec<LoremOptions> = {
+  defaults: { unit: "paragraphs", count: 3, startWithLorem: true, html: false },
+  filename: "lorem-ipsum.txt",
+  action: "New text",
+  prose: true,
+  mono: false,
+  generate: (o) => [lorem(o)],
+  Options: ({ options: o, set }) => (
+    <>
+      <Segmented<LoremOptions["unit"]>
+        label="Make"
+        value={o.unit}
+        onChange={(unit) => set({ unit, count: Math.min(o.count, LOREM_MAX[unit]) })}
+        options={[
+          { value: "paragraphs", label: "Paragraphs" },
+          { value: "sentences", label: "Sentences" },
+          { value: "words", label: "Words" },
+        ]}
+      />
+      <Slider label="How many" value={o.count} onChange={(count) => set({ count })} min={1} max={LOREM_MAX[o.unit]} format={(v) => `${v} ${o.unit === "paragraphs" ? (v === 1 ? "paragraph" : "paragraphs") : o.unit === "sentences" ? (v === 1 ? "sentence" : "sentences") : v === 1 ? "word" : "words"}`} />
+      <Toggle label="Start with “Lorem ipsum dolor sit amet…”" checked={o.startWithLorem} onChange={(startWithLorem) => set({ startWithLorem })} />
+      {o.unit !== "words" && <Toggle label="Wrap in <p> tags" hint="For pasting into HTML." checked={o.html} onChange={(html) => set({ html })} />}
+    </>
+  ),
+};
+
 const GENERATORS: Record<string, GeneratorSpec<never>> = {
   "password-generator": password as unknown as GeneratorSpec<never>,
+  "lorem-ipsum": loremIpsum as unknown as GeneratorSpec<never>,
 };
 
 export default function RandomTools({ tool }: { tool: ToolDef }) {

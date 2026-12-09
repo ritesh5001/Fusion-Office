@@ -181,6 +181,31 @@ Effort: **1.5 to 2 weeks.** Done when one tool of each layout type is live, the 
 
 Still open: `textSpecs`, `docSpecs` and `photoSpecs` are about 200 kB each and load whole for any of their tools. Split them per tool, or move their heavy libraries behind a run-time `import()`, before Phase 4.
 
+### Phase 1 status (done, 2026-12-09)
+
+All 104 Phase 1 tools are live: 103 new pages plus five new presets on the existing JSON formatter module. The site now has 267 ready tools.
+
+| Part | Where |
+| --- | --- |
+| Engines (pure, tested) | `lib/tools/engines/`: case, count, encode, extract, lines, unicodeStyle, diff, markdown, format, regex, textMisc |
+| Widget modules (one chunk each) | `components/tools/widgets/`: case, count, encode, extract, lines, style, diff, format, markdown, regex, plus json and random extended |
+| Shell additions | TextShell: async transforms, `view`, `report`, `loading`, `runEmpty`, `initial` (from the URL hash). GeneratorShell: `prose`, `separator`. A two-input DiffShell lives in `diffTools.tsx` |
+| Registry and SEO | New `text` category and `/text-tools` hub. Content in `lib/seo/content/textTools.ts` and `devTools.ts`. Both hubs are split into sections (a section can now be `category` + `slugs`) |
+| Tests | `tests/textEngines.test.mts`. `seo.test.mts` now also checks that a category split into sections still lists every one of its tools |
+
+Decisions:
+
+- Heavy libraries load on first use only: Prettier and its plugins, sql-formatter, yaml, fast-xml-parser and turndown. gpt-tokenizer (1.1 MB) loads only when "Exact GPT count" is turned on.
+- Regex patterns run in a Web Worker with a one-second limit. A new run stops the one before it, so a runaway pattern can't freeze the page or delay the next pattern.
+- The token counter takes prices from the user, never hardcoded ones.
+- The diff view falls back to inline below 640 px.
+
+Measured: tool page first load 182.9 kB gzipped (171 before Phase 1, budget 200). QA in a real browser covered: word counter, the regex tester (matches, groups, the runaway `(a+)+$` stopped after one second, library "Test it" deep link), 10 formatters and converters with their examples, all four diff tools, the Markdown preview sandbox (raw `<script>` escaped), the Base64 PNG round trip with preview, lorem ipsum, fancy text, both hubs, and no horizontal overflow at 390 px.
+
+Still open (do before Phase 2 adds about 90 more tools):
+
+- **The registry is in every page's client bundle.** Phase 1's 103 entries added about 8 kB gzipped to every page, and the 41 new icons about 3 kB. At this rate the remaining phases would add about 35 kB everywhere. Split the registry into a small client index (slug, name, category, icon and search words) and keep the descriptions and layout data server-side.
+
 ## 6. Phases
 
 Effort assumes one developer working with Claude Code, with tool pages built per engine. Each phase ships to production as it finishes: tools go live as soon as they're built, and become indexable once their content is written.

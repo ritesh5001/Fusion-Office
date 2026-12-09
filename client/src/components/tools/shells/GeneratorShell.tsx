@@ -23,6 +23,10 @@ export interface GeneratorSpec<O> {
   filename: string;
   /** Large monospaced text for each result. */
   mono?: boolean;
+  /** Results are paragraphs of text (normal size, wrapped at words). */
+  prose?: boolean;
+  /** Joins results for "Copy all" and Download. Default: one per line. */
+  separator?: string;
 }
 
 export function GeneratorShell<O>({ spec }: { spec: GeneratorSpec<O> }) {
@@ -35,7 +39,7 @@ export function GeneratorShell<O>({ spec }: { spec: GeneratorSpec<O> }) {
   useEffect(() => run(options), [options, run]);
 
   const set = (patch: Partial<O>) => setOptions((o) => ({ ...o, ...patch }));
-  const all = (items ?? []).join("\n");
+  const all = (items ?? []).join(spec.separator ?? "\n");
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
@@ -64,8 +68,8 @@ export function GeneratorShell<O>({ spec }: { spec: GeneratorSpec<O> }) {
           <ul className="space-y-2.5" aria-live="polite">
             {items.map((v, i) => (
               <li key={`${i}-${v}`} className="rounded-xl border border-line bg-sunken px-3.5 py-3">
-                <div className="flex items-center gap-3">
-                  <output className={cn("min-w-0 flex-1 select-all break-all text-fg", spec.mono !== false && "font-mono", items.length === 1 ? "text-[20px] leading-snug" : "text-[15px]")}>{v}</output>
+                <div className={cn("flex gap-3", spec.prose ? "items-start" : "items-center")}>
+                  <output className={cn("min-w-0 flex-1 text-fg", spec.prose ? "whitespace-pre-wrap break-words text-[15px] leading-relaxed" : cn("select-all break-all", spec.mono !== false && "font-mono", items.length === 1 ? "text-[20px] leading-snug" : "text-[15px]"))}>{v}</output>
                   <CopyButton text={v} />
                 </div>
                 {spec.Detail && <spec.Detail value={v} options={options} />}
