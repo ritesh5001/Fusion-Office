@@ -206,7 +206,7 @@ Still open (do before Phase 2 adds about 90 more tools):
 
 - **The registry is in every page's client bundle.** Phase 1's 103 entries added about 8 kB gzipped to every page, and the 41 new icons about 3 kB. At this rate the remaining phases would add about 35 kB everywhere. Split the registry into a small client index (slug, name, category, icon and search words) and keep the descriptions and layout data server-side.
 
-### Phase 2 status (built, not committed, 2026-12-09)
+### Phase 2 status (shipped in fe4cfb2, 2026-12-09)
 
 All 104 Phase 2 tools plus 9 India extras are built. `emi-calculator`, `password-generator` and `stopwatch` already existed, so 110 pages are new.
 
@@ -223,6 +223,16 @@ India figures used (checked against official sources): new regime slabs 0/4/8/12
 Measured: tool page first load 163.6 kB (182.9 after Phase 1, budget 200). 260 tests pass, and all 377 tool pages and the 4 hubs return 200 on a production build.
 
 Bugs found in QA and fixed: `√16` was read as the name `sqrt16`; the unit converter made plurals like "square yard (gaj)s"; several worked examples in the copy were wrong (RD maturity, working days per year).
+
+### Phase 3 status (built, not committed, 2026-12-09)
+
+78 new tool pages: the data and developer workbench. Skipped `http-status` (exists) and `json-studio` (`json-formatter` covers it). **Deferred `http-client`**: sending requests to other sites needs `connect-src` opened in the CSP, which would weaken every page; revisit with a server-side proxy or a page-specific CSP.
+
+- New category `data` ("Data & CSV"), listed on the developer-tools hub (CSV studio + conversions sections). Developer hub gained four sections; design hub gained "Share images and playgrounds".
+- Engines (tested in `tests/devEngines.test.mts`): `csv`, `dataConvert`, `crypto`, `web`, `network`, `devgen`, `http`, `mock`, `userAgent`, `har`, `highlight`; data files for MIME types, HTTP headers, git commands.
+- Widget modules: `csvTools`, `dataTools`, `devgenTools`, `cryptoTools`, `webTools`, `networkTools`, `httpTools`, `mockTools`, `deviceTools`, `harTools`, `playgroundTools`, `seoPreviewTools`, and four new references in `referenceTools`. New shell: `BuilderShell` (form → generated file).
+- Decisions: CSV runs on the main thread (25 MB cap), not a worker; playgrounds use plain textareas (no CodeMirror) in a sandboxed `srcdoc` iframe (`allow-scripts allow-modals`, no `allow-same-origin`) with its own CSP, so fetch, eval and the parent page are blocked; mock data uses its own seeded generator, not faker.
+- Bundle: new tools reuse already-imported lucide icons, and keywords were trimmed, to keep `/tools` (198.5 kB of 200) and `/` (217.8 kB of 220) under budget. Little headroom is left: the next phase needs the registry's search fields moved out of the client bundle or a budget decision.
 
 ## 6. Phases
 

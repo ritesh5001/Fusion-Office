@@ -243,12 +243,12 @@ export const CLUSTERS: Cluster[] = [
     path: "/developer-tools",
     name: "Developer Tools",
     anchor: "Browse all developer tools",
-    title: "Free Developer Tools Online – JSON, Regex, Base64, Cron & More",
+    title: "Free Developer Tools Online – JSON, CSV, JWT, Regex, cURL & More",
     description:
-      "Developer tools that run in your browser: format JSON, SQL and YAML, test regex, encode Base64, read cron, convert Unix time and make UUIDs. Nothing is uploaded.",
+      "Developer tools that run in your browser: format JSON and SQL, clean CSV, decode JWTs, test regex, convert cURL, calculate subnets and make UUIDs. Nothing is uploaded.",
     h1: "Free online developer tools",
     intro: [
-      "Everyday tools for development work: tidy up a JSON response or SQL query, test a regular expression, decode a Base64 string or URL, compare two files, and rename things between camelCase and snake_case.",
+      "Everyday tools for development work: tidy up a JSON response or SQL query, clean and chart a CSV, decode a JWT, turn a cURL command into code, work out a subnet, test a regular expression and compare two files.",
       "Everything runs in your browser. API responses, tokens and config files you paste stay on your device, which matters when they contain keys or customer data.",
     ],
     sections: [
@@ -281,6 +281,42 @@ export const CLUSTERS: Cluster[] = [
         heading: "Timestamps, cron and IDs",
         blurb: "Convert Unix time, read and build cron schedules, and generate UUIDs, Nano IDs, random strings and secret keys.",
         slugs: ["timestamp-converter", "unix-timestamp", "cron-helper", "cron-builder", "uuid-generator", "nanoid-generator", "random-string", "secret-generator"],
+      },
+      {
+        category: "developer",
+        heading: "Tokens, hashes and keys",
+        blurb: "Decode, check and sign JWTs, hash text, make 2FA codes, and generate SSH, RSA and Ed25519 keys.",
+        slugs: ["jwt-decoder", "jwt-inspect", "jwt-generator", "hash-generator", "totp-generator", "key-pair-generator", "ssh-key-generator", "rsa-key-generator"],
+      },
+      {
+        category: "developer",
+        heading: "URLs, HTTP and networks",
+        blurb: "Parse and clean URLs, build UTM links, convert cURL to code, read HAR files and work out subnets.",
+        slugs: ["url-parser", "url-cleaner", "utm-cleaner", "query-string-parser", "query-string-builder", "utm-builder", "github-url-parser", "curl-converter", "curl-generator", "fetch-generator", "axios-generator", "httpie-generator", "har-analyzer", "subnet-calculator", "cidr-splitter", "ip-range-to-cidr", "ipv6-calculator", "ip-converter"],
+      },
+      {
+        category: "developer",
+        heading: "Git, config and SEO files",
+        blurb: "Write .gitignore, robots.txt and JSON-LD, commit messages and branch names, and check versions, permissions and .env files.",
+        slugs: ["gitignore-generator", "conventional-commit", "git-branch-name", "semver-calculator", "semver-parser", "chmod-calculator", "env-validator", "robots-txt-generator", "schema-jsonld-generator", "meta-tag-previewer", "svg-to-jsx"],
+      },
+      {
+        category: "developer",
+        heading: "Playgrounds, browser and references",
+        blurb: "Run HTML and JavaScript safely, inspect your browser and keyboard, and look up MIME types, headers, git commands and ASCII.",
+        slugs: ["html-playground", "javascript-playground", "user-agent", "browser-info", "keyboard-tester", "mime-lookup", "http-headers-reference", "git-commands", "ascii-table"],
+      },
+      {
+        category: "data",
+        heading: "CSV studio",
+        blurb: "Open a CSV to profile, clean, dedupe, split, merge, sort, filter, validate and chart it, then export it again.",
+        slugs: ["csv-studio", "csv-analyzer", "csv-cleaner", "csv-duplicates", "csv-missing", "csv-split-column", "csv-merge-columns", "csv-sort-filter", "csv-validator", "csv-chart", "csv-delimiter-converter", "tsv-to-csv", "csv-to-tsv", "csv-formatter"],
+      },
+      {
+        category: "data",
+        heading: "Convert data and generate test data",
+        blurb: "CSV, JSON, YAML, TOML and SQL both ways, JSON Schema and TypeScript types, JSONPath, Markdown tables and mock data.",
+        slugs: ["csv-to-json", "json-to-csv", "json-schema", "json-to-typescript", "json-path", "yaml-json", "toml-to-json", "csv-to-sql", "json-to-sql", "sql-insert-generator", "sql-in-clause", "markdown-table-generator", "mock-data-generator", "mock-csv", "mock-json"],
       },
     ],
     faq: [
@@ -442,6 +478,12 @@ export const CLUSTERS: Cluster[] = [
         heading: "Screens, images and print",
         blurb: "Aspect ratios, screen resolution and pixel density, and print sizes at any DPI.",
         slugs: ["aspect-ratio", "resolution-calculator", "dpi-calculator"],
+      },
+      {
+        category: "design",
+        heading: "Share images and playgrounds",
+        blurb: "Open Graph images for link previews, code screenshots for slides, and a live CSS playground.",
+        slugs: ["og-image-maker", "code-to-image", "css-playground"],
       },
     ],
     faq: [

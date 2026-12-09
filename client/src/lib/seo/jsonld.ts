@@ -48,6 +48,7 @@ const APP_CATEGORY: Record<ToolDef["category"], string> = {
   intelligence: "BusinessApplication",
   image: "MultimediaApplication",
   developer: "DeveloperApplication",
+  data: "DeveloperApplication",
   calculator: "FinanceApplication",
   utility: "UtilitiesApplication",
   design: "DesignApplication",

@@ -19,6 +19,7 @@ export const CATEGORY_CLUSTER: Record<Category, ClusterId> = {
   intelligence: "ai-pdf-tools",
   image: "image-tools",
   developer: "developer-tools",
+  data: "developer-tools",
   calculator: "calculators",
   utility: "utilities",
   design: "design-tools",

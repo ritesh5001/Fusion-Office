@@ -70,6 +70,18 @@ const WIDGETS: Record<WidgetModule, ComponentType<Props>> = {
   unit: dynamic(() => import("./widgets/unitTools"), { loading }),
   barcode: dynamic(() => import("./widgets/barcodeTools"), { loading }),
   qrscan: dynamic(() => import("./widgets/qrScanTools"), { loading }),
+  csv: dynamic(() => import("./widgets/csvTools"), { loading }),
+  dataconv: dynamic(() => import("./widgets/dataTools"), { loading }),
+  devgen: dynamic(() => import("./widgets/devgenTools"), { loading }),
+  crypto: dynamic(() => import("./widgets/cryptoTools"), { loading }),
+  web: dynamic(() => import("./widgets/webTools"), { loading }),
+  device: dynamic(() => import("./widgets/deviceTools"), { loading }),
+  http: dynamic(() => import("./widgets/httpTools"), { loading }),
+  network: dynamic(() => import("./widgets/networkTools"), { loading }),
+  playground: dynamic(() => import("./widgets/playgroundTools"), { loading }),
+  seopreview: dynamic(() => import("./widgets/seoPreviewTools"), { loading }),
+  mock: dynamic(() => import("./widgets/mockTools"), { loading }),
+  har: dynamic(() => import("./widgets/harTools"), { loading }),
 };
 
 type RunnerModule = typeof import("./ToolRunner");
