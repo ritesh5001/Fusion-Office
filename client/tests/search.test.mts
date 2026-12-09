@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { TOOLS } from "../src/lib/tools/registry.ts";
-import { queryWords, searchTools } from "../src/lib/tools/search.ts";
+import { loadKeywords, queryWords, searchTools } from "../src/lib/tools/search.ts";
+
+await loadKeywords();
 
 const top = (q: string, n = 1) => searchTools(TOOLS, q).slice(0, n).map((t) => t.slug);
 

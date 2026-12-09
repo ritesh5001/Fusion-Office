@@ -15,6 +15,8 @@ import { AI_SPECS } from "./aiSpecs";
 import { IMAGE_SPECS_4 } from "./imageSpecs4";
 import { TEXT_SPECS } from "./textSpecs";
 import { EFFECT_SPECS } from "./effectSpecs";
+import { TRANSFORM_SPECS } from "./transformSpecs";
+import { COMPOSE_SPECS } from "./composeSpecs";
 
 export const SPECS_BY_MODULE: Record<SpecModule, Specs> = {
   core: CORE_SPECS,
@@ -28,6 +30,8 @@ export const SPECS_BY_MODULE: Record<SpecModule, Specs> = {
   image4: IMAGE_SPECS_4 as unknown as Specs,
   text: TEXT_SPECS as unknown as Specs,
   effects: EFFECT_SPECS,
+  transform: TRANSFORM_SPECS,
+  compose: COMPOSE_SPECS,
 };
 
 export const SPECS: Specs = Object.assign({}, ...Object.values(SPECS_BY_MODULE));

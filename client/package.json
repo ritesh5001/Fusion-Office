@@ -38,6 +38,8 @@
     "fabric": "^6.9.1",
     "fast-xml-parser": "^5.12.1",
     "fflate": "^0.8.3",
+    "gifenc": "^1.0.3",
+    "gifuct-js": "^2.1.2",
     "gpt-tokenizer": "^4.1.2",
     "heic-to": "^1.6.7",
     "imagetracerjs": "^1.2.6",

@@ -174,19 +174,63 @@ export const CLUSTERS: Cluster[] = [
     path: "/image-tools",
     name: "Image Tools",
     anchor: "Browse all image tools",
-    title: "Free Image Tools Online – Compress, Resize, Crop & Convert Images",
+    title: "Free Image Tools Online – Compress, Convert, Edit & Create",
     description:
-      "Compress images to a target size like 50 KB, resize by pixels or centimetres, crop, rotate, convert HEIC, PNG, JPG and WEBP, and remove watermarks. Free and private, in your browser.",
+      "Compress, resize, crop and convert images, add effects and frames, make GIFs, favicons and backgrounds, and strip photo metadata. Free and private, in your browser.",
     h1: "Free online image tools",
     intro: [
       "Get photos ready for forms, websites and messages: shrink them under an upload limit, resize them to exact pixels or a passport-photo size, crop, rotate and change the format.",
+      "Go further with 21 photo effects, screenshot frames and device mock-ups, memes and captions, GIFs, sprite sheets, favicons and app icons, colour palettes, and generators for backgrounds, patterns and placeholders.",
       "Images are processed in your browser and never uploaded, and you can work on many images at once with most tools.",
     ],
     sections: [
       {
         category: "image",
-        heading: "Edit, compress and convert images",
-        blurb: "Every image tool, from a full editor to one-click compression and format conversion.",
+        heading: "Edit, compress and resize",
+        blurb: "A full photo editor, compression to a target size, resizing, cropping and rotating, for one image or a whole folder.",
+        slugs: ["image-editor", "compress-image", "resize-image", "crop-image", "rotate-image", "image-optimizer", "batch-images", "image-transform", "image-flip", "batch-rotate", "batch-crop"],
+      },
+      {
+        category: "image",
+        heading: "Convert image formats",
+        blurb: "Convert between JPG, PNG, WebP, AVIF, HEIC, TIFF, BMP, GIF and SVG, or encode an image as Base64.",
+        slugs: ["convert-image", "heic-to-jpg", "webp-to-jpg", "png-to-jpg", "jpg-to-png", "tiff-to-jpg", "jpg-to-webp", "png-to-webp", "webp-to-png", "avif-to-jpg", "avif-to-png", "bmp-to-png", "gif-to-png", "svg-to-png", "jpg-to-svg", "image-to-base64"],
+      },
+      {
+        category: "image",
+        heading: "Effects and filters",
+        blurb: "Film looks, black and white, sepia, duotone, halftone, pencil sketch, edges, pixel art, grain and more, applied to many photos at once.",
+        slugs: ["image-filters", "image-effects", "grayscale-image", "sepia-filter", "invert-image", "duotone-generator", "posterize-image", "threshold-image", "emboss-image", "edge-detection", "photo-to-sketch", "halftone-generator", "pixel-art-maker", "colorize-image", "vignette-effect", "film-grain", "sharpen-image", "gamma-correction", "hue-shift", "solarize-image"],
+      },
+      {
+        category: "image",
+        heading: "Cut-outs, ID photos and privacy",
+        blurb: "Remove backgrounds and green screens, lift signatures, make passport and exam photos, hide details, and see or strip a photo's metadata.",
+        slugs: ["remove-background", "green-screen-remover", "signature-extractor", "thumbmark-maker", "passport-photo-maker", "exam-photo-resizer", "remove-watermark-image", "blur-image", "watermark-image", "exif-viewer", "image-metadata", "remove-metadata", "exif-remover", "image-dimensions"],
+      },
+      {
+        category: "image",
+        heading: "Frames, mock-ups and text",
+        blurb: "Beautify screenshots, put them in browser, window, phone or laptop frames, add borders, and write captions, memes and text on photos.",
+        slugs: ["screenshot-studio", "browser-mockup", "macos-window-frame", "windows-window-frame", "phone-mockup", "laptop-mockup", "image-border", "rounded-corners", "circle-crop", "photo-collage", "meme-generator", "add-caption", "add-text-to-image"],
+      },
+      {
+        category: "image",
+        heading: "Combine, split, animate and compare",
+        blurb: "Stitch screenshots, split images into grids, pack sprite sheets, make and split GIFs, and spot the differences between two images.",
+        slugs: ["screenshot-stitch-vertical", "screenshot-stitch-horizontal", "image-split", "sprite-sheet-generator", "gif-maker", "images-to-gif", "gif-frames", "image-compare"],
+      },
+      {
+        category: "image",
+        heading: "Colours, icons and generators",
+        blurb: "Pull palettes from photos, check colour blindness, make favicons and app icons, and generate placeholders, backgrounds, patterns and textures.",
+        slugs: ["color-extractor", "image-palette", "image-color-blindness", "color-blindness-simulator", "favicon-generator", "text-favicon", "image-to-ico", "app-icon-generator", "placeholder-image", "background-generator", "mesh-gradient-generator", "pattern-generator", "noise-texture-generator", "image-to-ascii", "qr-code-generator"],
+      },
+      {
+        category: "image",
+        heading: "Text, files and camera",
+        blurb: "Read text from images, rename batches of files, take photos with your camera, and estimate what modern formats save.",
+        slugs: ["image-to-text", "batch-rename", "webcam-photo", "image-savings-calculator"],
       },
       {
         slugs: ["jpg-to-pdf", "pdf-to-jpg", "scan-to-pdf", "cdr-converter"],
@@ -202,6 +246,10 @@ export const CLUSTERS: Cluster[] = [
       [
         "Can I open iPhone HEIC photos?",
         "Yes, in any browser. HEIC to JPG and Convert image decode iPhone photos on your device and turn them into JPG, PNG or WEBP.",
+      ],
+      [
+        "How do I remove the location from a photo before sharing it?",
+        "Open EXIF remover and drop the photo. It deletes GPS, camera and date data without re-compressing the picture, so the quality stays the same.",
       ],
     ],
     guides: ["how-to-reduce-image-file-size", "how-to-convert-jpg-to-pdf"],

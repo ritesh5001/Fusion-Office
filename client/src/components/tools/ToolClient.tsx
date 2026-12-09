@@ -82,6 +82,10 @@ const WIDGETS: Record<WidgetModule, ComponentType<Props>> = {
   seopreview: dynamic(() => import("./widgets/seoPreviewTools"), { loading }),
   mock: dynamic(() => import("./widgets/mockTools"), { loading }),
   har: dynamic(() => import("./widgets/harTools"), { loading }),
+  imagestudio: dynamic(() => import("./widgets/imageStudioTools"), { loading }),
+  texture: dynamic(() => import("./widgets/textureTools"), { loading }),
+  webcam: dynamic(() => import("./widgets/webcamTools"), { loading }),
+  imagecalc: dynamic(() => import("./widgets/imageCalcTools"), { loading }),
 };
 
 type RunnerModule = typeof import("./ToolRunner");
@@ -104,6 +108,8 @@ const RUNNERS: Record<SpecModule, ComponentType<Props>> = {
   image4: dynamic(() => Promise.all([import("./ToolRunner"), import("./imageSpecs4").then((m) => m.IMAGE_SPECS_4 as unknown as Specs)]).then(bind), { loading }),
   text: dynamic(() => Promise.all([import("./ToolRunner"), import("./textSpecs").then((m) => m.TEXT_SPECS as unknown as Specs)]).then(bind), { loading }),
   effects: dynamic(() => Promise.all([import("./ToolRunner"), import("./effectSpecs").then((m) => m.EFFECT_SPECS)]).then(bind), { loading }),
+  transform: dynamic(() => Promise.all([import("./ToolRunner"), import("./transformSpecs").then((m) => m.TRANSFORM_SPECS)]).then(bind), { loading }),
+  compose: dynamic(() => Promise.all([import("./ToolRunner"), import("./composeSpecs").then((m) => m.COMPOSE_SPECS)]).then(bind), { loading }),
 };
 
 /** `tool` is required for every registry tool; only the Workflows page (not a registry tool) passes a slug alone. */

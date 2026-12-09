@@ -3,7 +3,7 @@
  * inspector, reference, studio). Each widget module serves several tools: it
  * picks the preset for the slug it's given. ToolClient loads one module per page.
  */
-export const WIDGET_MODULE_IDS = ["json", "finance", "random", "timer", "exif", "reference", "css", "case", "count", "encode", "extract", "lines", "style", "diff", "format", "markdown", "regex", "math", "tax", "business", "life", "date", "unit", "barcode", "qrscan", "csv", "dataconv", "devgen", "crypto", "web", "device", "http", "network", "playground", "seopreview", "mock", "har"] as const;
+export const WIDGET_MODULE_IDS = ["json", "finance", "random", "timer", "exif", "reference", "css", "case", "count", "encode", "extract", "lines", "style", "diff", "format", "markdown", "regex", "math", "tax", "business", "life", "date", "unit", "barcode", "qrscan", "csv", "dataconv", "devgen", "crypto", "web", "device", "http", "network", "playground", "seopreview", "mock", "har", "imagestudio", "texture", "webcam", "imagecalc"] as const;
 export type WidgetModule = (typeof WIDGET_MODULE_IDS)[number];
 
 export const WIDGET_OF: Record<string, WidgetModule> = {
@@ -18,6 +18,25 @@ export const WIDGET_OF: Record<string, WidgetModule> = {
   "lorem-ipsum": "random",
   stopwatch: "timer",
   "exif-viewer": "exif",
+  "image-metadata": "exif",
+  "image-dimensions": "exif",
+  "screenshot-studio": "imagestudio",
+  "browser-mockup": "imagestudio",
+  "macos-window-frame": "imagestudio",
+  "windows-window-frame": "imagestudio",
+  "phone-mockup": "imagestudio",
+  "laptop-mockup": "imagestudio",
+  "meme-generator": "imagestudio",
+  "add-caption": "imagestudio",
+  "add-text-to-image": "imagestudio",
+  "placeholder-image": "texture",
+  "background-generator": "texture",
+  "mesh-gradient-generator": "texture",
+  "pattern-generator": "texture",
+  "noise-texture-generator": "texture",
+  "text-favicon": "texture",
+  "webcam-photo": "webcam",
+  "image-savings-calculator": "imagecalc",
   "http-status": "reference",
   "gradient-generator": "css",
   "case-converter": "case",

@@ -1,6 +1,6 @@
 "use client";
 
-/** Photo metadata (EXIF, GPS, XMP, IPTC), read on the device with exifr. The EXIF remover will reuse this module. */
+/** Photo metadata (EXIF, GPS, XMP, IPTC), read on the device with exifr, and image dimensions. */
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import type { ToolDef } from "@/lib/tools/registry";
@@ -139,7 +139,7 @@ async function inspectPhoto(file: File): Promise<Report> {
     alerts,
     actions: Object.keys(t).length ? (
       <>
-        <Link href="/tools/convert-image" className="btn btn-secondary btn-sm">
+        <Link href="/tools/remove-metadata" className="btn btn-secondary btn-sm">
           Save a copy without metadata
         </Link>
         {lat != null && lon != null && (
@@ -153,7 +153,104 @@ async function inspectPhoto(file: File): Promise<Report> {
   };
 }
 
+// ─── Dimensions ─────────────────────────────────────────────────────
+
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+
+/** A familiar name for common aspect ratios. */
+const RATIO_NAMES: [number, string][] = [
+  [1, "1:1 square"], [4 / 3, "4:3"], [3 / 2, "3:2"], [16 / 9, "16:9 widescreen"], [16 / 10, "16:10"], [21 / 9, "21:9 ultrawide"], [5 / 4, "5:4"], [4 / 5, "4:5 portrait"], [2 / 3, "2:3"], [3 / 4, "3:4"], [9 / 16, "9:16 vertical"], [1.91, "1.91:1 link preview"],
+];
+
+export function aspect(w: number, h: number): { exact: string; named: string | null; decimal: string } {
+  const g = gcd(w, h) || 1;
+  const r = w / h;
+  const hit = RATIO_NAMES.find(([v]) => Math.abs(v - r) / v < 0.01);
+  return { exact: `${w / g}:${h / g}`, named: hit ? hit[1] : null, decimal: r.toFixed(3).replace(/\.?0+$/, "") };
+}
+
+async function inspectDimensions(file: File): Promise<Report> {
+  const [{ toToolFile, formatBytes }, { decodeImage }] = await Promise.all([import("@/lib/tools/files"), import("@/lib/image/canvas")]);
+  const tf = await toToolFile(file);
+  let img;
+  try {
+    img = await decodeImage(tf);
+  } catch {
+    throw new Error("This file couldn't be opened as an image.");
+  }
+  const { width: w, height: h } = img;
+  // Does it use transparency? Sample a small copy.
+  let alpha = false;
+  try {
+    const k = Math.min(1, 256 / Math.max(w, h));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * k));
+    c.height = Math.max(1, Math.round(h * k));
+    const ctx = c.getContext("2d", { willReadFrequently: true })!;
+    ctx.drawImage(img.source, 0, 0, c.width, c.height);
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    for (let i = 3; i < d.length; i += 4) if (d[i] < 250) { alpha = true; break; }
+  } catch {
+    /* optional */
+  }
+  img.close();
+  let dpi: number | null = null;
+  try {
+    const { default: exifr } = await import("exifr");
+    const t = (await exifr.parse(file, { tiff: true, exif: false, gps: false, xmp: false, iptc: false, jfif: true, ihdr: true })) as Record<string, unknown> | undefined;
+    const x = Number(t?.XResolution ?? t?.Xdensity);
+    if (x > 0 && x < 10000) dpi = Math.round(x);
+  } catch {
+    /* no metadata */
+  }
+  const a = aspect(w, h);
+  const mp = (w * h) / 1e6;
+  const cm = (px: number, d: number) => `${((px / d) * 2.54).toFixed(1)} cm`;
+  const inch = (px: number, d: number) => `${(px / d).toFixed(2)} in`;
+  const print = [300, 150, 72].map((d): [string, string] => [`At ${d} dpi${d === 300 ? " (photo quality)" : d === 150 ? " (posters)" : " (screens)"}`, `${cm(w, d)} × ${cm(h, d)} (${inch(w, d)} × ${inch(h, d)})`]);
+  const previewUrl = /^image\/(jpeg|png|webp|gif|avif|svg\+xml|bmp)$/.test(file.type) ? URL.createObjectURL(file) : undefined;
+  const orientation = w === h ? "Square" : w > h ? "Landscape (wider than tall)" : "Portrait (taller than wide)";
+  return {
+    previewUrl,
+    alerts: [{ tone: "info", text: <><strong>{w.toLocaleString("en-IN")} × {h.toLocaleString("en-IN")} pixels</strong>, {mp >= 0.1 ? `${mp.toFixed(1)} megapixels` : `${(w * h).toLocaleString("en-IN")} pixels`}, aspect ratio {a.named ?? a.exact}.</> }],
+    sections: [
+      {
+        title: "Size",
+        rows: [
+          ["Width", `${w.toLocaleString("en-IN")} px`],
+          ["Height", `${h.toLocaleString("en-IN")} px`],
+          ["Aspect ratio", `${a.exact}${a.named && a.named !== a.exact ? ` (${a.named})` : ""} · ${a.decimal}`],
+          ["Megapixels", mp.toFixed(2)],
+          ["Orientation", orientation],
+        ],
+      },
+      { title: "Print size", rows: print },
+      {
+        title: "File",
+        rows: [
+          ["Type", file.type || file.name.split(".").pop()?.toUpperCase() || "Unknown"],
+          ["File size", formatBytes(file.size)],
+          ["Bytes per pixel", (file.size / (w * h)).toFixed(2)],
+          ["Transparency", alpha ? "Yes, has see-through areas" : "No"],
+          ["Resolution in the file", dpi ? `${dpi} dpi` : "Not recorded (only matters for printing)"],
+        ],
+      },
+    ],
+    actions: (
+      <>
+        <Link href="/tools/resize-image" className="btn btn-secondary btn-sm">
+          Resize this image
+        </Link>
+        <Link href="/tools/batch-crop" className="btn btn-ghost btn-sm">
+          Crop to a ratio
+        </Link>
+      </>
+    ),
+  };
+}
+
 export default function ExifTools({ tool }: { tool: ToolDef }) {
-  if (tool.slug !== "exif-viewer") return null;
+  if (tool.slug === "image-dimensions") return <InspectorShell accept={`${ACCEPT},image/gif,image/svg+xml,image/bmp,.gif,.svg,.bmp`} label="Choose an image" inspect={inspectDimensions} />;
+  if (tool.slug !== "exif-viewer" && tool.slug !== "image-metadata") return null;
   return <InspectorShell accept={ACCEPT} label="Choose a photo" inspect={inspectPhoto} />;
 }

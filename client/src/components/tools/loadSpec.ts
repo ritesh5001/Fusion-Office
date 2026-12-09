@@ -14,6 +14,8 @@ export const SPEC_LOADERS: Record<SpecModule, () => Promise<Specs>> = {
   image4: () => import("./imageSpecs4").then((m) => m.IMAGE_SPECS_4 as unknown as Specs),
   text: () => import("./textSpecs").then((m) => m.TEXT_SPECS as unknown as Specs),
   effects: () => import("./effectSpecs").then((m) => m.EFFECT_SPECS),
+  transform: () => import("./transformSpecs").then((m) => m.TRANSFORM_SPECS),
+  compose: () => import("./composeSpecs").then((m) => m.COMPOSE_SPECS),
 };
 
 /** One tool's spec, loading only the module it lives in. */

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CornerDownLeft, Search, Server, Sparkles, X } from "lucide-react";
 import { TOOLS, toolBySlug, type ToolDef } from "@/lib/tools/registry";
-import { searchTools } from "@/lib/tools/search";
+import { loadKeywords, searchTools } from "@/lib/tools/search";
 import { useToolPrefs } from "@/lib/tools/prefs";
 import { toolPath } from "@/lib/tools/handoff";
 import { isReducedMotion, useScrollLock } from "@/lib/motion";
@@ -35,6 +35,10 @@ export function CommandPalette({ startOpen = false }: { startOpen?: boolean }) {
   const id = useId();
 
   const prefs = useToolPrefs();
+  const [kw, setKw] = useState(0);
+  useEffect(() => {
+    loadKeywords().then(() => setKw(1));
+  }, []);
   const ready = useMemo(() => TOOLS.filter((t) => t.status === "ready"), []);
   // Before anything is typed: starred, then recent, then suggested tools (each once).
   // `heading[i]` names the group that starts at result i.
@@ -59,7 +63,7 @@ export function CommandPalette({ startOpen = false }: { startOpen?: boolean }) {
     group("Recent", prefs.recent, 5);
     group("Suggested", SUGGESTED, Math.max(4, 8 - list.length));
     return { results: list, heading };
-  }, [query, ready, prefs]);
+  }, [query, ready, prefs, kw]);
 
   const show = () => {
     returnFocus.current = document.activeElement as HTMLElement | null;

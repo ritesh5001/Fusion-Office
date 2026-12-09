@@ -192,13 +192,27 @@ export function queryWords(query: string) {
   return useful.length ? useful : all;
 }
 
-// Each tool's searchable text, built once.
-const HAY = new WeakMap<ToolDef, { name: string; all: string; tokens: string[] }>();
+// Extra search words per tool (keywords.ts). Loaded on first use so pages that
+// list tools don't ship them; until then, names, descriptions and synonyms match.
+let KEYWORDS: Record<string, string[]> | null = null;
+let loading: Promise<void> | null = null;
+
+/** Loads the keyword list once; resolves when search can use it. */
+export function loadKeywords(): Promise<void> {
+  loading ??= import("./keywords").then((m) => {
+    KEYWORDS = m.KEYWORDS;
+    HAY = new WeakMap();
+  });
+  return loading;
+}
+
+// Each tool's searchable text, built once (and again after keywords arrive).
+let HAY = new WeakMap<ToolDef, { name: string; all: string; tokens: string[] }>();
 function hay(t: ToolDef) {
   let h = HAY.get(t);
   if (!h) {
     const name = t.name.toLowerCase();
-    const all = `${name} ${t.description} ${CATEGORIES.find((c) => c.id === t.category)?.label ?? ""} ${(t.keywords ?? []).join(" ")}`.toLowerCase();
+    const all = `${name} ${t.description} ${CATEGORIES.find((c) => c.id === t.category)?.label ?? ""} ${(KEYWORDS?.[t.slug] ?? []).join(" ")}`.toLowerCase();
     h = { name, all, tokens: all.split(/[^\p{L}\p{N}]+/u).filter((x) => x.length > 2) };
     HAY.set(t, h);
   }

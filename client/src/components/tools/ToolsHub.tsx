@@ -7,7 +7,7 @@ import { ArrowRight, FileText, Search, Workflow, X } from "lucide-react";
 import { CATEGORIES, TOOLS, type Category, type ToolDef } from "@/lib/tools/registry";
 import { accepts, appPath, handFiles, toolPath } from "@/lib/tools/handoff";
 import { formatBytes } from "@/lib/tools/files";
-import { matches, queryWords, rank } from "@/lib/tools/search";
+import { loadKeywords, matches, queryWords, rank } from "@/lib/tools/search";
 import { useToolPrefs } from "@/lib/tools/prefs";
 import { ToolTile } from "./icons";
 import { Mascot } from "../mascot/Mascot";
@@ -47,13 +47,18 @@ export function ToolsHub({
   // The box shows every keystroke at once; the results (the heavy part on a
   // phone) follow as a lower-priority update, so typing never stutters.
   const search = useDeferredValue(query);
+  // Extra search words arrive in their own chunk; results recompute when they do.
+  const [kw, setKw] = useState(0);
+  useEffect(() => {
+    loadKeywords().then(() => setKw(1));
+  }, []);
   const words = search.trim() ? queryWords(search) : [];
   const pool = useMemo(() => (staged?.length ? TOOLS.filter((t) => fitsFiles(t, staged)) : TOOLS), [staged]);
   const results = useMemo(() => {
     const inCat = pool.filter((t) => cat === "all" || t.category === cat);
     return words.length ? inCat.filter((t) => matches(t, words)).sort((a, b) => rank(a, words, search) - rank(b, words, search)) : inCat;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cat, search, pool]);
+  }, [cat, search, pool, kw]);
 
   // Links into the page (#search from the header, #cat-… from the menus) show the full list first.
   useEffect(() => {

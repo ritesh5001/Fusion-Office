@@ -224,7 +224,7 @@ Measured: tool page first load 163.6 kB (182.9 after Phase 1, budget 200). 260 t
 
 Bugs found in QA and fixed: `√16` was read as the name `sqrt16`; the unit converter made plurals like "square yard (gaj)s"; several worked examples in the copy were wrong (RD maturity, working days per year).
 
-### Phase 3 status (built, not committed, 2026-12-09)
+### Phase 3 status (shipped, 2026-12-09)
 
 78 new tool pages: the data and developer workbench. Skipped `http-status` (exists) and `json-studio` (`json-formatter` covers it). **Deferred `http-client`**: sending requests to other sites needs `connect-src` opened in the CSP, which would weaken every page; revisit with a server-side proxy or a page-specific CSP.
 
@@ -233,6 +233,15 @@ Bugs found in QA and fixed: `√16` was read as the name `sqrt16`; the unit conv
 - Widget modules: `csvTools`, `dataTools`, `devgenTools`, `cryptoTools`, `webTools`, `networkTools`, `httpTools`, `mockTools`, `deviceTools`, `harTools`, `playgroundTools`, `seoPreviewTools`, and four new references in `referenceTools`. New shell: `BuilderShell` (form → generated file).
 - Decisions: CSV runs on the main thread (25 MB cap), not a worker; playgrounds use plain textareas (no CodeMirror) in a sandboxed `srcdoc` iframe (`allow-scripts allow-modals`, no `allow-same-origin`) with its own CSP, so fetch, eval and the parent page are blocked; mock data uses its own seeded generator, not faker.
 - Bundle: new tools reuse already-imported lucide icons, and keywords were trimmed, to keep `/tools` (198.5 kB of 200) and `/` (217.8 kB of 220) under budget. Little headroom is left: the next phase needs the registry's search fields moved out of the client bundle or a budget decision.
+
+### Phase 4 status (shipped, 2026-12-09)
+
+76 new image tool pages. Skipped `exif-viewer`, `grayscale-image` and `blur-image` (they already exist). All are in the `image` category; the image-tools hub is now eight sections covering all 101 image tools.
+
+- Engines (tested in `tests/imageTools.test.mts`): `lib/image/effects.ts` gained the pure pixel filters (sepia, duotone, posterize, threshold, emboss, edges, sketch, pixelate, vignette, grain, gamma, hue shift, colour-vision simulation, k-means palette, ASCII); new `metadata.ts` (lossless JPEG/PNG/WebP metadata stripping, keeps ICC and orientation), `ico.ts` (ICO writer, favicon and app-icon sizes) and `keying.ts` (green screen, signature lifting).
+- Spec modules: `effectSpecs` (21 new), new `transformSpecs` (converters, optimise, geometry, borders, metadata, keying) and `composeSpecs` (palettes, split/stitch, sprite sheets, GIF make/extract with `gifenc` / `gifuct-js`, favicons, compare, ASCII).
+- Widget modules: `imageStudioTools` (screenshot studio, mockups, window frames, meme, caption, text), `textureTools` (placeholder, background, mesh gradient, pattern, noise, text favicon), `webcamTools`, `imageCalcTools`; `exifTools` gained `image-dimensions` and `image-metadata`.
+- Bundle: search keywords moved into a lazily loaded `lib/tools/keywords.ts` (`loadKeywords()`), freeing about 5.7 kB. After Phase 4: `/tools` 196.6 kB of 200, `/` 215.9 kB of 220.
 
 ## 6. Phases
 

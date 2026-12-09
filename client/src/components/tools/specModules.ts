@@ -9,7 +9,7 @@ import type { ToolSpec } from "./ToolRunner";
 
 export type Specs = Record<string, ToolSpec<never>>;
 
-export const SPEC_MODULE_IDS = ["core", "image", "more", "pdf3", "photo", "doc", "pdf4", "ai", "image4", "text", "effects"] as const;
+export const SPEC_MODULE_IDS = ["core", "image", "more", "pdf3", "photo", "doc", "pdf4", "ai", "image4", "text", "effects", "transform", "compose"] as const;
 export type SpecModule = (typeof SPEC_MODULE_IDS)[number];
 
 const s = (slugs: string, module: SpecModule) => Object.fromEntries(slugs.split(/\s+/).filter(Boolean).map((slug) => [slug, module]));
@@ -50,5 +50,7 @@ export const SPEC_MODULE_OF: Record<string, SpecModule> = {
   ...s("quiz-generator flashcard-maker ai-data-extraction pdf-to-presentation-ai ats-resume-checker", "ai"),
   ...s("image-to-text watermark-image photo-collage batch-rename qr-code-generator", "image4"),
   ...s("unicode-to-krutidev krutidev-to-unicode resume-builder", "text"),
-  ...s("grayscale-image", "effects"),
+  ...s("grayscale-image image-filters image-effects sepia-filter invert-image duotone-generator posterize-image threshold-image emboss-image edge-detection photo-to-sketch halftone-generator pixel-art-maker colorize-image vignette-effect film-grain sharpen-image gamma-correction hue-shift solarize-image image-color-blindness color-blindness-simulator", "effects"),
+  ...s("jpg-to-webp png-to-webp webp-to-png avif-to-jpg avif-to-png bmp-to-png gif-to-png svg-to-png image-to-base64 image-optimizer image-transform image-flip batch-rotate batch-crop image-border rounded-corners circle-crop batch-images remove-metadata exif-remover green-screen-remover signature-extractor", "transform"),
+  ...s("color-extractor image-palette image-split screenshot-stitch-vertical screenshot-stitch-horizontal sprite-sheet-generator gif-maker images-to-gif gif-frames favicon-generator image-to-ico app-icon-generator image-compare image-to-ascii", "compose"),
 };
