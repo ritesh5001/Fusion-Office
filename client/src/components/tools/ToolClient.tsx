@@ -86,6 +86,13 @@ const WIDGETS: Record<WidgetModule, ComponentType<Props>> = {
   texture: dynamic(() => import("./widgets/textureTools"), { loading }),
   webcam: dynamic(() => import("./widgets/webcamTools"), { loading }),
   imagecalc: dynamic(() => import("./widgets/imageCalcTools"), { loading }),
+  color: dynamic(() => import("./widgets/colorTools"), { loading }),
+  cssstudio: dynamic(() => import("./widgets/cssStudioTools"), { loading }),
+  designcalc: dynamic(() => import("./widgets/designCalcTools"), { loading }),
+  social: dynamic(() => import("./widgets/socialCanvasTools"), { loading }),
+  socialtext: dynamic(() => import("./widgets/socialTextTools"), { loading }),
+  svg: dynamic(() => import("./widgets/svgTools"), { loading }),
+  font: dynamic(() => import("./widgets/fontTools"), { loading }),
 };
 
 type RunnerModule = typeof import("./ToolRunner");

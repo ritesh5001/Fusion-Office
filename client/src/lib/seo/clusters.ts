@@ -506,20 +506,44 @@ export const CLUSTERS: Cluster[] = [
     path: "/design-tools",
     name: "Design Tools",
     anchor: "Browse all design tools",
-    title: "Free CSS and Design Tools Online – Gradients, px to rem & More",
+    title: "Free Design Tools Online – CSS, Colour, Social Images & Fonts",
     description:
-      "Design tools for the web: CSS gradients, px to rem, spacing scales, aspect ratios, screen PPI and print DPI, with code to copy for CSS or Tailwind.",
-    h1: "Free CSS and design tools",
+      "Free design tools: CSS shadows, glass and grid generators, colour pickers and contrast checks, social media images, fluid type, SVG and fonts.",
+    h1: "Free design tools",
     intro: [
-      "Visual tools that write the code for you. Adjust a design with sliders and colour pickers, see it change as you go, and copy CSS that works in every modern browser.",
-      "Each tool gives you plain CSS, a Tailwind class where it helps, and an image download for slides and mock-ups.",
+      "Visual tools that write the code for you. Adjust a design with sliders and colour pickers, see it change as you go, and copy CSS that works in every modern browser, with Tailwind classes where they help.",
+      "Make images sized for Instagram, X, LinkedIn and YouTube with their safe areas marked, check colours for accessibility, and inspect or optimise SVG and font files. Everything runs in your browser.",
     ],
     sections: [
       {
         category: "design",
-        heading: "CSS generators",
-        blurb: "Gradients, px to rem and spacing scales, designed visually and copied as code.",
-        slugs: ["gradient-generator", "px-to-rem", "spacing-calculator"],
+        heading: "CSS effects",
+        blurb: "Shadows, gradients, glass, soft UI, neo-brutalism, buttons, blobs and grain, designed visually and copied as code.",
+        slugs: ["gradient-generator", "css-shadow", "text-shadow-generator", "border-radius", "glassmorphism-generator", "neumorphism-generator", "neo-brutalism-generator", "css-button-generator", "css-blob-generator", "css-noise-generator"],
+      },
+      {
+        category: "design",
+        heading: "Colour and contrast",
+        blurb: "Convert colour codes, build palettes and Tailwind scales, and check WCAG contrast.",
+        slugs: ["color-tools", "palette-generator", "tailwind-color-shades", "contrast-checker", "wcag-contrast-matrix"],
+      },
+      {
+        category: "design",
+        heading: "Layout, type and spacing",
+        blurb: "CSS grid layouts, fluid sizes with clamp(), type scales, px to rem and spacing systems.",
+        slugs: ["css-grid-builder", "clamp-generator", "responsive-font-calculator", "type-scale", "px-to-rem", "spacing-calculator", "grid-calculator", "golden-ratio", "viewport-calculator"],
+      },
+      {
+        category: "design",
+        heading: "Social media images",
+        blurb: "Posts, stories, headers, banners, thumbnails and profile pictures at each platform's size, with safe areas shown.",
+        slugs: ["social-image-maker", "social-image-resizer", "instagram-post-image", "instagram-story-image", "x-post-image", "x-header-image", "linkedin-post-image", "linkedin-banner-image", "youtube-thumbnail-image", "youtube-banner-image", "profile-picture-maker", "og-image-maker"],
+      },
+      {
+        category: "design",
+        heading: "SVG and fonts",
+        blurb: "View, inspect and optimise SVG files; preview font files and try font pairings.",
+        slugs: ["svg-tools", "svg-inspector", "svg-optimizer", "font-inspector", "font-pairing"],
       },
       {
         category: "design",
@@ -529,15 +553,23 @@ export const CLUSTERS: Cluster[] = [
       },
       {
         category: "design",
-        heading: "Share images and playgrounds",
-        blurb: "Open Graph images for link previews, code screenshots for slides, and a live CSS playground.",
-        slugs: ["og-image-maker", "code-to-image", "css-playground"],
+        heading: "Code images and playgrounds",
+        blurb: "Code screenshots for slides and posts, and a live CSS playground.",
+        slugs: ["code-to-image", "css-playground"],
       },
     ],
     faq: [
       [
         "Does the CSS work in every browser?",
-        "Yes. The generators output standard CSS supported by current versions of Chrome, Edge, Safari and Firefox, without vendor prefixes.",
+        "Yes. The generators output standard CSS supported by current versions of Chrome, Edge, Safari and Firefox, with the -webkit- prefix added only where Safari still needs it.",
+      ],
+      [
+        "Are the social media sizes up to date?",
+        "They follow each platform's published sizes as of late 2026. Safe areas for profile photos and app buttons are close approximations, because apps move them between versions.",
+      ],
+      [
+        "Are my photos and font files uploaded?",
+        "No. Images are drawn and saved in your browser, and font files are read there too. Nothing is sent to a server.",
       ],
     ],
     guides: [],
@@ -584,6 +616,12 @@ export const CLUSTERS: Cluster[] = [
         heading: "Compare and generate",
         blurb: "Compare two texts or Markdown files, and make placeholder text.",
         slugs: ["text-diff", "markdown-diff", "lorem-ipsum"],
+      },
+      {
+        category: "text",
+        heading: "Social media posts",
+        blurb: "Character limits for every platform, captions that keep their spacing, hashtags and threads.",
+        slugs: ["social-character-counter", "caption-formatter", "line-break-formatter", "hashtag-formatter", "thread-splitter"],
       },
     ],
     faq: [

@@ -14,6 +14,7 @@ import { TEXT_TOOLS } from "./content/textTools";
 import { DEV_TOOLS } from "./content/devTools";
 import { DEV_TOOLS_3 } from "./content/devTools3";
 import { IMAGE_TOOLS_4 } from "./content/imageTools4";
+import { DESIGN_TOOLS_5 } from "./content/designTools5";
 import { CALCULATORS } from "./content/calculators";
 import { EVERYDAY } from "./content/everyday";
 
@@ -50,6 +51,7 @@ export const TOOL_CONTENT: Record<string, ToolSeo> = {
   ...DEV_TOOLS,
   ...DEV_TOOLS_3,
   ...IMAGE_TOOLS_4,
+  ...DESIGN_TOOLS_5,
   ...CALCULATORS,
   ...EVERYDAY,
 };

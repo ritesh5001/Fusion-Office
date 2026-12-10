@@ -243,6 +243,16 @@ Bugs found in QA and fixed: `√16` was read as the name `sqrt16`; the unit conv
 - Widget modules: `imageStudioTools` (screenshot studio, mockups, window frames, meme, caption, text), `textureTools` (placeholder, background, mesh gradient, pattern, noise, text favicon), `webcamTools`, `imageCalcTools`; `exifTools` gained `image-dimensions` and `image-metadata`.
 - Bundle: search keywords moved into a lazily loaded `lib/tools/keywords.ts` (`loadKeywords()`), freeing about 5.7 kB. After Phase 4: `/tools` 196.6 kB of 200, `/` 215.9 kB of 220.
 
+### Phase 5 status (shipped, 2026-12-10)
+
+42 new design and social tool pages. Skipped `css-pattern-generator` (the existing `pattern-generator` covers it); `gradient-generator` already existed. The design-tools hub is now seven sections covering all 46 design tools; the text hub gained a "Social media posts" section for the five social text tools.
+
+- Bundle first: tool descriptions left `ToolDef` and the registry and now live in `lib/tools/descriptions.ts` (`toolDescription(slug)`), loaded lazily with the keywords. `/tools` went from 196.6 to 182.4 kB before Phase 5 was added.
+- Engines (tested in `tests/designTools.test.mts`): `color.ts` (parsing of every CSS colour syntax, OKLCH, WCAG contrast and nearest passing colour, Tailwind-style shade scales, harmonies), `cssgen.ts` (shadows, radius, glass, soft UI, neo-brutalism, buttons, blobs, grain, CSS grid), `fluid.ts` (clamp(), viewport units, type scales, golden ratio), `social.ts` (per-platform character counting incl. X weighting, thread splitting, line breaks, captions, hashtags), `svg.ts` (inspector) and `fontInfo.ts` (sfnt/TTC/WOFF table reader; WOFF2 detected but not parsed).
+- Widget modules: `color`, `cssstudio`, `designcalc`, `social` (canvas editor with platform presets and safe-area guides), `socialtext`, `svg`, `font`.
+- SVGO 4 (`svgo/browser`, ~805 kB) loads only when the optimizer runs. User fonts load with `new FontFace(name, ArrayBuffer)`, which works under the `font-src 'self' data:` CSP; no Google Fonts.
+- After Phase 5: `/tools/[slug]` 166.1 kB, `/tools` 183.4 kB of 200, `/` 202.7 kB of 220.
+
 ## 6. Phases
 
 Effort assumes one developer working with Claude Code, with tool pages built per engine. Each phase ships to production as it finishes: tools go live as soon as they're built, and become indexable once their content is written.
