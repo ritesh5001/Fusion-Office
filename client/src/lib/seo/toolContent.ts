@@ -1,5 +1,6 @@
 import { TOOLS, type ToolDef } from "@/lib/tools/registry";
 import type { ToolSeo } from "./content/types";
+import { toolDescription } from "@/lib/tools/descriptions";
 import { ORGANIZE } from "./content/organize";
 import { OPTIMIZE, EDIT } from "./content/optimize-edit";
 import { CONVERT_TO, CONVERT_FROM } from "./content/convert";
@@ -53,14 +54,14 @@ export const TOOL_CONTENT: Record<string, ToolSeo> = {
   ...EVERYDAY,
 };
 
-export function contentFor(tool: Pick<ToolDef, "slug" | "name" | "description">): ToolSeo {
+export function contentFor(tool: Pick<ToolDef, "slug" | "name">): ToolSeo {
   return (
     TOOL_CONTENT[tool.slug] ?? {
       title: `${tool.name} – Free Online Tool`,
-      description: tool.description,
+      description: toolDescription(tool.slug),
       intent: [tool.name.toLowerCase()],
       anchor: tool.name,
-      intro: tool.description,
+      intro: toolDescription(tool.slug),
       steps: [],
       features: [],
       uses: [],

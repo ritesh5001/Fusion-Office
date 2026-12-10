@@ -192,15 +192,18 @@ export function queryWords(query: string) {
   return useful.length ? useful : all;
 }
 
-// Extra search words per tool (keywords.ts). Loaded on first use so pages that
-// list tools don't ship them; until then, names, descriptions and synonyms match.
+// Tool descriptions and extra search words (descriptions.ts, keywords.ts). Loaded
+// on first use so pages that list tools don't ship them; until then, names,
+// categories and synonyms match.
 let KEYWORDS: Record<string, string[]> | null = null;
+let DESCS: Record<string, string> | null = null;
 let loading: Promise<void> | null = null;
 
 /** Loads the keyword list once; resolves when search can use it. */
 export function loadKeywords(): Promise<void> {
-  loading ??= import("./keywords").then((m) => {
-    KEYWORDS = m.KEYWORDS;
+  loading ??= Promise.all([import("./keywords"), import("./descriptions")]).then(([k, d]) => {
+    KEYWORDS = k.KEYWORDS;
+    DESCS = d.DESCRIPTIONS;
     HAY = new WeakMap();
   });
   return loading;
@@ -212,7 +215,7 @@ function hay(t: ToolDef) {
   let h = HAY.get(t);
   if (!h) {
     const name = t.name.toLowerCase();
-    const all = `${name} ${t.description} ${CATEGORIES.find((c) => c.id === t.category)?.label ?? ""} ${(KEYWORDS?.[t.slug] ?? []).join(" ")}`.toLowerCase();
+    const all = `${name} ${DESCS?.[t.slug] ?? ""} ${CATEGORIES.find((c) => c.id === t.category)?.label ?? ""} ${(KEYWORDS?.[t.slug] ?? []).join(" ")}`.toLowerCase();
     h = { name, all, tokens: all.split(/[^\p{L}\p{N}]+/u).filter((x) => x.length > 2) };
     HAY.set(t, h);
   }

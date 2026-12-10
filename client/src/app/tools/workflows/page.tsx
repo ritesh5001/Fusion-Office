@@ -14,7 +14,6 @@ export default function WorkflowsPage() {
       tool={{
         slug: "workflows",
         name: "Workflows",
-        description: "Chain tools together, save the recipe, and run it on as many PDFs as you like.",
         category: "optimize",
         icon: "Workflow",
         accept: "application/pdf",
