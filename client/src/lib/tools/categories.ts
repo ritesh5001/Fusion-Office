@@ -13,6 +13,7 @@ export type Category =
   | "security"
   | "intelligence"
   | "image"
+  | "media"
   | "developer"
   | "data"
   | "calculator"
@@ -31,6 +32,7 @@ export const CATEGORIES: { id: Category; label: string }[] = [
   { id: "security", label: "Security" },
   { id: "intelligence", label: "Intelligence" },
   { id: "image", label: "Images" },
+  { id: "media", label: "Audio & video" },
   { id: "developer", label: "Developer" },
   { id: "data", label: "Data & CSV" },
   { id: "calculator", label: "Calculators" },

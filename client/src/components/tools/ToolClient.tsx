@@ -93,6 +93,10 @@ const WIDGETS: Record<WidgetModule, ComponentType<Props>> = {
   socialtext: dynamic(() => import("./widgets/socialTextTools"), { loading }),
   svg: dynamic(() => import("./widgets/svgTools"), { loading }),
   font: dynamic(() => import("./widgets/fontTools"), { loading }),
+  audio: dynamic(() => import("./widgets/audioTools"), { loading }),
+  recorder: dynamic(() => import("./widgets/recorderTools"), { loading }),
+  tone: dynamic(() => import("./widgets/toneTools"), { loading }),
+  video: dynamic(() => import("./widgets/videoTools"), { loading }),
 };
 
 type RunnerModule = typeof import("./ToolRunner");

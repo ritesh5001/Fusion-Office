@@ -28,6 +28,8 @@ const csp = [
   // Thumbnails, signatures and images placed on pages are data:/blob: URLs.
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
+  // Audio and video tools play the files you open (and their results) from blob: URLs.
+  "media-src 'self' blob: data:",
   // Files are stored by our own server, so no third-party origins are needed.
   `connect-src 'self' ${apiOrigin} https://cloudflareinsights.com blob: data:${isDev ? " ws: wss:" : ""}`,
   // PDF.js runs in a worker served from /public.
@@ -49,7 +51,8 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // Camera is allowed for this site only (Scan to PDF).
-  { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=()" },
+  // Camera, microphone and screen capture: only this site, for the webcam, voice and screen recorders (each still asks first).
+  { key: "Permissions-Policy", value: "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=(), usb=()" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   // Browsers ignore HSTS over plain http, so this is safe locally.
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },

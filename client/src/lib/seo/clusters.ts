@@ -573,6 +573,77 @@ export const CLUSTERS: Cluster[] = [
       ],
     ],
     guides: [],
+  },
+  {
+    id: "audio-video-tools",
+    path: "/audio-video-tools",
+    name: "Audio & Video Tools",
+    anchor: "Browse all audio and video tools",
+    title: "Free Audio & Video Tools Online – Edit, Convert and Record",
+    description:
+      "Free audio and video tools that run in your browser: trim, compress and convert video, cut MP3s, change speed or pitch, record your screen and more.",
+    h1: "Free audio and video tools",
+    intro: [
+      "Trim, crop, compress and convert videos, cut and join audio, change speed, tempo or pitch, and pull frames, GIFs or the soundtrack out of a video. Files are decoded, edited and saved by your browser, so nothing is uploaded and there's no queue.",
+      "Record your screen, webcam or voice, generate test tones, noise and a metronome, and check a file's codec, loudness or frame rate. Video tools use your browser's built-in hardware encoders, so they're fast even on long clips.",
+    ],
+    sections: [
+      {
+        category: "media",
+        heading: "Edit audio",
+        blurb: "Cut, fade, level, speed up or slow down, shift pitch, remove pauses and join files, then save as MP3 or WAV.",
+        slugs: ["audio-trimmer", "audio-volume", "audio-fade", "normalize-audio", "remove-silence", "audio-speed", "audio-tempo", "audio-pitch", "reverse-audio", "stereo-to-mono", "audio-joiner"],
+      },
+      {
+        category: "media",
+        heading: "Convert and analyse audio",
+        blurb: "Convert to WAV or MP3, read a file's format, loudness and tags, and see its waveform and frequencies.",
+        slugs: ["audio-converter", "audio-inspector", "audio-waveform", "audio-spectrogram"],
+      },
+      {
+        category: "media",
+        heading: "Edit video",
+        blurb: "Trim, crop, resize, rotate, speed up, compress or convert videos, or take the sound out.",
+        slugs: ["video-trim", "video-crop", "video-resize", "video-compress", "video-rotate", "video-speed", "mute-video", "video-converter"],
+      },
+      {
+        category: "media",
+        heading: "Frames, GIFs and sound from video",
+        blurb: "Save frames as images, make a contact sheet or a GIF, extract the soundtrack, and inspect a video's details.",
+        slugs: ["video-frames", "video-thumbnails", "video-to-gif", "extract-audio", "video-inspector"],
+      },
+      {
+        category: "media",
+        heading: "Record",
+        blurb: "Record your screen, camera or microphone straight to a file on this device.",
+        slugs: ["screen-recorder", "webcam-recorder", "voice-recorder"],
+      },
+      {
+        category: "media",
+        heading: "Tones, noise and metronome",
+        blurb: "Test tones, sweeps and DTMF, white, pink and brown noise, binaural beats and an accurate metronome.",
+        slugs: ["tone-generator", "frequency-sweep", "noise-generator", "binaural-beats", "metronome", "dtmf-generator"],
+      },
+    ],
+    faq: [
+      [
+        "Are my audio and video files uploaded?",
+        "No. Files are read, edited and saved by your browser on this device. Recordings stay on the page until you download them.",
+      ],
+      [
+        "Which browsers work?",
+        "Audio tools, tones and recorders work in all current browsers. Video editing uses WebCodecs, available in current Chrome, Edge and Safari and in Firefox 130 or later. Which codecs you can save, such as HEVC or AV1, depends on your browser and device.",
+      ],
+      [
+        "Is there a file size limit?",
+        "There's no fixed limit. Videos are read from disk as they're processed, but the result is held in memory until you download it, so very long 4K videos can need several gigabytes of free memory.",
+      ],
+      [
+        "Why is the trimmed video a little longer than I chose?",
+        "Fast trimming copies the video without re-encoding, so it has to start at the keyframe just before your start point. Choose Exact to cut on the frame, which re-encodes the clip.",
+      ],
+    ],
+    guides: [],
   },  {
     id: "text-tools",
     path: "/text-tools",

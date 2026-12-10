@@ -253,6 +253,18 @@ Bugs found in QA and fixed: `√16` was read as the name `sqrt16`; the unit conv
 - SVGO 4 (`svgo/browser`, ~805 kB) loads only when the optimizer runs. User fonts load with `new FontFace(name, ArrayBuffer)`, which works under the `font-src 'self' data:` CSP; no Google Fonts.
 - After Phase 5: `/tools/[slug]` 166.1 kB, `/tools` 183.4 kB of 200, `/` 202.7 kB of 220.
 
+### Phase 6 status (built, 2026-12-10)
+
+37 new audio and video tool pages in a new `media` category ("Audio & video", short label "Audio/video" so it fits the nav rail) with its own hub at `/audio-video-tools` (six sections, four FAQs).
+
+- No ffmpeg.wasm. Video runs on WebCodecs through `mediabunny` (demux, decode, encode and mux for MP4, MOV, WebM and MKV, loaded only on the video pages); MP3 export uses `@mediabunny/mp3-encoder` (LAME in a `blob:` worker). Without WebCodecs the video tools show a "needs a newer browser" note.
+- Engines (tested in `tests/mediaTools.test.mts`): `engines/audio.ts` (PCM in Float32Array: WAV read and write, BS.1770 loudness, peak, RMS, fades, gain, normalize, silence detection and removal, channel operations, resampling, WSOLA tempo, pitch shift, FFT, spectrogram, YIN pitch and note names) and `engines/tone.ts` (waveforms, white, pink and brown noise, sweeps, binaural beats, DTMF, metronome clicks).
+- `lib/media/`: `audioIo.ts` (decode any audio, encode WAV or MP3, Web Audio player, file probe) and `video.ts` (probe, conversion with trim, crop, resize, rotate and bitrate, time-stretched speed changes, frames at timestamps).
+- Widget modules: `audio` (eleven edit tools on one studio, plus inspector, waveform image, spectrogram, joiner), `video` (eight convert tools on one studio, plus inspector, frames, contact sheet, GIF, extract audio), `tone` and `recorder` (screen, webcam and voice through MediaRecorder, MP4 preferred).
+- Security headers: CSP gains `media-src 'self' blob: data:` so the players can play local files, and Permissions-Policy now allows `camera`, `microphone` and `display-capture` for the site itself (`microphone=()` used to block it).
+- Checked in headless Chromium: trim to MP3, tempo, speed, pitch, silence removal, normalize, joiner, inspectors (readings match ffmpeg), spectrogram, waveform, tone MP3, metronome, video trim, compress, speed (2× on a 4 s clip gives 2.04 s), mute, convert, crop (9:16 gives 202 × 360), GIF, frames, contact sheet and extract audio. Recorders were only loaded, not run: headless has no camera or screen.
+- After Phase 6: `/tools/[slug]` 168.7 kB, `/tools` 186.3 kB of 200, `/` 205.6 kB of 220.
+
 ## 6. Phases
 
 Effort assumes one developer working with Claude Code, with tool pages built per engine. Each phase ships to production as it finishes: tools go live as soon as they're built, and become indexable once their content is written.
