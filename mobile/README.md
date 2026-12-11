@@ -18,7 +18,7 @@ If Metro fails with `EMFILE: too many open files`, install Watchman (`brew insta
 - **Native, via the server:** Word, Excel and PowerPoint to PDF call the same `/api/convert/office` endpoint as the website (`fusion-office-i5x0.onrender.com`).
 - **Everything else** opens the website's tool inside the app (WebView) with the site's header and footer hidden. Files the tool downloads are caught, saved to Recent and offered in the share sheet.
 
-The tool list, categories and search come straight from `../client/src/lib/tools` (registry and search), so the app always shows the same 74 tools as the website.
+The tool list, categories and search come straight from `../client/src/lib/tools` (registry and search), so the app always shows the same tools as the website (647 at 1.0.8).
 
 ## Opening files from other apps (Android)
 

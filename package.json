@@ -13,7 +13,8 @@
     "build": "npm run build -w server && npm run build -w client",
     "start": "concurrently -k -n server,client -c blue,magenta \"npm run start -w server\" \"npm run start -w client\"",
     "test": "npm test -w server && npm test -w client",
-    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client && npm run typecheck:mobile",
+    "typecheck:mobile": "if [ -d mobile/node_modules ]; then npm --prefix mobile run typecheck; else echo 'mobile: skipped (run npm install in mobile/ to type-check the app)'; fi",
     "db:push": "npm run db:push -w server"
   },
   "devDependencies": {

@@ -201,12 +201,16 @@ let loading: Promise<void> | null = null;
 
 /** Loads the keyword list once; resolves when search can use it. */
 export function loadKeywords(): Promise<void> {
-  loading ??= Promise.all([import("./keywords"), import("./descriptions")]).then(([k, d]) => {
-    KEYWORDS = k.KEYWORDS;
-    DESCS = d.DESCRIPTIONS;
-    HAY = new WeakMap();
-  });
+  loading ??= Promise.all([import("./keywords"), import("./descriptions")]).then(([k, d]) => primeSearch(k.KEYWORDS, d.DESCRIPTIONS));
   return loading;
+}
+
+/** Hands search the keyword list directly, for bundles that import it statically (the mobile app). */
+export function primeSearch(keywords: Record<string, string[]>, descriptions: Record<string, string>): void {
+  KEYWORDS = keywords;
+  DESCS = descriptions;
+  HAY = new WeakMap();
+  loading = Promise.resolve();
 }
 
 // Each tool's searchable text, built once (and again after keywords arrive).

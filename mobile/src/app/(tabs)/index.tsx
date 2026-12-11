@@ -65,7 +65,7 @@ export default function Home() {
 
       <View style={{ marginTop: 32 }}>
         <T weight="display" header style={{ fontSize: 22, letterSpacing: -0.6 }}>Choose your next move</T>
-        <T style={{ marginTop: 4, fontSize: 13.5, color: C.fgMuted }}>{TOOL_COUNT} tools for PDFs, Office files and images. Long-press a tool for a preview.</T>
+        <T style={{ marginTop: 4, fontSize: 13.5, color: C.fgMuted }}>{TOOL_COUNT} tools for documents, images, media, data and more. Long-press a tool for a preview.</T>
         <View style={{ marginTop: 14, flexDirection: "row", flexWrap: "wrap", gap }}>
           {popular.map((t, i) => (
             <ToolCard key={t.slug} tool={t} index={i} width={cardWidth} onPress={() => openTool(t.slug)} onLongPress={() => setPreview(t)} />

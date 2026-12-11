@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { C } from "@/theme";
 import { NATIVE } from "@/lib/native";
-import { CATEGORY_META, type ToolDef } from "@/lib/tools";
+import { CATEGORY_META, toolDescription, type ToolDef } from "@/lib/tools";
 import { Sheet } from "./Sheet";
 import { PressScale, T, ToolTile } from "./ui";
 import { openTool } from "./DropStage";
@@ -21,7 +21,7 @@ export function ToolPreview({ tool, onClose }: { tool: ToolDef | null; onClose: 
               <T weight="medium" style={{ fontSize: 12.5, color: CATEGORY_META[t.category].color }}>{CATEGORY_META[t.category].title}</T>
             </View>
           </View>
-          <T style={{ marginTop: 14, fontSize: 15, lineHeight: 22, color: C.fg }}>{t.description}</T>
+          <T style={{ marginTop: 14, fontSize: 15, lineHeight: 22, color: C.fg }}>{toolDescription(t.slug)}</T>
           <View style={{ marginTop: 12, borderRadius: 14, backgroundColor: C.raised, padding: 12 }}>
             <T style={{ fontSize: 13, lineHeight: 19, color: C.fgMuted }}>{where}</T>
           </View>

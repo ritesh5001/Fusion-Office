@@ -2,29 +2,32 @@
  * The tool catalogue. TOOLS, CATEGORIES and search come straight from the
  * website (client/src/lib/tools), so the app always lists the same tools.
  */
-import {
-  Archive, ArrowLeftRight, BookOpen, BookText, Bookmark, Brush, Camera, ClipboardList, Code, Columns2, Combine, Contrast, Crop, Eraser, Eye, EyeOff,
-  FileArchive, FileCode, FileCode2, FileCog, FileSpreadsheet, FileText, FileType, Fingerprint, FlipHorizontal2, GitCompare, Globe, Grid2x2, Hash,
-  Headphones, Image, ImageDown, ImagePlus, Images, Languages, Layers, LayoutGrid, ListOrdered, Lock, LockOpen, MessagesSquare, Minimize2, NotebookPen,
-  PanelTop, PenLine, PenTool, Presentation, Receipt, ReceiptIndianRupee, RotateCw, Scale, Scaling, ScanSearch, ScanText, Scissors, Sheet, ShieldOff,
-  Shuffle, Signature, SlidersHorizontal, Sparkles, Stamp, Table, TextSearch, Unlock, Workflow, Wrench,
-  ArrowDownUp, BadgeCheck, Banknote, BookCopy, FileClock, FileImage, FileMinus2, FileOutput, FilePlus2, FileSignature, FileX2, GraduationCap, Grid3x3, House, IdCard, ImageOff, Landmark, ListTree, MessageSquareOff, Palette, Paperclip, Proportions, QrCode, Ruler, Shrink, Smartphone, SquareUser, Target, Truck, Blend, Braces, Copyright, Droplets, FileCheck, FileKey, FileUser, Highlighter, Layers2, LayoutDashboard, ListChecks, Mail, MonitorPlay, NotebookText, Repeat, ScanLine, ScanQrCode, ShieldCheck, Spline, Split, SquareStack, TableProperties, TextCursor, Type, UserCheck, WandSparkles, Zap, type LucideIcon,
-} from "lucide-react-native";
+import * as Lucide from "lucide-react-native";
+import { FileText, type LucideIcon } from "lucide-react-native";
 import { CATEGORIES, TOOLS, TOOL_COUNT, toolBySlug, type Category, type ToolDef } from "@shared/registry";
-import { searchTools } from "@shared/search";
+import { primeSearch, searchTools } from "@shared/search";
+import { DESCRIPTIONS, toolDescription } from "@shared/descriptions";
+import { KEYWORDS } from "@shared/keywords";
 
-export { CATEGORIES, TOOLS, TOOL_COUNT, toolBySlug, searchTools };
+export { CATEGORIES, TOOLS, TOOL_COUNT, toolBySlug, searchTools, toolDescription };
+
+// Search matches descriptions and extra keywords too. The website loads them lazily;
+// the app bundles them, since Metro can't fetch a split-off chunk from ../client.
+primeSearch(KEYWORDS, DESCRIPTIONS);
 export type { Category, ToolDef };
 
-export const ICONS: Record<string, LucideIcon> = {
-  Archive, ArrowLeftRight, BookOpen, BookText, Bookmark, Brush, Camera, ClipboardList, Code, Columns2, Combine, Contrast, Crop, Eraser, Eye, EyeOff,
-  FileArchive, FileCode, FileCode2, FileCog, FileSpreadsheet, FileText, FileType, Fingerprint, FlipHorizontal2, GitCompare, Globe, Grid2x2, Hash,
-  Headphones, Image, ImageDown, ImagePlus, Images, Languages, Layers, LayoutGrid, ListOrdered, Lock, LockOpen, MessagesSquare, Minimize2, NotebookPen,
-  PanelTop, PenLine, PenTool, Presentation, Receipt, ReceiptIndianRupee, RotateCw, Scale, Scaling, ScanSearch, ScanText, Scissors, Sheet, ShieldOff,
-  Shuffle, Signature, SlidersHorizontal, Sparkles, Stamp, Table, TextSearch, Unlock, Workflow, Wrench,
-  ArrowDownUp, BadgeCheck, Banknote, BookCopy, FileClock, FileImage, FileMinus2, FileOutput, FilePlus2, FileSignature, FileX2, GraduationCap, Grid3x3, House, IdCard, ImageOff, Landmark, ListTree, MessageSquareOff, Palette, Paperclip, Proportions, QrCode, Ruler, Shrink, Smartphone, SquareUser, Target, Truck,
-  Blend, Braces, Copyright, Droplets, FileCheck, FileKey, FileUser, Highlighter, Layers2, LayoutDashboard, ListChecks, Mail, MonitorPlay, NotebookText, Repeat, ScanLine, ScanQrCode, ShieldCheck, Spline, Split, SquareStack, TableProperties, TextCursor, Type, UserCheck, WandSparkles, Zap,
-};
+/**
+ * Every tool's icon, looked up by the name the website's registry uses, so a
+ * new tool's icon is never missing. (Metro bundles the whole icon package
+ * either way, so a namespace import costs nothing extra.)
+ */
+const LUCIDE = Lucide as unknown as Record<string, LucideIcon | undefined>;
+export const ICONS: Record<string, LucideIcon> = Object.fromEntries(
+  [...new Set(TOOLS.map((t) => t.icon))].flatMap((name) => {
+    const Icon = LUCIDE[name] ?? LUCIDE[`${name}Icon`];
+    return Icon ? [[name, Icon]] : [];
+  }),
+);
 
 /** Tile colours, as on the website (components/tools/icons.tsx). */
 export const SWATCH = {
@@ -35,6 +38,7 @@ type Swatch = keyof typeof SWATCH;
 
 const CATEGORY_SWATCH: Record<Category, Swatch> = {
   view: "lime", office: "blue", organize: "orange", optimize: "emerald", "convert-to": "amber", "convert-from": "sky", edit: "violet", security: "ink", intelligence: "indigo", image: "teal",
+  media: "orange", developer: "pink", data: "sky", calculator: "emerald", utility: "amber", design: "rose", text: "indigo",
 };
 
 const TOOL_SWATCH: Record<string, Swatch> = {
@@ -94,6 +98,13 @@ export const CATEGORY_META: Record<Category, { short: string; title: string; col
   security: { short: "Secure", title: "PDF security & privacy", color: "#c4cad6" },
   intelligence: { short: "AI", title: "AI & compare", color: "#a3a3ff" },
   image: { short: "Images", title: "Image tools", color: "#63d5cf" },
+  media: { short: "Audio/video", title: "Audio & video", color: "#ffa365" },
+  developer: { short: "Developer", title: "Developer tools", color: "#f592dc" },
+  data: { short: "Data", title: "Data & CSV", color: "#72c6ff" },
+  calculator: { short: "Calculators", title: "Calculators", color: "#62dbb2" },
+  utility: { short: "Utilities", title: "Everyday utilities", color: "#ffcb66" },
+  design: { short: "Design", title: "Design & social", color: "#ff86a6" },
+  text: { short: "Text", title: "Text tools", color: "#a3a3ff" },
 };
 
 export type FileKind = "pdf" | "document" | "image";
