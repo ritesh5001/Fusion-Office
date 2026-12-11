@@ -3,6 +3,7 @@ import * as haptics from "./haptics";
 import { saveOutput, type PickedFile, type SavedFile } from "./files";
 import { addRecent } from "./recents";
 import type { NativeTool } from "./native";
+import type { PlainReport } from "@shared/processors/pdfReports";
 import type { ToolDef } from "./tools";
 
 export const STEPS = ["Reading file", "Optimizing locally", "Preparing result"] as const;
@@ -10,7 +11,7 @@ export const STEPS = ["Reading file", "Optimizing locally", "Preparing result"] 
 export type RunState =
   | { phase: "idle" }
   | { phase: "running"; verb: string; step: number; real?: number; started: number; device: boolean }
-  | { phase: "done"; outputs: SavedFile[]; inputBytes: number; compress: boolean }
+  | { phase: "done"; outputs: SavedFile[]; inputBytes: number; compress: boolean; report?: PlainReport }
   | { phase: "error"; message: string };
 
 /** The shortest a run lasts, so the processing motion can be followed (fast files wait a moment). */
@@ -31,6 +32,13 @@ export function useRunner() {
       if (tool.minFiles && files.length < tool.minFiles) throw new Error(`Add at least ${tool.minFiles} files.`);
       await wait(250);
       set({ phase: "running", verb: tool.verb, step: 1, started, device: tool.runs === "device" });
+      if (tool.inspect) {
+        const report = await tool.inspect(files);
+        await wait(Math.max(200, MIN_MS / 2 - (Date.now() - started)));
+        haptics.success();
+        return set({ phase: "done", outputs: [], inputBytes: 0, compress: false, report });
+      }
+      if (!tool.run) throw new Error("This tool can't run here.");
       const outputs = await tool.run(files, options, (f) => set({ phase: "running", verb: tool.verb, step: 1, real: f, started, device: tool.runs === "device" }));
       if (!outputs.length) throw new Error("The tool didn't produce a file.");
       set({ phase: "running", verb: tool.verb, step: 2, started, device: tool.runs === "device" });

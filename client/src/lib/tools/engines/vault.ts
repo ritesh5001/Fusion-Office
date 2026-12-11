@@ -16,6 +16,9 @@
  * of it makes decryption fail. For files, the plaintext is
  * [2-byte name length][UTF-8 name][file bytes], so the original name comes back.
  * Text is sent as "fov1:" + the container in URL-safe Base64.
+ *
+ * The cryptography comes from a backend: the browser's WebCrypto by default;
+ * the mobile app plugs in its own (setVaultCrypto) so files open in both.
  */
 
 const MAGIC = [0x46, 0x4f, 0x56, 0x31]; // "FOV1"
@@ -37,6 +40,15 @@ export class VaultError extends Error {
   }
 }
 
+/** What the vault needs: random bytes, and AES-256-GCM keyed by PBKDF2-SHA-256 of the password. */
+export interface VaultCrypto {
+  random(length: number): Uint8Array;
+  /** Returns the ciphertext with the 16-byte GCM tag at the end. */
+  encrypt(password: string, salt: Uint8Array, iterations: number, iv: Uint8Array, aad: Uint8Array, data: Uint8Array): Promise<Uint8Array>;
+  /** Throws when the password is wrong or the data was changed. */
+  decrypt(password: string, salt: Uint8Array, iterations: number, iv: Uint8Array, aad: Uint8Array, ciphertext: Uint8Array): Promise<Uint8Array>;
+}
+
 const subtle = () => {
   const s = globalThis.crypto?.subtle;
   if (!s) throw new Error("This browser can't encrypt: it needs a secure (https) page.");
@@ -48,19 +60,33 @@ async function deriveKey(password: string, salt: Uint8Array, iterations: number,
   return subtle().deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: salt as BufferSource, iterations }, base, { name: "AES-GCM", length: 256 }, false, [usage]);
 }
 
+const buf = (b: Uint8Array) => b.slice() as Uint8Array<ArrayBuffer>;
+export const webCrypto: VaultCrypto = {
+  random: (n) => crypto.getRandomValues(new Uint8Array(n)),
+  encrypt: async (pw, salt, it, iv, aad, data) =>
+    new Uint8Array(await subtle().encrypt({ name: "AES-GCM", iv: buf(iv), additionalData: buf(aad) }, await deriveKey(pw, salt, it, "encrypt"), buf(data))),
+  decrypt: async (pw, salt, it, iv, aad, ct) =>
+    new Uint8Array(await subtle().decrypt({ name: "AES-GCM", iv: buf(iv), additionalData: buf(aad) }, await deriveKey(pw, salt, it, "decrypt"), buf(ct))),
+};
+
+let backend: VaultCrypto = webCrypto;
+/** Swaps the cryptography (the mobile app uses native AES-GCM). */
+export function setVaultCrypto(b: VaultCrypto) {
+  backend = b;
+}
+
 /** Encrypt bytes into a vault container. */
 export async function seal(data: Uint8Array, password: string, kind: VaultKind, iterations = DEFAULT_ITERATIONS): Promise<Uint8Array> {
   if (!password) throw new VaultError("Type a password.", "password");
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const salt = backend.random(16);
+  const iv = backend.random(12);
   const header = new Uint8Array(HEADER);
   header.set(MAGIC, 0);
   header[4] = kind === "text" ? 1 : 2;
   new DataView(header.buffer).setUint32(5, iterations);
   header.set(salt, 9);
   header.set(iv, 25);
-  const key = await deriveKey(password, salt, iterations, "encrypt");
-  const ct = new Uint8Array(await subtle().encrypt({ name: "AES-GCM", iv, additionalData: header }, key, data.slice() as Uint8Array<ArrayBuffer>));
+  const ct = await backend.encrypt(password, salt, iterations, iv, header, data);
   const out = new Uint8Array(HEADER + ct.length);
   out.set(header, 0);
   out.set(ct, HEADER);
@@ -83,13 +109,13 @@ export async function open(container: Uint8Array, password: string): Promise<{ k
   if (info.iterations < MIN_ITERATIONS || info.iterations > MAX_ITERATIONS) throw new VaultError("The data's header is damaged.", "format");
   if (!password) throw new VaultError("Type the password.", "password");
   const header = container.subarray(0, HEADER);
-  const key = await deriveKey(password, container.slice(9, 25), info.iterations, "decrypt");
+  let data: Uint8Array;
   try {
-    const data = await subtle().decrypt({ name: "AES-GCM", iv: container.slice(25, 37), additionalData: header.slice() }, key, container.slice(HEADER));
-    return { kind: info.kind, data: new Uint8Array(data) };
+    data = await backend.decrypt(password, container.slice(9, 25), info.iterations, container.slice(25, 37), header.slice(), container.subarray(HEADER));
   } catch {
     throw new VaultError("Wrong password, or the data was changed or cut short.", "password");
   }
+  return { kind: info.kind, data };
 }
 
 // ── Text ────────────────────────────────────────────────────────────────

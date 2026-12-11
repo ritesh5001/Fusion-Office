@@ -110,6 +110,16 @@ The web tools work, but a few common phone jobs are better done natively:
 
 Each native tool keeps the website's file formats and options, so results match.
 
+**M2 status (2026-12-11): 3 of 5 done, version 1.2.0. Phone testing pending.**
+
+- **Encrypt and decrypt files (done):** native `encrypt-file` and `decrypt-file`, same `.fov` format as the website. `vault.ts` now takes a crypto backend (`setVaultCrypto`); the app's (`mobile/src/lib/vault.ts`) uses `@noble/hashes` PBKDF2 (600,000 rounds, as on the website) and native AES-256-GCM from `expo-crypto`. Checked in Node: a website-encrypted file opens with the app's key derivation and back, and a wrong password is refused. On a phone the key takes a few seconds (273 ms in Node; Hermes is slower). Password typed twice; up to 300 MB.
+- **PDF reports (done):** native `pdf-page-counter`, `pdf-page-dimensions`, `pdf-version` and `pdf-fonts` show a report card in the app. The reports moved to `client/src/lib/tools/processors/pdfReports.ts` (plain data, tested), used by the website and the app. `latin()` in `pdfInspect.ts` no longer needs a latin1 `TextDecoder`. Metro now watches `client/src/lib/pdf` and resolves packages used by shared website code from the app's `node_modules`.
+- **Voice recorder (done):** native screen with `expo-audio`: record, pause, resume, stop; level meter; keeps recording with the screen off (background recording, a microphone foreground service on Android); AAC `.m4a` saved to Recent with Open, Share and Download.
+- **Not done: native video compress and trim.** Needs a native video module (`react-native-compressor` or a custom Media3 Transformer module), which can only be built and checked on a phone. The web versions work in the app since M1 (big downloads stream to a file).
+- **Not done: scan auto-crop and enhance.** Needs edge detection (a native document scanner module, e.g. ML Kit's document scanner on Android). Plan it with the video work.
+- **Dependency note:** `expo-audio` pulled `expo-asset` 58 to the top level and broke the bundle; `expo-asset` ~57.0.22 is now a direct dependency.
+- **To check on a phone:** encrypt a file in the app and open it on the website (and back), time the key step, record 10 minutes with the screen off, and open each PDF report from "Open with".
+
 ### M3: Store, iOS and updates (3–5 days)
 
 1. **Updates without a store release:**

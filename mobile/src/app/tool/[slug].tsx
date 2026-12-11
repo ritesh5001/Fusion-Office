@@ -6,6 +6,7 @@ import { toolBySlug } from "@/lib/tools";
 import { ToolRunnerScreen } from "@/components/ToolRunnerScreen";
 import { WebTool } from "@/components/WebTool";
 import { ViewerTool } from "@/components/ViewerTool";
+import { VoiceRecorder } from "@/components/VoiceRecorder";
 import { BackHeader, Screen } from "@/components/Screen";
 import { T } from "@/components/ui";
 
@@ -26,6 +27,7 @@ export default function ToolScreen() {
       </Screen>
     );
   if (tool.category === "view") return <ViewerTool tool={tool} />;
+  if (tool.slug === "voice-recorder") return <VoiceRecorder tool={tool} />;
   const native = NATIVE[tool.slug];
   return native ? <ToolRunnerScreen tool={tool} native={native} useStaged={staged === "1"} /> : <WebTool tool={tool} useStaged={staged === "1"} />;
 }

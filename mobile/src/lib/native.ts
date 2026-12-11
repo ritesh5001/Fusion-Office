@@ -2,9 +2,11 @@ import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { fetch } from "expo/fetch";
 import { File } from "expo-file-system";
-import { readBytes, stem, type PickedFile } from "./files";
+import { guessMime, readBytes, stem, type PickedFile } from "./files";
 import { API_URL } from "./tools";
 import { RESIZE_DEFAULTS, resizeOne, resizeProblem } from "./resize";
+import { FILE_EXT, decryptFile, encryptFile, VaultError } from "./vault";
+import { dimensionsReport, fontsReport, versionReport, type PlainReport } from "@shared/processors/pdfReports";
 
 /**
  * Tools that run natively in the app. Device tools never upload anything;
@@ -20,7 +22,7 @@ export interface Output {
 export type Choice<V extends string | number> = { value: V; label: string; hint?: string };
 export type OptionDef =
   | { key: string; label: string; kind: "choice"; choices: Choice<string | number>[] }
-  | { key: string; label: string; kind: "text"; placeholder: string };
+  | { key: string; label: string; kind: "text"; placeholder: string; secure?: boolean };
 
 export type Progress = (fraction: number) => void;
 
@@ -38,7 +40,14 @@ export interface NativeTool {
   defaults: Record<string, string | number>;
   /** Why the current options can't run yet, shown on the button; null when ready. */
   validate?: (options: Record<string, string | number>) => string | null;
-  run: (files: PickedFile[], options: Record<string, string | number>, progress: Progress) => Promise<Output[]>;
+  /** Makes files. Tools that answer a question about a file use `inspect` instead. */
+  run?: (files: PickedFile[], options: Record<string, string | number>, progress: Progress) => Promise<Output[]>;
+  /** A report about the file (page sizes, fonts…), shown in the app; nothing is saved. */
+  inspect?: (files: PickedFile[]) => Promise<PlainReport>;
+  /** Which files the tool takes, when its registry entry has no accept list. */
+  fits?: (file: PickedFile) => boolean;
+  /** Label for the files it takes, e.g. "any file". */
+  takes?: { what: string; formats: string };
 }
 
 const PDF = "application/pdf";
@@ -290,3 +299,68 @@ NATIVE["cdr-converter"] = officeTo("cdr-converter", "Converting the drawing");
 
 /** "Scan to PDF" in the app is the camera feeding JPG to PDF. */
 NATIVE["scan-to-pdf"] = { ...NATIVE["jpg-to-pdf"], slug: "scan-to-pdf", verb: "Building your scan" };
+
+// ── Encrypt and decrypt files (the website's .fov format) ──────────────
+
+/** Whole files are read into memory to encrypt them; above this the phone may run out. */
+const VAULT_MAX = 300 * 1024 * 1024;
+const vaultRead = async (f: PickedFile) => {
+  if (f.size > VAULT_MAX) throw new Error("Files over 300 MB are too large to encrypt on the phone.");
+  return readBytes(f.uri);
+};
+const vaultError = (e: unknown) => (e instanceof VaultError ? new Error(e.message) : e);
+
+NATIVE["encrypt-file"] = {
+  slug: "encrypt-file",
+  verb: "Locking the file",
+  runs: "device",
+  pick: "document",
+  fits: () => true,
+  takes: { what: "any file", formats: "Any file, up to 300 MB" },
+  options: [
+    { key: "password", label: "Password", kind: "text", placeholder: "A password you'll remember", secure: true },
+    { key: "confirm", label: "Type it again", kind: "text", placeholder: "The same password", secure: true },
+  ],
+  defaults: { password: "", confirm: "" },
+  validate: (o) => (!String(o.password) ? "Type a password" : String(o.password).length < 6 ? "Use at least 6 characters" : o.password !== o.confirm ? "The passwords don't match" : null),
+  run: async ([f], o) => {
+    const sealed = await encryptFile(f.name, await vaultRead(f), String(o.password)).catch((e) => Promise.reject(vaultError(e)));
+    return [{ name: `${f.name}${FILE_EXT}`, bytes: sealed, mimeType: "application/octet-stream" }];
+  },
+};
+
+NATIVE["decrypt-file"] = {
+  slug: "decrypt-file",
+  verb: "Unlocking the file",
+  runs: "device",
+  pick: "document",
+  fits: (f) => f.name.toLowerCase().endsWith(FILE_EXT),
+  takes: { what: "encrypted .fov files", formats: "Files locked with Encrypt file (.fov)" },
+  options: [{ key: "password", label: "Password", kind: "text", placeholder: "The password it was locked with", secure: true }],
+  defaults: { password: "" },
+  validate: (o) => (!String(o.password) ? "Type the password" : null),
+  run: async ([f], o) => {
+    const { name, data } = await decryptFile(await vaultRead(f), String(o.password)).catch((e) => Promise.reject(vaultError(e)));
+    return [{ name, bytes: data, mimeType: guessMime(name) }];
+  },
+};
+
+// ── PDF reports (the website's inspectors), instant on a shared PDF ────
+
+const report = (slug: string, verb: string, make: (bytes: Uint8Array) => Promise<PlainReport>): NativeTool => ({
+  slug,
+  verb,
+  runs: "device",
+  pick: "pdf",
+  options: [],
+  defaults: {},
+  inspect: async ([f]) => make(await readBytes(f.uri)),
+});
+NATIVE["pdf-page-dimensions"] = report("pdf-page-dimensions", "Measuring pages", dimensionsReport);
+NATIVE["pdf-version"] = report("pdf-version", "Reading the PDF", versionReport);
+NATIVE["pdf-fonts"] = report("pdf-fonts", "Finding fonts", fontsReport);
+NATIVE["pdf-page-counter"] = report("pdf-page-counter", "Counting pages", async (bytes) => {
+  const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const pages = doc.getPageCount();
+  return { alerts: [{ tone: "ok", text: `${pages.toLocaleString("en-IN")} page${pages === 1 ? "" : "s"}.` }], sections: [{ title: "Pages", rows: [["Pages", pages.toLocaleString("en-IN")], ["Title", doc.getTitle() || "–"], ["Author", doc.getAuthor() || "–"]] }] };
+});

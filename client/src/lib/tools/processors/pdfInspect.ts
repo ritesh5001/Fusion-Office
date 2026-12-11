@@ -8,7 +8,12 @@ import { loadPdf } from "./common";
 
 const nameOf = (o: PDFObject | undefined) => (o instanceof PDFName ? o.decodeText() : undefined);
 const numOf = (o: PDFObject | undefined) => (o instanceof PDFNumber ? o.asNumber() : undefined);
-const latin = (b: Uint8Array) => new TextDecoder("latin1").decode(b);
+/** Bytes as a one-char-per-byte string, for finding ASCII markers (no TextDecoder: not every engine has latin1). */
+const latin = (b: Uint8Array) => {
+  let out = "";
+  for (let i = 0; i < b.length; i += 0x8000) out += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000) as unknown as number[]);
+  return out;
+};
 
 // ── Version ─────────────────────────────────────────────────────────────
 

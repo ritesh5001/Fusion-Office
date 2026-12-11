@@ -15,6 +15,7 @@ import { useOffline } from "@/lib/network";
 import { BackHeader } from "./Screen";
 import { Segmented } from "./Segmented";
 import { DoneCard, ErrorCard, PrivacyStrip, ProgressCard } from "./Stage";
+import { ReportCard } from "./ReportCard";
 import { StepTracker } from "./StepTracker";
 import { GlowCard } from "./GlowCard";
 import { ResizeOptions } from "./ResizeOptions";
@@ -28,7 +29,7 @@ export function ToolRunnerScreen({ tool, native, useStaged }: { tool: ToolDef; n
   const insets = useSafeAreaInsets();
   const reduced = useReduced();
   const session = useSession();
-  const fits = (f: PickedFile) => accepts(tool, f.name, f.mimeType) || (native.pick === "image" && f.kind === "image") || (native.pick === "pdf" && f.kind === "pdf");
+  const fits = (f: PickedFile) => (native.fits ? native.fits(f) : accepts(tool, f.name, f.mimeType)) || (native.pick === "image" && f.kind === "image") || (native.pick === "pdf" && f.kind === "pdf");
   // Files handed over from the home screen (or a scan) go straight in.
   const [files, setFiles] = useState<PickedFile[]>(() => {
     if (!useStaged || !session.staged) return [];
@@ -44,7 +45,7 @@ export function ToolRunnerScreen({ tool, native, useStaged }: { tool: ToolDef; n
       const picked =
         source === "photos" ? await pickPhotos(tool.multiple) : source === "camera" ? [await takePhoto()].filter((f): f is PickedFile => !!f) : await pickDocuments(PICK_TYPES[native.pick], tool.multiple);
       const fit = picked.filter(fits);
-      if (picked.length && !fit.length) Alert.alert("That file doesn't fit", `${tool.name} takes ${native.slug === "cdr-converter" ? "CorelDRAW (.cdr) files" : native.pick === "pdf" ? "PDF files" : native.pick === "image" ? "images" : "Word, Excel or PowerPoint files"}.`);
+      if (picked.length && !fit.length) Alert.alert("That file doesn't fit", `${tool.name} takes ${native.takes ? native.takes.what : native.slug === "cdr-converter" ? "CorelDRAW (.cdr) files" : native.pick === "pdf" ? "PDF files" : native.pick === "image" ? "images" : "Word, Excel or PowerPoint files"}.`);
       setFiles((cur) => (tool.multiple ? [...cur, ...fit] : fit.slice(0, 1)));
     } catch (e) {
       Alert.alert("Couldn't open that", (e as Error).message);
@@ -87,7 +88,7 @@ export function ToolRunnerScreen({ tool, native, useStaged }: { tool: ToolDef; n
             <PrivacyStrip state={state.phase === "running" ? "running" : state.phase === "done" ? "done" : "ready"} step={state.phase === "running" ? state.step : 0} device={native.runs === "device"} />
             <View style={{ marginTop: 14 }}>
               {state.phase === "running" && <ProgressCard state={state} />}
-              {state.phase === "done" && <DoneCard state={state} onAgain={() => (reset(), setFiles([]))} />}
+              {state.phase === "done" && (state.report ? <ReportCard report={state.report} file={files[0]?.name} onAgain={() => (reset(), setFiles([]))} /> : <DoneCard state={state} onAgain={() => (reset(), setFiles([]))} />)}
               {state.phase === "error" && <ErrorCard message={state.message} onBack={reset} />}
             </View>
           </GlowCard>
@@ -166,6 +167,10 @@ export function ToolRunnerScreen({ tool, native, useStaged }: { tool: ToolDef; n
               <View key={o.key}>
                 <T weight="medium" style={{ fontSize: 12.5, color: C.fgMuted, marginBottom: 6 }}>{o.label}</T>
                 <TextInput
+                  secureTextEntry={o.secure}
+                  autoCapitalize={o.secure ? "none" : undefined}
+                  autoCorrect={o.secure ? false : undefined}
+                  textContentType={o.secure ? "password" : undefined}
                   value={String(options[o.key] ?? "")}
                   onChangeText={(v) => setOptions((cur) => ({ ...cur, [o.key]: v }))}
                   placeholder={o.placeholder}
@@ -183,7 +188,7 @@ export function ToolRunnerScreen({ tool, native, useStaged }: { tool: ToolDef; n
             style={{ minHeight: 54, borderRadius: 27, backgroundColor: blocked ? C.raised : C.accent, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 }}
           >
             <T weight="bold" style={{ fontSize: 16, color: blocked ? C.fgSubtle : C.onAccent }}>
-              {offline ? "Connect to the internet to convert" : files.length < need ? (need > 1 ? `Add at least ${need} files` : "Add a file to start") : problem ?? `${tool.name}${native.runs === "device" ? " on this device" : ""}`}
+              {offline ? "Connect to the internet to convert" : files.length < need ? (need > 1 ? `Add at least ${need} files` : "Add a file to start") : problem ?? (native.inspect ? `Check ${files[0]?.name ?? "the file"}` : `${tool.name}${native.runs === "device" ? " on this device" : ""}`)}
             </T>
           </PressScale>
         </Animated.View>

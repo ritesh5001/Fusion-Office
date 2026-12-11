@@ -18,6 +18,7 @@ export function toolsFor(files: PickedFile[]): ToolDef[] {
   const order = PREFERRED[files[0].kind];
   const at = (t: ToolDef) => (order.includes(t.slug) ? order.indexOf(t.slug) : order.length + TOOLS.indexOf(t));
   // The app's own image and PDF tools take any photo (HEIC too) or PDF, not just the website's formats.
-  const fits = (t: ToolDef, f: PickedFile) => accepts(t, f.name, f.mimeType) || (NATIVE[t.slug] && NATIVE[t.slug].pick !== "document" && NATIVE[t.slug].pick === f.kind);
+  // Encrypt file takes anything but isn't a useful first suggestion; Decrypt file takes .fov files.
+  const fits = (t: ToolDef, f: PickedFile) => (NATIVE[t.slug]?.fits ? t.slug !== "encrypt-file" && NATIVE[t.slug].fits!(f) : accepts(t, f.name, f.mimeType)) || (NATIVE[t.slug] && NATIVE[t.slug].pick !== "document" && NATIVE[t.slug].pick === f.kind);
   return TOOLS.filter((t) => t.status === "ready" && t.category !== "view" && (files.length === 1 || t.multiple) && files.every((f) => fits(t, f))).sort((a, b) => at(a) - at(b));
 }

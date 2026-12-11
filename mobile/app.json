@@ -3,7 +3,7 @@
     "name": "Fusion Office",
     "slug": "fusion-office",
     "scheme": "fusionoffice",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -389,7 +389,16 @@
           "backgroundColor": "#0a0c11"
         }
       ],
-      "./plugins/with-release-signing"
+      "./plugins/with-release-signing",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Fusion Office uses the microphone only when you record in a tool, such as the voice recorder. Recordings stay on your device.",
+          "recordAudioAndroid": true,
+          "enableBackgroundRecording": true,
+          "enableBackgroundPlayback": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
