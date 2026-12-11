@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Clock, Cloud, FilePlus2, FileText, LayoutGrid, Loader2, ShieldCheck, Trash2, UploadCloud } from "lucide-react";
 import { MAX_FILE_MB, newBlankDocument, openFile, openRecent } from "@/lib/editor/actions";
 import { deleteDocumentLocal, listRecent, type RecentDoc } from "@/lib/storage/local";
-import { takeFiles } from "@/lib/tools/handoff";
+import { useHandedFiles } from "@/lib/tools/handoff";
 import { pickFiles } from "./filePicker";
 import { useCloud } from "./cloud";
 import { Button, cn } from "../ui/primitives";
@@ -48,10 +48,7 @@ export function UploadScreen() {
   }, [open]);
 
   // A file dropped on the homepage and sent to the editor opens straight away.
-  useEffect(() => {
-    const files = takeFiles();
-    if (files?.[0]) open(files[0]);
-  }, [open]);
+  useHandedFiles(false, (files) => open(files[0]));
 
   return (
     <div

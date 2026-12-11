@@ -92,7 +92,15 @@ export function PressScale({ children, style, haptic = true, onPress, accessibil
   );
 }
 
-/** Coloured file icon for a kind of file (PDF page, Word doc, photo). */
+const GLYPH: Record<Exclude<FileKind, "image">, { fill: string; label: string; size: number }> = {
+  pdf: { fill: "#e5534b", label: "PDF", size: 11 },
+  document: { fill: "#3b6fe0", label: "W", size: 15 },
+  audio: { fill: "#f08a3c", label: "♪", size: 17 },
+  video: { fill: "#d94f8c", label: "▶", size: 14 },
+  data: { fill: "#1d9bd1", label: "{ }", size: 12 },
+};
+
+/** Coloured file icon for a kind of file (PDF page, Word doc, photo, audio, video, data). */
 export function KindGlyph({ kind, size = 40 }: { kind: FileKind; size?: number }) {
   if (kind === "image")
     return (
@@ -102,13 +110,14 @@ export function KindGlyph({ kind, size = 40 }: { kind: FileKind; size?: number }
         <Path d="M5 33 17 17l9 11 5-6 8 11z" fill="#fff" />
       </Svg>
     );
-  const pdf = kind === "pdf";
+  // A page with a coloured label: PDF, Word, audio, video, data.
+  const look = GLYPH[kind];
   return (
     <Svg width={size * 0.83} height={size} viewBox="0 0 40 48">
-      <Path d="M4 0h22l14 14v30a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z" fill={pdf ? "#e5534b" : "#3b6fe0"} />
+      <Path d="M4 0h22l14 14v30a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z" fill={look.fill} />
       <Path d="M26 0v10a4 4 0 0 0 4 4h10z" fill="#fff" fillOpacity={0.55} />
-      <SvgText x="20" y="36" textAnchor="middle" fill="#fff" fontSize={pdf ? 11 : 15} fontWeight="800">
-        {pdf ? "PDF" : "W"}
+      <SvgText x="20" y="36" textAnchor="middle" fill="#fff" fontSize={look.size} fontWeight="800">
+        {look.label}
       </SvgText>
     </Svg>
   );

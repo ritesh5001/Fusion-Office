@@ -86,6 +86,16 @@ Status on 2026-12-11: **the app no longer builds cleanly against the current web
    - copying to the clipboard.
    Record which Android versions each one works on.
 
+**M1 status (2026-12-11): code done, phone testing pending. Version 1.1.0.**
+
+- **Camera and microphone:** `RECORD_AUDIO` is no longer blocked and is declared with a plain reason (Android and iOS). Android's web view asks for the phone permission when a page wants it; iOS uses `mediaCapturePermissionGrantType="grantIfSameHostElsePrompt"`. Note: Android's web view would grant any page shown in the tool screen, not just ours, but the phone still asks the person first.
+- **Hidden in the app:** `client/src/lib/tools/appHidden.ts` lists `screen-recorder` and `folder-inspector`; the app filters them out (645 tools listed). Folder buttons on the website carry `app-hide`, hidden only in app mode.
+- **Big downloads:** the bridge sends 2 MB pieces and waits for the app to write each one (`dl-start`, `dl-chunk`, `__foAck`, `dl-end`); the app appends to a cache file and moves it into the outputs folder. A status pill shows progress.
+- **Files into web tools:** a shared or picked file opened in a web tool is sent in 1.5 MB pieces (`__foIn`), rebuilt as a `File` and put on `window.__foFiles`; the website's `useHandedFiles` hook (Dropzone, MediaDrop, file tools, Office and PDF editors) takes it. If no drop area takes it within 8 s, the app says to choose it in the tool. Limit 300 MB.
+- **More file types:** `audio/*` and `video/*` for Open with, Share and multi-share; `FileKind` now has `audio`, `video` and `data`, with suggestions and file icons. Opened files are copied into Recent without reading them into memory.
+- **Checked:** with the app's bridge injected into the local website in a headless browser: two PDFs into Merge PDF, a WAV into Audio Trimmer, two files into Duplicate files (folder button hidden), "unclaimed" reported on Word counter; a 5 MB download came back byte for byte in 3 pieces, and Merge PDF's real download arrived as a valid PDF.
+- **Still to do on phones (step 6):** check on Android 10, 12 and 14: the webcam and voice recorders, QR scanner, video tools (WebCodecs), MP3 export worker, HTTP client frame, clipboard, a 200 MB Compress video download, and Share from WhatsApp/Files into a web tool. Then `npm run build:aab` and upload 1.1.0.
+
 ### M2: Native where it clearly beats the web page (1–2 weeks, release 1.2.0)
 
 The web tools work, but a few common phone jobs are better done natively:

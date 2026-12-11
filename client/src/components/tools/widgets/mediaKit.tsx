@@ -10,6 +10,7 @@ import { Download, FileAudio, Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatBytes } from "@/lib/tools/files";
 import { parseTime, peaks, timeLabel, type Pcm } from "@/lib/tools/engines/audio";
+import { useHandedFiles } from "@/lib/tools/handoff";
 
 export const AUDIO_ACCEPT = "audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.weba,.webm,.mp4,.mov,.mkv,.aif,.aiff";
 export const VIDEO_ACCEPT = "video/*,.mp4,.m4v,.mov,.webm,.mkv,.ogv,.ts,.mts";
@@ -18,6 +19,8 @@ export const VIDEO_ACCEPT = "video/*,.mp4,.m4v,.mov,.webm,.mkv,.ogv,.ts,.mts";
 export function MediaDrop({ accept, multiple = false, onFiles, label, hint, compact = false, icon }: { accept: string; multiple?: boolean; onFiles: (files: File[]) => void; label: string; hint?: string; compact?: boolean; icon?: ReactNode }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
+  // A compact area (often "add more") lets a main one on the page go first.
+  useHandedFiles(multiple, onFiles, compact);
   return (
     <div
       onDragOver={(e) => {

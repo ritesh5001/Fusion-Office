@@ -29,6 +29,9 @@ const SUGGESTED: Record<FileKind, string[]> = {
   pdf: ["compress-pdf", "merge-pdf", "edit-pdf", "split-pdf"],
   document: ["word-to-pdf", "word-editor", "excel-editor", "powerpoint-to-pdf"],
   image: ["compress-image", "resize-image", "jpg-to-pdf", "convert-image"],
+  video: ["video-compress", "video-trim", "extract-audio", "video-converter"],
+  audio: ["audio-trimmer", "audio-converter", "normalize-audio", "audio-volume"],
+  data: ["csv-viewer", "json-formatter", "csv-to-json", "json-to-csv"],
 };
 
 /** Run right in the card, with default settings. */

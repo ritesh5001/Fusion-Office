@@ -7,6 +7,9 @@ export const PREFERRED: Record<FileKind, string[]> = {
   pdf: ["edit-pdf", "merge-pdf", "compress-pdf", "pdf-to-word", "split-pdf", "sign-pdf", "rotate-pdf", "page-numbers"],
   image: ["jpg-to-pdf", "compress-image", "resize-image", "image-editor", "convert-image", "crop-image"],
   document: ["word-to-pdf", "excel-to-pdf", "powerpoint-to-pdf", "word-editor", "excel-editor", "powerpoint-editor"],
+  video: ["video-compress", "video-trim", "extract-audio", "video-converter", "video-to-gif", "mute-video", "video-crop", "video-rotate"],
+  audio: ["audio-trimmer", "audio-converter", "normalize-audio", "audio-volume", "audio-speed", "audio-joiner"],
+  data: ["csv-viewer", "json-formatter", "csv-to-json", "json-to-csv", "csv-studio", "csv-cleaner"],
 };
 
 /** Tools that can take these files, best first (the viewers are left out). */

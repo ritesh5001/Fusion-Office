@@ -27,5 +27,5 @@ export default function ToolScreen() {
     );
   if (tool.category === "view") return <ViewerTool tool={tool} />;
   const native = NATIVE[tool.slug];
-  return native ? <ToolRunnerScreen tool={tool} native={native} useStaged={staged === "1"} /> : <WebTool tool={tool} />;
+  return native ? <ToolRunnerScreen tool={tool} native={native} useStaged={staged === "1"} /> : <WebTool tool={tool} useStaged={staged === "1"} />;
 }

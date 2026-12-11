@@ -5,6 +5,7 @@
  * memory (nothing is uploaded or stored). The receiving page takes them once,
  * and only if it is the page they were meant for.
  */
+import { useEffect, useRef } from "react";
 import type { ToolDef } from "./registry";
 
 interface Pending {
@@ -23,9 +24,25 @@ export function handFiles(path: string, files: File[]) {
   pending = files.length ? { path: path.split(/[?#]/)[0], files, at: Date.now() } : null;
 }
 
+/**
+ * Files the mobile app hands to this page ("Share" to the app, or a file from
+ * Recent, then a web tool). The app's bridge puts them on window.__foFiles and
+ * fires HANDED_EVENT; the first drop area on the page takes them.
+ */
+type AppWindow = Window & { __foFiles?: File[] | null; __foFilesTaken?: () => void };
+export const HANDED_EVENT = "fo-files";
+
 /** Files waiting for the current page, if any. Clears them. */
 export function takeFiles(): File[] | null {
-  if (!pending || typeof window === "undefined") return null;
+  if (typeof window === "undefined") return null;
+  const w = window as AppWindow;
+  if (w.__foFiles?.length) {
+    const files = w.__foFiles;
+    w.__foFiles = null;
+    w.__foFilesTaken?.();
+    return files;
+  }
+  if (!pending) return null;
   const { path, files, at } = pending;
   if (Date.now() - at > TTL) {
     pending = null;
@@ -34,6 +51,31 @@ export function takeFiles(): File[] | null {
   if (window.location.pathname !== path) return null;
   pending = null;
   return files;
+}
+
+/**
+ * Gives a drop area the files handed to this page: on mount (from the homepage,
+ * or the app before the page was ready) and any the app sends later.
+ * A secondary area ("add more", `secondary`) waits a moment and only takes
+ * files no main drop area on the page claimed.
+ */
+export function useHandedFiles(multiple: boolean, onFiles: (files: File[]) => void, secondary = false) {
+  const cb = useRef(onFiles);
+  cb.current = onFiles;
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const now = () => {
+      const files = takeFiles();
+      if (files?.length) cb.current(multiple ? files : files.slice(0, 1));
+    };
+    const take = secondary ? () => (clearTimeout(timer), (timer = setTimeout(now, 120))) : now;
+    take();
+    window.addEventListener(HANDED_EVENT, take);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener(HANDED_EVENT, take);
+    };
+  }, [multiple, secondary]);
 }
 
 /** Tools whose page has no file picker to receive a handed-over file. */

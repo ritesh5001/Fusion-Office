@@ -3,7 +3,7 @@
     "name": "Fusion Office",
     "slug": "fusion-office",
     "scheme": "fusionoffice",
-    "version": "1.0.8",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -12,8 +12,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "in.nextgenfusion.fusionoffice",
       "infoPlist": {
-        "NSCameraUsageDescription": "Fusion Office uses the camera to scan documents into PDFs. Photos stay on your device.",
-        "NSPhotoLibraryUsageDescription": "Fusion Office opens photos you choose so you can turn them into PDFs or compress them. They stay on your device."
+        "NSCameraUsageDescription": "Fusion Office uses the camera to scan documents into PDFs and for tools like the webcam recorder and QR scanner. Photos and videos stay on your device.",
+        "NSPhotoLibraryUsageDescription": "Fusion Office opens photos you choose so you can turn them into PDFs or compress them. They stay on your device.",
+        "NSMicrophoneUsageDescription": "Fusion Office uses the microphone only when you record in a tool, such as the voice recorder. Recordings stay on your device."
       }
     },
     "android": {
@@ -26,8 +27,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
-        "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "intentFilters": [
         {
@@ -235,6 +235,22 @@
             {
               "scheme": "file",
               "mimeType": "application/epub+zip"
+            },
+            {
+              "scheme": "content",
+              "mimeType": "audio/*"
+            },
+            {
+              "scheme": "file",
+              "mimeType": "audio/*"
+            },
+            {
+              "scheme": "content",
+              "mimeType": "video/*"
+            },
+            {
+              "scheme": "file",
+              "mimeType": "video/*"
             }
           ]
         },
@@ -318,6 +334,12 @@
             },
             {
               "mimeType": "application/epub+zip"
+            },
+            {
+              "mimeType": "audio/*"
+            },
+            {
+              "mimeType": "video/*"
             }
           ]
         },
@@ -332,6 +354,12 @@
             },
             {
               "mimeType": "image/*"
+            },
+            {
+              "mimeType": "audio/*"
+            },
+            {
+              "mimeType": "video/*"
             }
           ]
         }
@@ -347,9 +375,9 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Fusion Office uses the camera to scan documents into PDFs. Photos stay on your device.",
+          "cameraPermission": "Fusion Office uses the camera to scan documents into PDFs and for tools like the webcam recorder and QR scanner. Photos and videos stay on your device.",
           "photosPermission": "Fusion Office opens photos you choose so you can turn them into PDFs or compress them. They stay on your device.",
-          "microphonePermission": false
+          "microphonePermission": "Fusion Office uses the microphone only when you record in a tool, such as the voice recorder. Recordings stay on your device."
         }
       ],
       [

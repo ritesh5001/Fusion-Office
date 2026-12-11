@@ -30,7 +30,9 @@ export const guessMime = (name: string) => {
   const ext = name.split(".").pop()?.toLowerCase() ?? "";
   const map: Record<string, string> = {
     pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic", gif: "image/gif",
-    zip: "application/zip", txt: "text/plain", md: "text/markdown", csv: "text/csv",
+    zip: "application/zip", txt: "text/plain", md: "text/markdown", csv: "text/csv", json: "application/json", xml: "application/xml",
+    mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm", mkv: "video/x-matroska", "3gp": "video/3gpp",
+    mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4", aac: "audio/aac", ogg: "audio/ogg", opus: "audio/opus", flac: "audio/flac", amr: "audio/amr",
     docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
@@ -82,18 +84,65 @@ const outputs = () => {
   return dir;
 };
 
-/** Saves a result next to earlier ones, without overwriting (report.pdf → report (2).pdf). */
-export function saveOutput(name: string, content: Uint8Array | string, mimeType = guessMime(name), base64 = false): SavedFile {
+/** A free name in the outputs folder: report.pdf, then report (2).pdf… */
+function freeOutput(name: string) {
   const dir = outputs();
   const dot = name.lastIndexOf(".");
   const stem = dot > 0 ? name.slice(0, dot) : name;
   const ext = dot > 0 ? name.slice(dot) : "";
   let file = new File(dir, name);
   for (let n = 2; file.exists; n++) file = new File(dir, `${stem} (${n})${ext}`);
+  return file;
+}
+
+/** Saves a result next to earlier ones, without overwriting (report.pdf → report (2).pdf). */
+export function saveOutput(name: string, content: Uint8Array | string, mimeType = guessMime(name), base64 = false): SavedFile {
+  const file = freeOutput(name);
   file.create();
   if (typeof content === "string") file.write(content, base64 ? { encoding: "base64" } : undefined);
   else file.write(content);
   return { uri: file.uri, name: file.name, size: file.size ?? (typeof content === "string" ? content.length : content.byteLength), mimeType };
+}
+
+/**
+ * Keeps a file that's already on disk as a result, without reading it into
+ * memory (large videos): copied, or moved when it's a temporary file.
+ */
+export async function keepOutput(uri: string, name: string, mimeType = guessMime(name), move = false): Promise<SavedFile> {
+  const src = new File(uri);
+  const dest = freeOutput(name);
+  if (move) await src.move(dest);
+  else await src.copy(dest);
+  return { uri: dest.uri, name: dest.name, size: dest.size ?? src.size ?? 0, mimeType };
+}
+
+/** Base64 for one chunk of bytes: the engine's btoa when it has one (Hermes does), else plain JS. */
+const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+export function toBase64(bytes: Uint8Array): string {
+  const native = (globalThis as { btoa?: (s: string) => string }).btoa;
+  if (native) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000) as unknown as number[]);
+    return native(bin);
+  }
+  return toBase64Js(bytes);
+}
+
+export function toBase64Js(bytes: Uint8Array): string {
+  const out: string[] = [];
+  let line = "";
+  const n = bytes.length;
+  for (let i = 0; i < n; i += 3) {
+    const a = bytes[i], b = i + 1 < n ? bytes[i + 1] : 0, c = i + 2 < n ? bytes[i + 2] : 0;
+    const t = (a << 16) | (b << 8) | c;
+    line += B64[t >> 18] + B64[(t >> 12) & 63] + (i + 1 < n ? B64[(t >> 6) & 63] : "=") + (i + 2 < n ? B64[t & 63] : "=");
+    if (line.length > 8192) {
+      out.push(line);
+      line = "";
+    }
+  }
+  out.push(line);
+  return out.join("");
 }
 
 export function deleteFile(uri: string) {

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { FilePlus2, ShieldCheck } from "lucide-react";
-import { takeFiles } from "@/lib/tools/handoff";
+import { useHandedFiles } from "@/lib/tools/handoff";
 import { cn } from "../ui/primitives";
 import { pickerAccept } from "@/lib/tools/pickerAccept";
 import { KindOutline } from "./KindOutline";
@@ -47,14 +47,9 @@ export function Dropzone({
 }) {
   const [over, setOver] = useState(false);
   const [hot, setHot] = useState(false);
-  const onFilesRef = useRef(onFiles);
-  onFilesRef.current = onFiles;
 
-  // Files dropped on the homepage and handed to this tool arrive here.
-  useEffect(() => {
-    const files = takeFiles();
-    if (files?.length) onFilesRef.current(multiple ? files : files.slice(0, 1));
-  }, [multiple]);
+  // Files dropped on the homepage, or sent from the mobile app, arrive here.
+  useHandedFiles(multiple, onFiles);
 
   const pick = () => {
     const input = document.createElement("input");

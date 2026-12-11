@@ -440,6 +440,8 @@ input[type="color"]::-moz-color-swatch {
 
 /* Inside the mobile app (?app=1): the app supplies navigation, so the site's own chrome is hidden. */
 :root[data-embed="app"] .site-chrome { display: none !important; }
+/* ...and controls a phone web view cannot use (folder pickers). */
+:root[data-embed="app"] .app-hide { display: none !important; }
 
 /* Reduced motion: no floating, no loops, no scroll effects; states still change clearly. */
 :root[data-motion="reduced"] :is(

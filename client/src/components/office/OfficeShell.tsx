@@ -6,7 +6,7 @@ import { FilePlus2, FolderOpen, Loader2, Trash2, type LucideIcon } from "lucide-
 import { Mascot } from "@/components/mascot/Mascot";
 import { deleteDraft, listDrafts, saveDraft, type DraftInfo, type DraftKind } from "@/lib/office/drafts";
 import { convertOnServer, extOf, LEGACY } from "@/lib/office/convert";
-import { takeFiles } from "@/lib/tools/handoff";
+import { useHandedFiles } from "@/lib/tools/handoff";
 import { Logo } from "../Logo";
 import { Menu, cn } from "../ui/primitives";
 import { Toaster } from "../editor/Toaster";
@@ -143,10 +143,7 @@ export function StartScreen({
     listDrafts(app.kind).then(setDrafts).catch(() => {});
   }, [app.kind]);
   // A file dropped on the homepage and sent to this editor opens straight away.
-  useEffect(() => {
-    const files = takeFiles();
-    if (files?.[0]) onFileRef.current(files[0]);
-  }, []);
+  useHandedFiles(false, (files) => onFileRef.current(files[0]));
   const Icon = app.icon;
 
   return (

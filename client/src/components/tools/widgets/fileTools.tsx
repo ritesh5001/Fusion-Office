@@ -27,6 +27,7 @@ import {
   type FileEntry,
 } from "@/lib/tools/engines/files";
 import { downloadFile, formatBytes } from "@/lib/tools/files";
+import { useHandedFiles } from "@/lib/tools/handoff";
 import { Segmented, TextInput } from "../controls";
 import { InspectorShell, type Report } from "../shells/InspectorShell";
 import { DataTable, DownloadButton, Donut, Panel, type Slice } from "../shells/parts";
@@ -71,6 +72,7 @@ function FolderDrop({ onPick, label, hint, folder = true, compact, icon }: { onP
   const [over, setOver] = useState(false);
   const [reading, setReading] = useState(false);
   const fromInput = (list: FileList | null) => [...(list ?? [])].map((file) => ({ file, path: (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name }));
+  useHandedFiles(true, (list) => onPick(list.map((file) => ({ file, path: file.name }))), compact);
   return (
     <div
       onDragOver={(e) => {
@@ -96,7 +98,7 @@ function FolderDrop({ onPick, label, hint, folder = true, compact, icon }: { onP
       {!compact && icon}
       <div className="flex flex-wrap justify-center gap-2">
         {folder && (
-          <button type="button" className={cn("btn", compact ? "btn-secondary btn-sm" : "btn-primary")} onClick={() => dir.current?.click()}>
+          <button type="button" className={cn("btn app-hide", compact ? "btn-secondary btn-sm" : "btn-primary")} onClick={() => dir.current?.click()}>
             <FolderOpen className="h-4 w-4" aria-hidden="true" /> Choose a folder
           </button>
         )}

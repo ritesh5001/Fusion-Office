@@ -4,12 +4,17 @@
  */
 import * as Lucide from "lucide-react-native";
 import { FileText, type LucideIcon } from "lucide-react-native";
-import { CATEGORIES, TOOLS, TOOL_COUNT, toolBySlug, type Category, type ToolDef } from "@shared/registry";
+import { CATEGORIES, TOOLS as ALL_TOOLS, toolBySlug, type Category, type ToolDef } from "@shared/registry";
+import { HIDDEN_IN_APP } from "@shared/appHidden";
 import { primeSearch, searchTools } from "@shared/search";
 import { DESCRIPTIONS, toolDescription } from "@shared/descriptions";
 import { KEYWORDS } from "@shared/keywords";
 
-export { CATEGORIES, TOOLS, TOOL_COUNT, toolBySlug, searchTools, toolDescription };
+export { CATEGORIES, toolBySlug, searchTools, toolDescription };
+
+/** The website's tools, minus the few a phone can't run (see appHidden.ts). */
+export const TOOLS: ToolDef[] = ALL_TOOLS.filter((t) => !HIDDEN_IN_APP.has(t.slug));
+export const TOOL_COUNT = TOOLS.length;
 
 // Search matches descriptions and extra keywords too. The website loads them lazily;
 // the app bundles them, since Metro can't fetch a split-off chunk from ../client.
@@ -107,12 +112,16 @@ export const CATEGORY_META: Record<Category, { short: string; title: string; col
   text: { short: "Text", title: "Text tools", color: "#a3a3ff" },
 };
 
-export type FileKind = "pdf" | "document" | "image";
+export type FileKind = "pdf" | "document" | "image" | "audio" | "video" | "data";
 
 export function kindOf(name: string, mime?: string | null): FileKind {
   const n = name.toLowerCase();
-  if (mime === "application/pdf" || n.endsWith(".pdf")) return "pdf";
-  if (mime?.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|gif|bmp|avif|tiff?)$/.test(n)) return "image";
+  const m = (mime ?? "").toLowerCase();
+  if (m === "application/pdf" || n.endsWith(".pdf")) return "pdf";
+  if (m.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|gif|bmp|avif|tiff?)$/.test(n)) return "image";
+  if (m.startsWith("video/") || /\.(mp4|m4v|mov|webm|mkv|3gp|avi|ogv)$/.test(n)) return "video";
+  if (m.startsWith("audio/") || /\.(mp3|wav|m4a|aac|ogg|oga|opus|flac|amr|aiff?)$/.test(n)) return "audio";
+  if (/\.(json|csv|tsv|xml|ya?ml|sql|ini|toml)$/.test(n) || m === "application/json") return "data";
   return "document";
 }
 

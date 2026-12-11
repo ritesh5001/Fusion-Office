@@ -3,12 +3,11 @@ import { View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { router } from "expo-router";
 import { Eye, FolderOpen, Share2 } from "lucide-react-native";
-import { File } from "expo-file-system";
 import { C } from "@/theme";
 import { useSession } from "@/lib/session";
 import { useReduced } from "@/lib/motion";
 import { useColumns } from "@/lib/layout";
-import { formatBytes, saveOutput, type PickedFile, type SavedFile } from "@/lib/files";
+import { formatBytes, keepOutput, type PickedFile, type SavedFile } from "@/lib/files";
 import { addRecent } from "@/lib/recents";
 import { toolsFor } from "@/lib/suggest";
 import { BackHeader, Screen } from "@/components/Screen";
@@ -42,7 +41,7 @@ export default function OpenScreen() {
       const kept: SavedFile[] = [];
       for (const f of incoming) {
         try {
-          const copy = saveOutput(f.name, await new File(f.uri).bytes(), f.mimeType);
+          const copy = await keepOutput(f.uri, f.name, f.mimeType);
           await addRecent(copy, "document-viewer", "Opened");
           kept.push(copy);
         } catch {
