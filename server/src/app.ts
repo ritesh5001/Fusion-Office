@@ -6,6 +6,7 @@ import { files } from "./routes/files.js";
 import { convert } from "./routes/convert.js";
 import { ai, speech } from "./routes/ai.js";
 import { feedback } from "./routes/feedback.js";
+import { crash } from "./routes/crash.js";
 import { contact, stories } from "./routes/messages.js";
 import { admin } from "./routes/admin.js";
 import { testers } from "./routes/testers.js";
@@ -121,6 +122,8 @@ export function createApp() {
   // Contact form and pay-it-forward stories: same protections, a thank-you email when an address is given.
   app.use("/api/contact", originGuard(), rateLimit({ name: "contact", windowMs: 60 * 60_000, max: Number(process.env.CONTACT_RATE_LIMIT) || 6 }), turnstileGuard(), contact);
   app.use("/api/stories", originGuard(), rateLimit({ name: "stories", windowMs: 60 * 60_000, max: Number(process.env.STORY_RATE_LIMIT) || 6 }), turnstileGuard(), stories);
+  // Crash reports from the mobile app (no Origin header): logged, at most 30 an hour per IP.
+  app.use("/api/crash", originGuard(), rateLimit({ name: "crash", windowMs: 60 * 60_000, max: Number(process.env.CRASH_RATE_LIMIT) || 30 }), crash);
   // Early testers: public list and photos for the app; invite-only sign-up (protected inside the router).
   app.use("/api/testers", testers);
   // Password guessing on the admin login needs a solved human check too.

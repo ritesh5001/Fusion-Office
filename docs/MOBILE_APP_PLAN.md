@@ -134,6 +134,26 @@ Each native tool keeps the website's file formats and options, so results match.
    Treat iOS as its own project after 1.2.0.
 4. **Crash reporting:** the app has a crash screen but no reporting. Add Sentry or EAS Insights so problems like the category crash show up after release.
 
+**M3 status (2026-12-11): code done, version 1.3.0. Needs a new native build, then EAS login.**
+
+- **Over-the-air updates (`expo-updates`):**
+  - `runtimeVersion` uses the `fingerprint` policy, so an update only reaches builds with the same native code. Adding a native package changes the fingerprint and needs a store build.
+  - Builds ask the `production` channel (set by a request header in `app.json`, because builds are made locally with Gradle, not EAS Build). `eas.json` also sets `preview` and `production` channels for EAS builds.
+  - Updates are checked on launch and applied on the next launch; the app never waits for the network.
+  - To publish JS and text changes: `cd mobile && npx eas-cli@latest login`, then `npm run update -- "what changed"` (or `npm run update:preview -- "…"`).
+  - The first update can only reach phones running 1.3.0 or later, since older builds don't include `expo-updates`.
+- **Crash reporting, on our own server, no third party:**
+  - The app sends crashes to `POST /api/crash` (`server/src/routes/crash.ts`): render crashes from the crash screen, plus uncaught errors through the global error handler. Each distinct error is sent once, at most 20 per launch, never in development.
+  - A report holds the error message and stack, the screen, app version, update ID, Android version and phone model. No file names or contents.
+  - The server keeps only those fields, trims them, rate-limits to 30 per hour per IP (`CRASH_RATE_LIMIT`), and logs one line: search Render logs for `[app-crash]`.
+  - Settings → Privacy → **Send crash reports** turns it off. It's on by default.
+- **Store listing:** `mobile/store/LISTING.md` has the name, short and full description, "What's new", and the new Data safety answers (crash logs and diagnostics). Screenshots (1080 × 1920) are in `mobile/store/screenshots/`, the feature graphic (1024 × 500) in `mobile/store/feature-graphic.png`.
+- **iOS:** deferred, as planned. Nothing changed.
+- **To do on your side:**
+  - Build 1.3.0 (`npm run build:aab`). Local Gradle builds take `versionCode` from the generated project, and `app.json` doesn't set one: check it's higher than the last upload, or Play will refuse the bundle. Setting `android.versionCode` in `app.json` fixes this for good.
+  - Update the Play listing and the Data safety form from `LISTING.md`, and add a crash-report line to the privacy policy.
+  - After release, trigger a test crash on a phone and check it appears in Render logs.
+
 ## 4. Order and effort
 
 | Step | Effort | Ships as | Blocks |
@@ -141,7 +161,7 @@ Each native tool keeps the website's file formats and options, so results match.
 | M0 fix build, all tools listed | 1–2 days | 1.0.8 | Any new release |
 | M1 camera and mic, app flag, big downloads, files into web tools, new file types | 3–4 days | 1.1.0 | – |
 | M2 native video, voice, vault, PDF inspectors | 1–2 weeks | 1.2.0 | M1 bridge work |
-| M3 EAS Update, store listing, crash reporting | 2–3 days | alongside 1.1.0 | – |
+| M3 EAS Update, store listing, crash reporting | 2–3 days | 1.3.0 | New native build |
 | iOS | 2–3 weeks | later | Apple account |
 
 Start with M0: it's small, and until it's done no app update can ship.

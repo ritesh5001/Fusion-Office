@@ -1,10 +1,13 @@
+import { useEffect } from "react";
 import { View } from "react-native";
+import { reportCrash } from "@/lib/crash";
 import type { ErrorBoundaryProps } from "expo-router";
 import { C } from "@/theme";
 import { Backdrop, Logo, PressScale, T } from "./ui";
 
 /** Shown instead of a blank screen if something breaks while rendering. */
 export function CrashScreen({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => reportCrash(error, "render"), [error]);
   return (
     <View style={{ flex: 1, backgroundColor: C.app, alignItems: "center", justifyContent: "center", padding: 28 }}>
       <Backdrop />

@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { Image, Linking, Switch, View } from "react-native";
 import { router } from "expo-router";
+import { crashReportsOn, setCrashReports } from "@/lib/crash";
 import Constants from "expo-constants";
 import { ChevronRight, ExternalLink, Heart, Server, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react-native";
 import { C } from "@/theme";
@@ -23,6 +25,8 @@ function Row({ children }: { children: React.ReactNode }) {
 export default function Settings() {
   const { reduced, setReduced } = useMotion();
   const { testers } = useTesters();
+  const [reports, setReports] = useState(true);
+  useEffect(() => void crashReportsOn().then(setReports), []);
   return (
     <Screen>
       <T weight="display" header style={{ marginTop: 8, fontSize: 28, letterSpacing: -0.9 }}>Settings</T>
@@ -40,6 +44,15 @@ export default function Settings() {
 
       <Eyebrow style={{ marginTop: 24, marginBottom: 8 }}>Privacy</Eyebrow>
       <View style={{ gap: 8 }}>
+        <Row>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <T weight="semibold" style={{ fontSize: 15 }}>Send crash reports</T>
+              <T style={{ marginTop: 2, fontSize: 12.5, lineHeight: 18, color: C.fgMuted }}>If the app breaks, send us what went wrong (the error, the screen, app version and phone model) so we can fix it. Never your files.</T>
+            </View>
+            <Switch value={reports} onValueChange={(v) => (setReports(v), void setCrashReports(v))} trackColor={{ true: C.accent, false: C.lineStrong }} thumbColor={reports ? C.onAccent : C.switchThumb} accessibilityLabel="Send crash reports" />
+          </View>
+        </Row>
         {PRIVACY.map((p) => (
           <Row key={p.title}>
             <View style={{ flexDirection: "row", gap: 12 }}>

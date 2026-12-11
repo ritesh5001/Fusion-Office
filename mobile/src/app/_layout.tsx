@@ -1,4 +1,6 @@
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
+import { useEffect } from "react";
+import { setCrashRoute } from "@/lib/crash";
 import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -17,6 +19,8 @@ import { IncomingFiles } from "@/components/IncomingFiles";
 export { CrashScreen as ErrorBoundary } from "@/components/CrashScreen";
 
 export default function RootLayout() {
+  const pathname = usePathname();
+  useEffect(() => setCrashRoute(pathname), [pathname]);
   const [loaded] = useFonts({ PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
   if (!loaded) return <View style={{ flex: 1, backgroundColor: C.app }} />;
 
