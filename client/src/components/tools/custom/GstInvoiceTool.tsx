@@ -89,6 +89,7 @@ export function GstInvoiceTool({ kind = "invoice" }: { kind?: DocKind }) {
   const [buyer, setBuyer] = useState<Party>(blankParty);
   const [meta, setMeta] = useState({ title: L.title, number: L.first, date: today(), dueDate: "", placeOfSupplyCode: "", reverseCharge: false, notes: L.notes, signatory: "" });
   const [transport, setTransport] = useState({ reason: "Supply", mode: "Road", vehicle: "", transporter: "" });
+  const [fields, setFields] = useState<string[]>(() => (L.fields ?? []).map(() => ""));
   const [bank, setBank] = useState({ name: "", account: "", ifsc: "", branch: "" });
   const [items, setItems] = useState<InvoiceItem[]>([blankItem()]);
   const [busy, setBusy] = useState(false);
@@ -131,7 +132,10 @@ export function GstInvoiceTool({ kind = "invoice" }: { kind?: DocKind }) {
     setBusy(true);
     try {
       const { invoicePdf } = await import("@/lib/tools/gstPdf");
-      const extra: [string, string][] = kind === "challan" ? [["Reason", transport.reason], ["Transport", transport.mode], ["Vehicle no.", transport.vehicle.toUpperCase()], ["Transporter", transport.transporter]] : [];
+      const extra: [string, string][] =
+        kind === "challan"
+          ? [["Reason", transport.reason], ["Transport", transport.mode], ["Vehicle no.", transport.vehicle.toUpperCase()], ["Transporter", transport.transporter]]
+          : (L.fields ?? []).map((f, i): [string, string] => [f.label, fields[i] ?? ""]);
       const data: InvoiceData = { ...meta, placeOfSupplyCode: place, seller, buyer, items, bank, kind, extra };
       const bytes = await invoicePdf(data);
       downloadFile({ name: `${meta.number.replace(/[\\/:*?"<>|]+/g, "-") || L.file}.pdf`, bytes, type: "application/pdf" });
@@ -150,7 +154,7 @@ export function GstInvoiceTool({ kind = "invoice" }: { kind?: DocKind }) {
       <div className="min-w-0 space-y-5">
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <PartyForm title="Your business" party={seller} set={(p) => setSeller((s) => ({ ...s, ...p }))} />
-          <PartyForm title={kind === "challan" ? "Consignee (deliver to)" : kind === "quotation" ? "Quotation for" : "Bill to"} party={buyer} set={(p) => setBuyer((s) => ({ ...s, ...p }))} optionalGstin />
+          <PartyForm title={L.party ?? (kind === "challan" ? "Consignee (deliver to)" : kind === "quotation" ? "Quotation for" : "Bill to")} party={buyer} set={(p) => setBuyer((s) => ({ ...s, ...p }))} optionalGstin />
         </div>
 
         <section className="grid gap-3 rounded-2xl bg-surface p-5 ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
@@ -179,6 +183,11 @@ export function GstInvoiceTool({ kind = "invoice" }: { kind?: DocKind }) {
               Tax payable on reverse charge
             </label>
           )}
+          {(L.fields ?? []).map((f, i) => (
+            <Field key={f.label} label={`${f.label} (optional)`} className={f.label === "Ship to" || f.label === "Reason" ? "sm:col-span-2" : undefined}>
+              <input className={input} value={fields[i] ?? ""} placeholder={f.placeholder} onChange={(e) => setFields((v) => v.map((x, k) => (k === i ? e.target.value : x)))} />
+            </Field>
+          ))}
           {kind === "challan" && (
             <>
               <Field label="Reason for transport">

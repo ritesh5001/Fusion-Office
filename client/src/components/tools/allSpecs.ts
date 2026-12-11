@@ -17,6 +17,7 @@ import { TEXT_SPECS } from "./textSpecs";
 import { EFFECT_SPECS } from "./effectSpecs";
 import { TRANSFORM_SPECS } from "./transformSpecs";
 import { COMPOSE_SPECS } from "./composeSpecs";
+import { PDF_SPECS_7 } from "./pdfSpecs7";
 
 export const SPECS_BY_MODULE: Record<SpecModule, Specs> = {
   core: CORE_SPECS,
@@ -32,6 +33,7 @@ export const SPECS_BY_MODULE: Record<SpecModule, Specs> = {
   effects: EFFECT_SPECS,
   transform: TRANSFORM_SPECS,
   compose: COMPOSE_SPECS,
+  pdf7: PDF_SPECS_7,
 };
 
 export const SPECS: Specs = Object.assign({}, ...Object.values(SPECS_BY_MODULE));

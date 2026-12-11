@@ -19,6 +19,10 @@ export const CUSTOM_TOOLS = [
   "quotation-maker",
   "proforma-invoice",
   "delivery-challan",
+  "bill-generator",
+  "purchase-order",
+  "credit-note",
+  "pdf-presentation",
   "blur-image",
   "markdown-editor",
 ] as const;

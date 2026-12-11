@@ -38,6 +38,10 @@ const CUSTOM: Record<CustomTool, ComponentType> = {
   "blur-image": dynamic(() => import("./custom/BlurImageTool").then((m) => m.BlurImageTool), { ssr: false }),
   "markdown-editor": dynamic(() => import("./custom/MarkdownEditorTool").then((m) => m.MarkdownEditorTool), { ssr: false }),
   "delivery-challan": dynamic(() => import("./custom/GstInvoiceTool").then((m) => () => <m.GstInvoiceTool kind="challan" />), { ssr: false }),
+  "bill-generator": dynamic(() => import("./custom/GstInvoiceTool").then((m) => () => <m.GstInvoiceTool kind="bill" />), { ssr: false }),
+  "purchase-order": dynamic(() => import("./custom/GstInvoiceTool").then((m) => () => <m.GstInvoiceTool kind="purchase" />), { ssr: false }),
+  "credit-note": dynamic(() => import("./custom/GstInvoiceTool").then((m) => () => <m.GstInvoiceTool kind="credit" />), { ssr: false }),
+  "pdf-presentation": dynamic(() => import("./custom/PresentationTool").then((m) => m.PresentationTool), { ssr: false }),
 };
 
 type Props = { tool: ToolDef };
@@ -97,6 +101,11 @@ const WIDGETS: Record<WidgetModule, ComponentType<Props>> = {
   recorder: dynamic(() => import("./widgets/recorderTools"), { loading }),
   tone: dynamic(() => import("./widgets/toneTools"), { loading }),
   video: dynamic(() => import("./widgets/videoTools"), { loading }),
+  bizdocs: dynamic(() => import("./widgets/bizDocTools"), { loading }),
+  career: dynamic(() => import("./widgets/careerTools"), { loading }),
+  files: dynamic(() => import("./widgets/fileTools"), { loading }),
+  pdfinspect: dynamic(() => import("./widgets/pdfInspectTools"), { loading }),
+  vault: dynamic(() => import("./widgets/vaultTools"), { loading }),
 };
 
 type RunnerModule = typeof import("./ToolRunner");
@@ -121,6 +130,7 @@ const RUNNERS: Record<SpecModule, ComponentType<Props>> = {
   effects: dynamic(() => Promise.all([import("./ToolRunner"), import("./effectSpecs").then((m) => m.EFFECT_SPECS)]).then(bind), { loading }),
   transform: dynamic(() => Promise.all([import("./ToolRunner"), import("./transformSpecs").then((m) => m.TRANSFORM_SPECS)]).then(bind), { loading }),
   compose: dynamic(() => Promise.all([import("./ToolRunner"), import("./composeSpecs").then((m) => m.COMPOSE_SPECS)]).then(bind), { loading }),
+  pdf7: dynamic(() => Promise.all([import("./ToolRunner"), import("./pdfSpecs7").then((m) => m.PDF_SPECS_7)]).then(bind), { loading }),
 };
 
 /** `tool` is required for every registry tool; only the Workflows page (not a registry tool) passes a slug alone. */

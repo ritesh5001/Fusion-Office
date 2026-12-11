@@ -16,6 +16,7 @@ export const SPEC_LOADERS: Record<SpecModule, () => Promise<Specs>> = {
   effects: () => import("./effectSpecs").then((m) => m.EFFECT_SPECS),
   transform: () => import("./transformSpecs").then((m) => m.TRANSFORM_SPECS),
   compose: () => import("./composeSpecs").then((m) => m.COMPOSE_SPECS),
+  pdf7: () => import("./pdfSpecs7").then((m) => m.PDF_SPECS_7),
 };
 
 /** One tool's spec, loading only the module it lives in. */

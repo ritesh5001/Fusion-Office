@@ -6,7 +6,9 @@ import { derived, type ToolFile } from "../files";
 import { loadPdf } from "./common";
 
 export interface PdfToImagesOptions {
-  format: "jpg" | "png";
+  format: "jpg" | "png" | "webp";
+  /** JPEG and WebP quality, 0–1. */
+  quality?: number;
   dpi: number;
   pages?: number[];
 }
@@ -19,8 +21,8 @@ export async function pdfToImages(file: ToolFile, opts: PdfToImagesOptions, onPr
   for (const [k, i] of pages.entries()) {
     onProgress?.(k, pages.length);
     const canvas = await renderToCanvas(doc, i, opts.dpi / 72);
-    const type = opts.format === "png" ? "image/png" : "image/jpeg";
-    out.push({ name: derived(file.name, `page-${i + 1}`, opts.format), bytes: await canvasToBytes(canvas, type, 0.92), type });
+    const type = opts.format === "png" ? "image/png" : opts.format === "webp" ? "image/webp" : "image/jpeg";
+    out.push({ name: derived(file.name, `page-${i + 1}`, opts.format), bytes: await canvasToBytes(canvas, type, opts.quality ?? 0.92), type });
   }
   onProgress?.(pages.length, pages.length);
   await doc.destroy();

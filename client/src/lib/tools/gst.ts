@@ -142,7 +142,7 @@ export function inr(n: number): string {
 
 // ─── Sibling documents built on the invoice ───────────────────────
 
-export type DocKind = "invoice" | "quotation" | "proforma" | "challan";
+export type DocKind = "invoice" | "quotation" | "proforma" | "challan" | "bill" | "purchase" | "credit";
 
 export interface DocLabels {
   title: string;
@@ -159,6 +159,10 @@ export interface DocLabels {
   notes: string;
   /** File name when the number is empty. */
   file: string;
+  /** Heading of the other party's form. */
+  party?: string;
+  /** Extra one-line fields printed with the number and dates. */
+  fields?: { label: string; placeholder?: string }[];
 }
 
 export const DOC_KINDS: Record<DocKind, DocLabels> = {
@@ -173,6 +177,20 @@ export const DOC_KINDS: Record<DocKind, DocLabels> = {
   proforma: {
     title: "PROFORMA INVOICE", number: "Proforma no.", date: "Date", due: "Valid until", billTo: "BILL TO", footer: "This is a proforma invoice, not a tax invoice. A tax invoice follows on supply.",
     first: "PI-0001", action: "Download proforma PDF", notes: "Please pay the amount above to confirm the order. A tax invoice will be issued on supply.", file: "proforma-invoice",
+  },
+  bill: {
+    title: "BILL", number: "Bill no.", date: "Date", due: "Due date", billTo: "BILL TO", footer: "This is a computer-generated bill.",
+    first: "BILL-0001", action: "Download bill PDF", notes: "Thank you for your purchase.", file: "bill", party: "Customer",
+  },
+  purchase: {
+    title: "PURCHASE ORDER", number: "PO no.", date: "PO date", due: "Deliver by", billTo: "VENDOR", footer: "Please quote the PO number on your invoice and delivery documents.",
+    first: "PO-0001", action: "Download purchase order PDF", notes: "Please confirm this order and the delivery date. Goods are subject to inspection on receipt.", file: "purchase-order", party: "Vendor (supplier)",
+    fields: [{ label: "Payment terms", placeholder: "e.g. 30 days from delivery" }, { label: "Ship to", placeholder: "Delivery address, if different" }],
+  },
+  credit: {
+    title: "CREDIT NOTE", number: "Credit note no.", date: "Date", due: "Refund by", billTo: "ISSUED TO", footer: "This credit note reduces the amount owed on the invoice named above.",
+    first: "CN-0001", action: "Download credit note PDF", notes: "The amount above has been credited to your account.", file: "credit-note", party: "Issued to (customer)",
+    fields: [{ label: "Against invoice no.", placeholder: "INV-0042" }, { label: "Invoice date", placeholder: "e.g. 3 Nov 2026" }, { label: "Reason", placeholder: "Goods returned, price revised…" }],
   },
   challan: {
     title: "DELIVERY CHALLAN", number: "Challan no.", date: "Date", due: "Delivery date", billTo: "CONSIGNEE", footer: "This is a delivery challan, not a tax invoice.",

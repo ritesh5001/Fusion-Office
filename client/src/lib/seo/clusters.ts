@@ -52,12 +52,12 @@ export const CLUSTERS: Cluster[] = [
       {
         category: "edit",
         heading: "Edit and sign PDFs",
-        blurb: "Change the text that is already in a PDF, add text, images and signatures, fill in forms, and stamp watermarks, page numbers or headers.",
+        blurb: "Change the text that is already in a PDF, add text, images, signatures, dates and margins, stamp watermarks or page numbers, and make bills, purchase orders and expense reports.",
       },
       {
         category: "optimize",
         heading: "Compress and repair PDFs",
-        blurb: "Make PDFs small enough for email and upload portals, recover damaged files, and turn scans into searchable text.",
+        blurb: "Make PDFs small enough for email and upload portals, recover damaged files, turn scans into searchable text, and inspect a PDF's size, fonts, colours, pages and version.",
       },
       {
         category: "organize",
@@ -484,6 +484,18 @@ export const CLUSTERS: Cluster[] = [
         blurb: "Make Code 128, EAN-13 and UPC barcodes, and scan QR codes from images or your camera.",
         slugs: ["barcode-generator", "ean-barcode", "upc-barcode", "qr-scanner"],
       },
+      {
+        category: "utility",
+        heading: "Files and folders",
+        blurb: "See any file as hex, find its real type, zip files and folders, find duplicates, compare two files and see what takes up space.",
+        slugs: ["hex-viewer", "file-inspector", "file-type-detector", "file-compare", "zip-create", "duplicate-files", "folder-inspector", "file-size-analyzer"],
+      },
+      {
+        category: "utility",
+        heading: "Encrypt and decrypt",
+        blurb: "Lock text or any file with a password using AES-256, and unlock it again. Encryption happens on your device.",
+        slugs: ["encrypt-text", "decrypt-text", "encrypt-file", "decrypt-file"],
+      },
     ],
     faq: [
       [
@@ -693,6 +705,12 @@ export const CLUSTERS: Cluster[] = [
         heading: "Social media posts",
         blurb: "Character limits for every platform, captions that keep their spacing, hashtags and threads.",
         slugs: ["social-character-counter", "caption-formatter", "line-break-formatter", "hashtag-formatter", "thread-splitter"],
+      },
+      {
+        category: "text",
+        heading: "Résumés and cover letters",
+        blurb: "Score résumé bullets for action verbs and results, and check a cover letter for clichés, tone and length.",
+        slugs: ["resume-bullet-scorer", "cover-letter-word-audit"],
       },
     ],
     faq: [

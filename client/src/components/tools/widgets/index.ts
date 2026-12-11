@@ -3,7 +3,7 @@
  * inspector, reference, studio). Each widget module serves several tools: it
  * picks the preset for the slug it's given. ToolClient loads one module per page.
  */
-export const WIDGET_MODULE_IDS = ["json", "finance", "random", "timer", "exif", "reference", "css", "case", "count", "encode", "extract", "lines", "style", "diff", "format", "markdown", "regex", "math", "tax", "business", "life", "date", "unit", "barcode", "qrscan", "csv", "dataconv", "devgen", "crypto", "web", "device", "http", "network", "playground", "seopreview", "mock", "har", "imagestudio", "texture", "webcam", "imagecalc", "color", "cssstudio", "designcalc", "social", "socialtext", "svg", "font", "audio", "recorder", "tone", "video"] as const;
+export const WIDGET_MODULE_IDS = ["json", "finance", "random", "timer", "exif", "reference", "css", "case", "count", "encode", "extract", "lines", "style", "diff", "format", "markdown", "regex", "math", "tax", "business", "life", "date", "unit", "barcode", "qrscan", "csv", "dataconv", "devgen", "crypto", "web", "device", "http", "network", "playground", "seopreview", "mock", "har", "imagestudio", "texture", "webcam", "imagecalc", "color", "cssstudio", "designcalc", "social", "socialtext", "svg", "font", "audio", "recorder", "tone", "video", "bizdocs", "career", "files", "pdfinspect", "vault"] as const;
 export type WidgetModule = (typeof WIDGET_MODULE_IDS)[number];
 
 export const WIDGET_OF: Record<string, WidgetModule> = {
@@ -74,6 +74,31 @@ export const WIDGET_OF: Record<string, WidgetModule> = {
   "video-frames": "video",
   "video-thumbnails": "video",
   "video-inspector": "video",
+  "packing-slip": "bizdocs",
+  "expense-report": "bizdocs",
+  "invoice-hours": "bizdocs",
+  "resume-bullet-scorer": "career",
+  "cover-letter-word-audit": "career",
+  "hex-viewer": "files",
+  "file-inspector": "files",
+  "zip-create": "files",
+  "file-type-detector": "files",
+  "file-size-analyzer": "files",
+  "duplicate-files": "files",
+  "file-compare": "files",
+  "folder-inspector": "files",
+  "pdf-size-analyzer": "pdfinspect",
+  "pdf-structure": "pdfinspect",
+  "pdf-page-counter": "pdfinspect",
+  "pdf-page-dimensions": "pdfinspect",
+  "pdf-version": "pdfinspect",
+  "pdf-fonts": "pdfinspect",
+  "pdf-color-space": "pdfinspect",
+  "pdf-word-counter": "pdfinspect",
+  "encrypt-text": "vault",
+  "decrypt-text": "vault",
+  "encrypt-file": "vault",
+  "decrypt-file": "vault",
   "color-tools": "color",
   "contrast-checker": "color",
   "wcag-contrast-matrix": "color",

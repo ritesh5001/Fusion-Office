@@ -265,6 +265,20 @@ Bugs found in QA and fixed: `√16` was read as the name `sqrt16`; the unit conv
 - Checked in headless Chromium: trim to MP3, tempo, speed, pitch, silence removal, normalize, joiner, inspectors (readings match ffmpeg), spectrogram, waveform, tone MP3, metronome, video trim, compress, speed (2× on a 4 s clip gives 2.04 s), mute, convert, crop (9:16 gives 202 × 360), GIF, frames, contact sheet and extract audio. Recorders were only loaded, not run: headless has no camera or screen.
 - After Phase 6: `/tools/[slug]` 168.7 kB, `/tools` 186.3 kB of 200, `/` 205.6 kB of 220.
 
+### Phase 7 status (built, 2026-12-11)
+
+All 37 Phase 7 pages are built. No new category: they fill existing ones and hub sections.
+
+- Business documents (category `edit`, PDF hub): `bill-generator`, `purchase-order` and `credit-note` are new kinds of the GST invoice tool (`gst.ts` `DOC_KINDS`: their own numbering, party label and extra fields such as payment terms, ship-to, against-invoice and reason). `packing-slip`, `expense-report` and `invoice-hours` are a new `bizdocs` widget module drawing A4 PDFs with `lib/tools/bizPdf.ts` (table header repeated on each page, page numbers); sums live in `engines/bizdoc.ts` (expense totals with advance and company-paid items, timesheet hours with overnight shifts, breaks and rounding, packing back-orders and weight). The sender's details are remembered in `localStorage`.
+- Career (category `text`, new text-hub section): `resume-bullet-scorer` and `cover-letter-word-audit`, TextShell presets on `engines/career.ts` (weighted checks, Flesch reading ease, clichés and hedges).
+- Files (category `utility`, new utilities section "Files and folders"): hex viewer, file inspector, ZIP maker (fflate, already-compressed formats stored), type detector, size analyzer, duplicate finder (same-size files hashed with SHA-256, 64 KB first), file compare and folder inspector. Folders come from a folder picker or from drag and drop (`webkitGetAsEntry`, walked recursively). Engine: `engines/files.ts` (80+ signatures, ZIP flavours, text sniffing, entropy, byte search, compare, summaries).
+- Encryption (category `utility`, new section "Encrypt and decrypt"): `encrypt-text`, `decrypt-text`, `encrypt-file`, `decrypt-file` on `engines/vault.ts`. AES-256-GCM, PBKDF2-SHA-256 with 600,000 rounds (2 million for "Stronger"), the 37-byte header as additional data, the file name sealed inside. Containers are `.fov` files and `fov1:` text.
+- PDF inspectors (category `optimize`, new `pdfinspect` widget module on `InspectorShell`): size breakdown, structure, page counter (many files), page sizes, version (PDF/A, PDF/X, encryption, linearized), fonts, colour spaces and word count. Engine: `processors/pdfInspect.ts`.
+- PDF extras (spec module `pdf7`): odd/even pages, duplicate pages, change password, add date, margins (with a binding gutter), text to PDF, PDF to WebP and page screenshot; `pdf-presentation` is a custom full-screen presenter on pdf.js.
+- Deferred: extending Workflows to image and text steps. It needs a step model for non-PDF files and is a project of its own.
+- Checked in headless Chromium: every inspector on a 3-page test PDF (page sizes, RGB plus CMYK, fonts, 33 words), hex view and search, type mismatch, file compare (first difference at byte 19), duplicates, ZIP, folder report, text and file encryption round trips (wrong password refused, decrypted file byte-identical), odd/even, duplicate, margins, date, WebP, screenshot, text to PDF (warns about characters the fonts can't draw), change password (old password refused, new one opens), timesheet invoice, expense report, packing slip and purchase order PDFs (totals read back from the PDF text), both career checkers and the presenter.
+- After Phase 7: `/tools/[slug]` 170.4 kB, `/tools` 189.5 kB of 200, `/` 208.7 kB of 220.
+
 ## 6. Phases
 
 Effort assumes one developer working with Claude Code, with tool pages built per engine. Each phase ships to production as it finishes: tools go live as soon as they're built, and become indexable once their content is written.
