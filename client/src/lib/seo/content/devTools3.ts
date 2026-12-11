@@ -739,6 +739,20 @@ export const DEV_TOOLS_3: Record<string, ToolSeo> = {
   },
 
   // ── HTTP ───────────────────────────────────────────────────────────────
+  "http-client": {
+    title: "Online HTTP Client – Test REST APIs in Your Browser",
+    description: "Send GET, POST, PUT, PATCH and DELETE requests to any API from your browser, with headers, auth and JSON bodies, and read the status, headers and response.",
+    intent: ["http client online", "api tester", "rest client online", "postman alternative", "send http request online"],
+    anchor: "Test an API",
+    howTo: "send an HTTP request to an API",
+    intro: "A lightweight API client in the browser: build a request, send it, and read the response, with nothing to install and no account.",
+    steps: ["Choose the method and enter the URL, or paste a cURL command to fill in everything.", "Add query parameters, headers, authentication and a body.", "Press Send and read the status, time, headers and body.", "Copy the same request as cURL, fetch, Python or Go."],
+    features: ["JSON, text, form, multipart and file bodies.", "Bearer token, basic auth and API keys.", "Pretty JSON, image previews and body download.", "Request history on your device, with tokens and keys left out.", "Requests go straight from your browser to the API, never through our server."],
+    uses: ["Checking an API answers the way the docs say.", "Trying an endpoint before writing code for it.", "Debugging a webhook or a JSON response."],
+    limits: ["APIs must allow requests from web pages (CORS); if one doesn't, copy the request as cURL and run it in a terminal.", "Browsers hide some response headers and block requests to localhost and plain http:// from a secure page."],
+    faq: [["Why does a request work in Postman or cURL but fail here?", "Browsers only let a page read a response if the API allows it with CORS headers. Postman and cURL aren't browsers, so they don't check. Use Copy as cURL for APIs that don't allow browser requests."], ["Are my API keys sent to Fusion Office?", "No. The request goes from your browser directly to the API. Tokens and keys aren't saved in the history either."]],
+    related: ["curl-converter", "curl-generator", "fetch-generator", "har-analyzer", "json-formatter"],
+  },
   "curl-converter": {
     title: "cURL Converter – cURL to Fetch, Python, Axios and Go",
     description: "Paste a cURL command, such as Copy as cURL from DevTools, and get the same request as fetch, Node, Axios, HTTPie, Python requests, PHP, Go or PowerShell.",

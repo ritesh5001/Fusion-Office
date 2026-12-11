@@ -226,7 +226,7 @@ Bugs found in QA and fixed: `√16` was read as the name `sqrt16`; the unit conv
 
 ### Phase 3 status (shipped, 2026-12-09)
 
-78 new tool pages: the data and developer workbench. Skipped `http-status` (exists) and `json-studio` (`json-formatter` covers it). **Deferred `http-client`**: sending requests to other sites needs `connect-src` opened in the CSP, which would weaken every page; revisit with a server-side proxy or a page-specific CSP.
+78 new tool pages: the data and developer workbench. Skipped `http-status` (exists) and `json-studio` (`json-formatter` covers it). `http-client` was deferred here and built on 2026-12-11 (see below).
 
 - New category `data` ("Data & CSV"), listed on the developer-tools hub (CSV studio + conversions sections). Developer hub gained four sections; design hub gained "Share images and playgrounds".
 - Engines (tested in `tests/devEngines.test.mts`): `csv`, `dataConvert`, `crypto`, `web`, `network`, `devgen`, `http`, `mock`, `userAgent`, `har`, `highlight`; data files for MIME types, HTTP headers, git commands.
@@ -278,6 +278,16 @@ All 37 Phase 7 pages are built. No new category: they fill existing ones and hub
 - Deferred: extending Workflows to image and text steps. It needs a step model for non-PDF files and is a project of its own.
 - Checked in headless Chromium: every inspector on a 3-page test PDF (page sizes, RGB plus CMYK, fonts, 33 words), hex view and search, type mismatch, file compare (first difference at byte 19), duplicates, ZIP, folder report, text and file encryption round trips (wrong password refused, decrypted file byte-identical), odd/even, duplicate, margins, date, WebP, screenshot, text to PDF (warns about characters the fonts can't draw), change password (old password refused, new one opens), timesheet invoice, expense report, packing slip and purchase order PDFs (totals read back from the PDF text), both career checkers and the presenter.
 - After Phase 7: `/tools/[slug]` 170.4 kB, `/tools` 189.5 kB of 200, `/` 208.7 kB of 220.
+
+### HTTP client (built, 2026-12-11)
+
+`/tools/http-client` sends requests to any API and shows the status, time, size, headers and body (pretty JSON, image preview, save body), with query, header, body (JSON, text, form, multipart, file) and auth (bearer, basic, API key) editors, paste-a-cURL, code for 10 languages and a history on the device.
+
+- No server proxy: requests go from the visitor's browser, so the site can't be used to attack other servers.
+- Only `public/http-frame.html` may reach other sites. It has its own CSP (`connect-src http: https:`, `script-src 'self'`, `sandbox allow-scripts`, `frame-ancestors 'self'`); every other page keeps `connect-src 'self'`, and the site-wide headers skip the frame so the two policies don't stack. The frame is an opaque origin (no access to the site's cookies or storage), sends with `credentials: "omit"`, and only answers its parent on this site.
+- Limits explained in the tool: APIs must allow CORS, browsers hide unexposed response headers and block localhost and plain `http://` from https pages; "Copy as cURL" is offered for those.
+- Tokens, passwords, API keys and secret-looking headers and query values are removed before a request is saved to history.
+- Engine `engines/httpClient.ts`, tests in `tests/httpClient.test.mts`. Checked in headless Chromium: GET JSON (200), POST JSON (201), image preview, a site without CORS (explained), the main page still can't reach other sites, and a bearer token isn't stored.
 
 ## 6. Phases
 

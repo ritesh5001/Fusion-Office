@@ -7,12 +7,14 @@ import {
   AlignLeft, ArrowDownAZ, ArrowUpDown, AtSign, Baseline, Binary, Bold, CaseLower, CaseSensitive, CaseUpper, CircleDot, Clock, CodeXml, Coins, Database, Diff, Feather, FileDiff, FileJson, FlipVertical2, Gauge, Heading, Italic, LetterText, Link, Link2, Minus, Phone, Pilcrow, Quote, Radio, Regex, RemoveFormatting, Repeat2, Replace, Rows3, Sigma, Space, Strikethrough, TableOfContents, Text,
   AudioLines, AudioWaveform, Activity, Brain, ChartSpline, Clapperboard, Drum, FastForward, FileAudio, FileVideo, Keyboard, ListMusic, Merge, Mic, Music, Rewind, SlidersVertical, Video, Volume2, VolumeX, Waves, Webcam,
   PackageCheck, FileSearch, Files, FolderTree, Copy, Frame, FileLock,
+  Send,
   AlarmClock, BadgePercent, Barcode, Briefcase, Building2, Cake, CalendarCheck, CalendarClock, CalendarCog, CalendarDays, CalendarFold, CalendarPlus, CalendarRange, ChartLine, ChartPie, Clock4, Dices, Divide, Earth, Equal, FileDigit, Flame, FlaskConical, Footprints, Fuel, HandCoins, Handshake, HardDrive, HeartPulse, History, Hourglass, IndianRupee, LandPlot, LockKeyhole, Megaphone, Monitor, MousePointerClick, Percent, PiggyBank, PlugZap, Printer, Ratio, ScanBarcode, ShoppingCart, SquareFunction, Superscript, Tag, Tally5, Thermometer, TimerReset, TrendingDown, TrendingUp, UserRound, Variable, Wallet, Weight, type LucideIcon,
 } from "lucide-react";
 import type { Category, ToolDef } from "@/lib/tools/registry";
 import { cn } from "@/lib/cn";
 
 const ICONS: Record<string, LucideIcon> = {
+  Send,
   PackageCheck, FileSearch, Files, FolderTree, Copy, Frame, FileLock,
   AudioLines, AudioWaveform, Activity, Brain, ChartSpline, Clapperboard, Drum, FastForward, FileAudio, FileVideo, Keyboard, ListMusic, Merge, Mic, Music, Rewind, SlidersVertical, Video, Volume2, VolumeX, Waves, Webcam,
   Archive, ArrowLeftRight, BadgeCheck, Brush, Camera, ClipboardList, Combine, Crop, Eraser, Eye, EyeOff, FileCode, FileSpreadsheet, FileText, FlipHorizontal2, GitCompare,

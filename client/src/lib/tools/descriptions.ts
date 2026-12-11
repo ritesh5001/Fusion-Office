@@ -650,6 +650,7 @@ export const DESCRIPTIONS: Record<string, string> = {
   "decrypt-text": "Unlock text that was encrypted with Encrypt text.",
   "encrypt-file": "Lock any file with a password using AES-256, on your device.",
   "decrypt-file": "Unlock a .fov file made with Encrypt file.",
+  "http-client": "Send GET, POST and other requests to any API from your browser and read the response.",
 };
 
 export const toolDescription = (slug: string) => DESCRIPTIONS[slug] ?? "";

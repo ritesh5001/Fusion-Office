@@ -3,7 +3,7 @@
  * inspector, reference, studio). Each widget module serves several tools: it
  * picks the preset for the slug it's given. ToolClient loads one module per page.
  */
-export const WIDGET_MODULE_IDS = ["json", "finance", "random", "timer", "exif", "reference", "css", "case", "count", "encode", "extract", "lines", "style", "diff", "format", "markdown", "regex", "math", "tax", "business", "life", "date", "unit", "barcode", "qrscan", "csv", "dataconv", "devgen", "crypto", "web", "device", "http", "network", "playground", "seopreview", "mock", "har", "imagestudio", "texture", "webcam", "imagecalc", "color", "cssstudio", "designcalc", "social", "socialtext", "svg", "font", "audio", "recorder", "tone", "video", "bizdocs", "career", "files", "pdfinspect", "vault"] as const;
+export const WIDGET_MODULE_IDS = ["json", "finance", "random", "timer", "exif", "reference", "css", "case", "count", "encode", "extract", "lines", "style", "diff", "format", "markdown", "regex", "math", "tax", "business", "life", "date", "unit", "barcode", "qrscan", "csv", "dataconv", "devgen", "crypto", "web", "device", "http", "network", "playground", "seopreview", "mock", "har", "imagestudio", "texture", "webcam", "imagecalc", "color", "cssstudio", "designcalc", "social", "socialtext", "svg", "font", "audio", "recorder", "tone", "video", "bizdocs", "career", "files", "pdfinspect", "vault", "httpclient"] as const;
 export type WidgetModule = (typeof WIDGET_MODULE_IDS)[number];
 
 export const WIDGET_OF: Record<string, WidgetModule> = {
@@ -408,6 +408,7 @@ export const WIDGET_OF: Record<string, WidgetModule> = {
   "user-agent": "device",
   "browser-info": "device",
   "keyboard-tester": "device",
+  "http-client": "httpclient",
   "curl-converter": "http",
   "curl-generator": "http",
   "fetch-generator": "http",

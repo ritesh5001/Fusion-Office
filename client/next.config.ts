@@ -58,6 +58,32 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 
+/**
+ * The HTTP client tool (/tools/http-client) sends requests to any site from
+ * this one small page, so the rest of the site keeps `connect-src 'self'`.
+ * It is sandboxed (an opaque origin: no access to this site's cookies or
+ * storage), runs only its own script, and can only be framed by this site.
+ * Requests go from the visitor's browser: there's no server proxy to abuse.
+ */
+const httpFrameCsp = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "connect-src http: https:",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'self'",
+  "sandbox allow-scripts",
+].join("; ");
+
+const httpFrameHeaders = [
+  { key: "Content-Security-Policy", value: httpFrameCsp },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "no-referrer" },
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), display-capture=(), geolocation=(), payment=(), usb=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -73,7 +99,12 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     // /api/* responses come from the server, which sets its own headers.
-    return [{ source: "/((?!api/).*)", headers: securityHeaders }];
+    // The HTTP client's sender frame gets its own, narrower policy (below).
+    return [
+      { source: "/((?!api/|http-frame\\.).*)", headers: securityHeaders },
+      { source: "/http-frame.html", headers: httpFrameHeaders },
+      { source: "/http-frame.js", headers: [...securityHeaders.filter((h) => h.key !== "X-Frame-Options"), { key: "Cache-Control", value: "public, max-age=3600" }] },
+    ];
   },
   webpack: (config, { isServer, webpack }) => {
     // pdf.js optionally requires `canvas` (a Node addon), which is never needed in the browser.

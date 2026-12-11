@@ -580,6 +580,7 @@ export const TOOLS: ToolDef[] = [
   { slug: "user-agent", name: "User agent parser", category: "developer", icon: "MonitorSmartphone", accept: "", multiple: false, runs: "browser", status: "ready", layout: "text" },
   { slug: "browser-info", name: "Browser info", category: "developer", icon: "Monitor", accept: "", multiple: false, runs: "browser", status: "ready", layout: "reference" },
   { slug: "keyboard-tester", name: "Keyboard event tester", category: "developer", icon: "Type", accept: "", multiple: false, runs: "browser", status: "ready", layout: "live" },
+  { slug: "http-client", name: "HTTP client", category: "developer", icon: "Send", accept: "", multiple: false, runs: "browser", status: "ready", layout: "studio" },
   { slug: "curl-converter", name: "cURL converter", category: "developer", icon: "CodeXml", accept: "", multiple: false, runs: "browser", status: "ready", layout: "text" },
   { slug: "curl-generator", name: "cURL command generator", category: "developer", icon: "CodeXml", accept: "", multiple: false, runs: "browser", status: "ready", layout: "generator" },
   { slug: "fetch-generator", name: "Fetch code generator", category: "developer", icon: "PlugZap", accept: "", multiple: false, runs: "browser", status: "ready", layout: "generator" },

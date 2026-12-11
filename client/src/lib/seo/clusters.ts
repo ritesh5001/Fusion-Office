@@ -339,8 +339,8 @@ export const CLUSTERS: Cluster[] = [
       {
         category: "developer",
         heading: "URLs, HTTP and networks",
-        blurb: "Parse and clean URLs, build UTM links, convert cURL to code, read HAR files and work out subnets.",
-        slugs: ["url-parser", "url-cleaner", "utm-cleaner", "query-string-parser", "query-string-builder", "utm-builder", "github-url-parser", "curl-converter", "curl-generator", "fetch-generator", "axios-generator", "httpie-generator", "har-analyzer", "subnet-calculator", "cidr-splitter", "ip-range-to-cidr", "ipv6-calculator", "ip-converter"],
+        blurb: "Send requests to APIs and read the responses, parse and clean URLs, build UTM links, convert cURL to code, read HAR files and work out subnets.",
+        slugs: ["http-client", "url-parser", "url-cleaner", "utm-cleaner", "query-string-parser", "query-string-builder", "utm-builder", "github-url-parser", "curl-converter", "curl-generator", "fetch-generator", "axios-generator", "httpie-generator", "har-analyzer", "subnet-calculator", "cidr-splitter", "ip-range-to-cidr", "ipv6-calculator", "ip-converter"],
       },
       {
         category: "developer",

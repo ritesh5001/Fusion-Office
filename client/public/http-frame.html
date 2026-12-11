@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>HTTP client sender</title>
+</head>
+<body>
+<!--
+  Sends requests for the HTTP client tool (/tools/http-client). It's the only
+  page allowed to reach other sites (see next.config.ts); it runs sandboxed,
+  so it can't read this site's cookies or storage, and it only answers the
+  page that embeds it.
+-->
+<script src="/http-frame.js"></script>
+</body>
+</html>

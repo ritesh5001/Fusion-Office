@@ -495,4 +495,5 @@ export const KEYWORDS: Record<string, string[]> = {
   "decrypt-text": ["aes decrypt", "decrypt message", "unlock text"],
   "encrypt-file": ["encrypt file", "password protect file", "aes file encryption", "secure file"],
   "decrypt-file": ["decrypt file", "open encrypted file", "unlock file"],
+  "http-client": ["postman alternative", "api tester", "rest client", "send http request", "test api online"],
 };

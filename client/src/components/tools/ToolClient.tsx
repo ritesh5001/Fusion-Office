@@ -106,6 +106,7 @@ const WIDGETS: Record<WidgetModule, ComponentType<Props>> = {
   files: dynamic(() => import("./widgets/fileTools"), { loading }),
   pdfinspect: dynamic(() => import("./widgets/pdfInspectTools"), { loading }),
   vault: dynamic(() => import("./widgets/vaultTools"), { loading }),
+  httpclient: dynamic(() => import("./widgets/httpClientTools"), { loading }),
 };
 
 type RunnerModule = typeof import("./ToolRunner");
