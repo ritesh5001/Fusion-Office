@@ -154,6 +154,44 @@ Each native tool keeps the website's file formats and options, so results match.
   - Update the Play listing and the Data safety form from `LISTING.md`, and add a crash-report line to the privacy policy.
   - After release, trigger a test crash on a phone and check it appears in Render logs.
 
+### M4: Native video and document scanning (Android), release 1.4.0
+
+The two items M2 left out, as a local native module, `mobile/modules/fo-media`.
+
+**M4 status (2026-12-12): code done, version 1.4.0. Not yet run on a phone or emulator.**
+
+- **Video (Media3 Transformer 1.11.1):**
+  - `video-compress` (480p, 720p or 1080p, sound kept or removed), `video-trim` (start and end as `1:05`), `video-resize` (360p to 1080p) and `mute-video` now run natively.
+  - Uses the phone's hardware H.264 encoder and writes straight to disk, so the size limit is free space, not memory. Shows real progress.
+  - Never scales up, and never asks for a higher bitrate than the source.
+  - Results are moved into the outputs folder; a tool can now return a file path instead of bytes (`Output.uri`).
+  - Builds without the module (1.3.0 and older) keep the web versions.
+- **Scanning (ML Kit document scanner 16.0.0, run by Google Play services):**
+  - Finds the page edges, crops, straightens and cleans up each page; many pages in one go, gallery import allowed.
+  - Used by Add a file → Scan and by Scan to PDF's Scan button. Phones without Play services fall back to the camera photo.
+- **Video pickers:** the video tools open the gallery first, with From Files as the second choice.
+- **Build fixes found on the way:**
+  - `plugins/with-shared-ndk.js`: every Android library now uses the project's NDK (27.1). `expo-updates` (added in M3) otherwise asks for NDK 27.0, a second ~1 GB download.
+  - `@cantoo/pdf-lib` added to the app. `client/src/lib/pdf/decrypt.ts` (used by the M2 PDF reports) imports the website's PDF password code, and release bundles resolve that import up front. Without the package, release builds of 1.2.0 and 1.3.0 failed to bundle.
+- **Checked:** the Kotlin module compiles (`:fo-media:compileDebugKotlin`), the Android JS bundle builds (`expo export --platform android`), and the app type-checks and lints.
+- **Not checked:** a full app build, and running any of it. The release build was stopped partway.
+
+### M5: iOS, release later
+
+**M5 status (2026-12-12): first code only. Nothing built: this Mac has no Xcode.**
+
+- **Done:** the iOS side of `fo-media` (`modules/fo-media/ios/FoMediaModule.swift`), with the same JS API as Android:
+  - video trim, resize, compress and mute with AVFoundation (`AVAssetExportSession`). iOS presets choose the bitrate, so the compress sizes map to 480p, 720p and 1080p presets;
+  - scanning with VisionKit's document camera (`VNDocumentCameraViewController`).
+  - The Swift parses; it hasn't been compiled against the iOS SDK.
+- **Still to do for iOS:**
+  - Install Xcode, then `npx expo run:ios` and fix whatever the first build finds.
+  - Downloads: `fo-downloads` is Android-only. iOS has no public Downloads folder, so results go through the share sheet ("Save to Files"); check that every Download button falls back to it.
+  - "Open with" and Share into the app: needs a share extension (a config plugin) and document types in `app.json`. Android's `fo-downloads` intent handling has no iOS version.
+  - PDF page rendering in the viewer: Android uses `PdfRenderer` in `fo-downloads`; iOS needs PDFKit or the web viewer.
+  - WebView tools: check WKWebView downloads (the `dl-*` bridge), camera and microphone prompts, and WebCodecs (iOS 16.4+) for the web video tools.
+  - Apple developer account, signing, App Store listing and privacy labels (crash reports, as in `mobile/store/LISTING.md`).
+
 ## 4. Order and effort
 
 | Step | Effort | Ships as | Blocks |
@@ -162,7 +200,8 @@ Each native tool keeps the website's file formats and options, so results match.
 | M1 camera and mic, app flag, big downloads, files into web tools, new file types | 3–4 days | 1.1.0 | – |
 | M2 native video, voice, vault, PDF inspectors | 1–2 weeks | 1.2.0 | M1 bridge work |
 | M3 EAS Update, store listing, crash reporting | 2–3 days | 1.3.0 | New native build |
-| iOS | 2–3 weeks | later | Apple account |
+| M4 native video and scanning (Android) | 3–4 days | 1.4.0 | Phone test |
+| M5 iOS | 2–3 weeks | later | Xcode, Apple account |
 
 Start with M0: it's small, and until it's done no app update can ship.
 

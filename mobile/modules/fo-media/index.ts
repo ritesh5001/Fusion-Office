@@ -35,7 +35,7 @@ export interface ScannedPage {
   size: number;
 }
 
-/** Native video edits (Media3 Transformer) and Google's document scanner, Android only. */
+/** Native video edits and document scanning: Media3 + ML Kit on Android, AVFoundation + VisionKit on iOS. */
 interface FoMedia {
   videoInfo(uri: string): Promise<VideoInfo>;
   transformVideo(uri: string, name: string, options: VideoOptions): Promise<VideoResult>;
@@ -44,9 +44,9 @@ interface FoMedia {
   addListener(event: "onVideoProgress", listener: (e: { progress: number }) => void): { remove(): void };
 }
 
-const native = Platform.OS === "android" ? requireOptionalNativeModule<FoMedia>("FoMedia") : null;
+const native = Platform.OS === "web" ? null : requireOptionalNativeModule<FoMedia>("FoMedia");
 
-/** True when this build has the native media module (Android builds from 1.4.0). */
+/** True when this build has the native media module (builds from 1.4.0). */
 export const hasNativeMedia = () => !!native;
 
 export const videoInfo = (uri: string) => native!.videoInfo(uri);
