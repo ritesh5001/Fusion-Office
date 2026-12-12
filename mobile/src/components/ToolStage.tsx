@@ -18,8 +18,8 @@ import { Float, KindGlyph, PressScale, T, ToolTile } from "./ui";
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
-const WHAT: Record<NativeTool["pick"], string> = { pdf: "PDF files", image: "photos", document: "Word, Excel or PowerPoint files" };
-const FORMATS: Record<NativeTool["pick"], string> = { pdf: "PDF", image: "JPG, PNG, HEIC, WEBP", document: "DOCX, XLSX, PPTX and more" };
+const WHAT: Record<NativeTool["pick"], string> = { pdf: "PDF files", image: "photos", video: "a video", document: "Word, Excel or PowerPoint files" };
+const FORMATS: Record<NativeTool["pick"], string> = { pdf: "PDF", image: "JPG, PNG, HEIC, WEBP", video: "MP4, MOV, 3GP, WEBM, MKV", document: "DOCX, XLSX, PPTX and more" };
 /** Tools whose files aren't the usual ones for their kind. */
 const FILES_FOR: Record<string, { what: string; formats: string }> = {
   "cdr-converter": { what: "CorelDRAW files", formats: "CorelDRAW .CDR" },
@@ -33,7 +33,9 @@ export function ToolDropCard({ native, multiple, onFiles, onPhotos, onCamera }: 
   const dash = useSharedValue(0);
   const icon = useSharedValue(1);
   const images = native.pick === "image";
-  const primary = images ? onPhotos : onFiles;
+  const video = native.pick === "video";
+  // Photos and videos open the gallery first; other files open the Files app.
+  const primary = images || video ? onPhotos : onFiles;
 
   // Dashed border marches while the card is touched.
   useEffect(() => {
@@ -69,22 +71,22 @@ export function ToolDropCard({ native, multiple, onFiles, onPhotos, onCamera }: 
           </Animated.View>
         </Float>
         <Animated.View key={hot ? "hot" : "idle"} entering={reduced ? undefined : FadeIn.duration(200)}>
-          <T weight="display" style={{ marginTop: 18, fontSize: 23, letterSpacing: -0.6, color: C.ink, textAlign: "center" }}>{hot ? "Choose a file to begin" : images ? "Choose your photos" : native.pick === "pdf" ? (multiple ? "Choose your PDFs" : "Choose a PDF") : native.slug === "cdr-converter" ? "Choose a CorelDRAW file" : native.takes ? "Choose a file" : "Choose a document"}</T>
+          <T weight="display" style={{ marginTop: 18, fontSize: 23, letterSpacing: -0.6, color: C.ink, textAlign: "center" }}>{hot ? "Choose a file to begin" : images ? "Choose your photos" : video ? "Choose a video" : native.pick === "pdf" ? (multiple ? "Choose your PDFs" : "Choose a PDF") : native.slug === "cdr-converter" ? "Choose a CorelDRAW file" : native.takes ? "Choose a file" : "Choose a document"}</T>
         </Animated.View>
         <T style={{ marginTop: 4, fontSize: 13.5, color: C.paperMuted, textAlign: "center" }}>or tap to choose {multiple ? "files" : "a file"}</T>
 
         <View style={{ marginTop: 18, alignSelf: "stretch", gap: 8 }}>
           <PressScale onPress={primary} style={{ height: 50, borderRadius: 25, backgroundColor: C.inkDeep, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 }}>
-            <T weight="semibold" style={{ fontSize: 15.5, color: "#fff" }}>{images ? "Choose photos" : multiple ? "Choose files" : "Choose a file"}</T>
+            <T weight="semibold" style={{ fontSize: 15.5, color: "#fff" }}>{images ? "Choose photos" : video ? "Choose from gallery" : multiple ? "Choose files" : "Choose a file"}</T>
           </PressScale>
-          {images && (
+          {(images || video) && (
             <View style={{ flexDirection: "row", gap: 8 }}>
-              <View style={{ flex: 1 }}>
+              {images && <View style={{ flex: 1 }}>
                 <PressScale onPress={onCamera} style={{ height: 44, borderRadius: 22, backgroundColor: "#fff", borderWidth: 1, borderColor: C.paperLine, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 6 }}>
                   <Camera size={16} color={C.paperText} />
-                  <T weight="semibold" style={{ fontSize: 13.5, color: C.paperText }}>Camera</T>
+                  <T weight="semibold" style={{ fontSize: 13.5, color: C.paperText }}>{native.slug === "scan-to-pdf" ? "Scan" : "Camera"}</T>
                 </PressScale>
-              </View>
+              </View>}
               <View style={{ flex: 1 }}>
                 <PressScale onPress={onFiles} style={{ height: 44, borderRadius: 22, backgroundColor: "#fff", borderWidth: 1, borderColor: C.paperLine, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 6 }}>
                   <FolderOpen size={16} color={C.paperText} />

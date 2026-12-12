@@ -7,7 +7,8 @@ import { Camera, ClipboardPaste, FolderOpen, History, Images, type LucideIcon } 
 import { C } from "@/theme";
 import { useSession } from "@/lib/session";
 import { useReduced } from "@/lib/motion";
-import { clipboardImageToFile, pickDocuments, pickPhotos, takePhoto, type PickedFile } from "@/lib/files";
+import { clipboardImageToFile, pickDocuments, pickPhotos, scanPages, takePhoto, type PickedFile } from "@/lib/files";
+import { hasNativeMedia } from "../../modules/fo-media";
 import { Sheet } from "./Sheet";
 import { PressScale, T } from "./ui";
 import { openTool } from "./DropStage";
@@ -48,12 +49,17 @@ export function AddSheet() {
   };
 
   const scan = guard(async () => {
+    if (hasNativeMedia()) {
+      // The scanner takes every page in one go, so go straight to the PDF.
+      const shot = await scanPages();
+      if (shot.length) finishScan([...pages, ...shot]);
+      return;
+    }
     const photo = await takePhoto();
     if (photo) setPages((p) => [...p, photo]);
   });
 
-  const finishScan = () => {
-    const shot = pages;
+  const finishScan = (shot = pages) => {
     setPages([]);
     closeSheet();
     stage(shot);
@@ -101,7 +107,7 @@ export function AddSheet() {
         ))}
       </View>
       {pages.length > 0 && (
-        <PressScale onPress={finishScan} style={{ marginTop: 12, height: 52, borderRadius: 26, backgroundColor: C.accent, alignItems: "center", justifyContent: "center" }}>
+        <PressScale onPress={() => finishScan()} style={{ marginTop: 12, height: 52, borderRadius: 26, backgroundColor: C.accent, alignItems: "center", justifyContent: "center" }}>
           <T weight="bold" style={{ fontSize: 15.5, color: C.onAccent }}>Make PDF ({pages.length} page{pages.length === 1 ? "" : "s"})</T>
         </PressScale>
       )}

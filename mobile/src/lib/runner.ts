@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import * as haptics from "./haptics";
-import { saveOutput, type PickedFile, type SavedFile } from "./files";
+import { keepOutput, saveOutput, type PickedFile, type SavedFile } from "./files";
 import { addRecent } from "./recents";
 import type { NativeTool } from "./native";
 import type { PlainReport } from "@shared/processors/pdfReports";
@@ -44,7 +44,7 @@ export function useRunner() {
       set({ phase: "running", verb: tool.verb, step: 2, started, device: tool.runs === "device" });
       const saved: SavedFile[] = [];
       for (const o of outputs) {
-        const file = saveOutput(o.name, o.bytes, o.mimeType);
+        const file = o.bytes ? saveOutput(o.name, o.bytes, o.mimeType) : await keepOutput(o.uri, o.name, o.mimeType, true);
         saved.push(file);
         await addRecent(file, def.slug, def.name);
       }

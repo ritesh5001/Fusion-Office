@@ -390,6 +390,7 @@
         }
       ],
       "./plugins/with-release-signing",
+      "./plugins/with-shared-ndk",
       [
         "expo-audio",
         {

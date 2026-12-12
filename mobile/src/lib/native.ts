@@ -6,6 +6,7 @@ import { guessMime, readBytes, stem, type PickedFile } from "./files";
 import { API_URL } from "./tools";
 import { RESIZE_DEFAULTS, resizeOne, resizeProblem } from "./resize";
 import { FILE_EXT, decryptFile, encryptFile, VaultError } from "./vault";
+import { hasNativeMedia, transformVideo, videoInfo, type VideoOptions } from "../../modules/fo-media";
 import { dimensionsReport, fontsReport, versionReport, type PlainReport } from "@shared/processors/pdfReports";
 
 /**
@@ -13,11 +14,8 @@ import { dimensionsReport, fontsReport, versionReport, type PlainReport } from "
  * server tools call the same conversion API as the website. Every other tool
  * opens the website's version inside the app (see app/web.tsx).
  */
-export interface Output {
-  name: string;
-  bytes: Uint8Array;
-  mimeType: string;
-}
+/** A result: bytes in memory, or (for big files such as videos) a file already on disk, moved into the outputs. */
+export type Output = { name: string; mimeType: string } & ({ bytes: Uint8Array; uri?: undefined } | { uri: string; bytes?: undefined });
 
 export type Choice<V extends string | number> = { value: V; label: string; hint?: string };
 export type OptionDef =
@@ -33,7 +31,7 @@ export interface NativeTool {
   runs: "device" | "server";
   minFiles?: number;
   /** What the picker should offer. */
-  pick: "pdf" | "image" | "document";
+  pick: "pdf" | "image" | "video" | "document";
   options: OptionDef[];
   /** A tool with richer settings than `options` draws its own panel (see ToolRunnerScreen). */
   panel?: "resize";
@@ -364,3 +362,114 @@ NATIVE["pdf-page-counter"] = report("pdf-page-counter", "Counting pages", async 
   const pages = doc.getPageCount();
   return { alerts: [{ tone: "ok", text: `${pages.toLocaleString("en-IN")} page${pages === 1 ? "" : "s"}.` }], sections: [{ title: "Pages", rows: [["Pages", pages.toLocaleString("en-IN")], ["Title", doc.getTitle() || "–"], ["Author", doc.getAuthor() || "–"]] }] };
 });
+
+// ── Video (Media3 Transformer on the phone's hardware encoder) ─────────
+// Only in builds with the native media module; older builds keep the web versions.
+
+/** "1:05", "65", "0:01:05" or "65.5" as milliseconds; null when it isn't a time. */
+export function parseTime(text: string): number | null {
+  const t = text.trim();
+  if (!/^\d+(:\d{1,2}){0,2}(\.\d+)?$/.test(t)) return null;
+  const [main, frac = ""] = t.split(".");
+  const secs = main.split(":").reduce((n, part) => n * 60 + Number(part), 0);
+  return Math.round((secs + (frac ? Number(`0.${frac}`) : 0)) * 1000);
+}
+
+export const clock = (ms: number) => {
+  const s = Math.round(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+const MP4 = "video/mp4";
+
+const videoTool = (
+  slug: string,
+  verb: string,
+  suffix: string,
+  options: OptionDef[],
+  defaults: Record<string, string | number>,
+  settings: (o: Record<string, string | number>, durationMs: number) => VideoOptions,
+  extra: Partial<NativeTool> = {},
+): NativeTool => ({
+  slug,
+  verb,
+  runs: "device",
+  pick: "video",
+  fits: (f) => f.kind === "video",
+  takes: { what: "videos", formats: "MP4, MOV, 3GP, WEBM, MKV" },
+  options,
+  defaults,
+  ...extra,
+  run: async ([f], o, progress) => {
+    const info = await videoInfo(f.uri).catch(() => Promise.reject(new Error("This video couldn't be read.")));
+    if (!info.hasVideo) throw new Error("This file has no video in it.");
+    const result = await transformVideo(f.uri, `${stem(f.name)}-${suffix}.mp4`, settings(o, info.durationMs), progress);
+    return [{ name: `${stem(f.name)}-${suffix}.mp4`, uri: result.uri, mimeType: MP4 }];
+  },
+});
+
+if (hasNativeMedia()) {
+  const QUALITY: Record<string, { shortSide: number; bitrate: number }> = {
+    small: { shortSide: 480, bitrate: 1_000_000 },
+    balanced: { shortSide: 720, bitrate: 2_000_000 },
+    high: { shortSide: 1080, bitrate: 4_500_000 },
+  };
+  NATIVE["video-compress"] = videoTool(
+    "video-compress",
+    "Compressing video",
+    "compressed",
+    [
+      { key: "quality", label: "Size", kind: "choice", choices: [
+        { value: "small", label: "Smallest", hint: "480p, for chat apps" },
+        { value: "balanced", label: "Balanced", hint: "720p" },
+        { value: "high", label: "Sharp", hint: "1080p" },
+      ] },
+      { key: "sound", label: "Sound", kind: "choice", choices: [{ value: "keep", label: "Keep" }, { value: "remove", label: "Remove" }] },
+    ],
+    { quality: "balanced", sound: "keep" },
+    (o) => ({ ...QUALITY[String(o.quality)], mute: o.sound === "remove" }),
+  );
+
+  NATIVE["video-trim"] = videoTool(
+    "video-trim",
+    "Trimming video",
+    "trimmed",
+    [
+      { key: "start", label: "Start (minutes:seconds)", kind: "text", placeholder: "0:00" },
+      { key: "end", label: "End (leave empty for the end)", kind: "text", placeholder: "0:30" },
+    ],
+    { start: "0:00", end: "" },
+    (o, durationMs) => {
+      const start = parseTime(String(o.start) || "0") ?? 0;
+      const end = String(o.end).trim() ? parseTime(String(o.end)) : null;
+      if (start >= durationMs) throw new Error(`The video is only ${clock(durationMs)} long. Pick a start before that.`);
+      return { startMs: start, endMs: end == null ? undefined : Math.min(end, durationMs) };
+    },
+    {
+      validate: (o) => {
+        const start = parseTime(String(o.start) || "0");
+        if (start == null) return "Write the start like 1:05";
+        if (!String(o.end).trim()) return null;
+        const end = parseTime(String(o.end));
+        if (end == null) return "Write the end like 1:30";
+        return end <= start ? "The end must be after the start" : null;
+      },
+    },
+  );
+
+  NATIVE["video-resize"] = videoTool(
+    "video-resize",
+    "Resizing video",
+    "resized",
+    [{ key: "size", label: "Size", kind: "choice", choices: [
+      { value: 360, label: "360p" },
+      { value: 480, label: "480p" },
+      { value: 720, label: "720p" },
+      { value: 1080, label: "1080p" },
+    ] }],
+    { size: 720 },
+    (o) => ({ shortSide: Number(o.size) }),
+  );
+
+  NATIVE["mute-video"] = videoTool("mute-video", "Removing the sound", "muted", [], {}, () => ({ mute: true }));
+}

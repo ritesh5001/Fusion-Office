@@ -7,7 +7,7 @@ import { C } from "@/theme";
 import { layoutMove } from "@/lib/ease";
 import { useReduced } from "@/lib/motion";
 import { useSession } from "@/lib/session";
-import { formatBytes, pickDocuments, pickPhotos, takePhoto, type PickedFile } from "@/lib/files";
+import { formatBytes, pickDocuments, pickPhotos, pickVideos, scanPages, takePhoto, type PickedFile } from "@/lib/files";
 import type { NativeTool } from "@/lib/native";
 import { useRunner } from "@/lib/runner";
 import { accepts, type ToolDef } from "@/lib/tools";
@@ -22,14 +22,14 @@ import { ResizeOptions } from "./ResizeOptions";
 import { BeforeAfter, ToolDropCard } from "./ToolStage";
 import { Backdrop, KindGlyph, PressScale, T, ToolTile } from "./ui";
 
-const PICK_TYPES = { pdf: "application/pdf", image: "image/*", document: "*/*" } as const;
+const PICK_TYPES = { pdf: "application/pdf", image: "image/*", video: "video/*", document: "*/*" } as const;
 
 /** A native tool: pick files, set options in the bottom panel, run on the device, share the result. */
 export function ToolRunnerScreen({ tool, native, useStaged }: { tool: ToolDef; native: NativeTool; useStaged: boolean }) {
   const insets = useSafeAreaInsets();
   const reduced = useReduced();
   const session = useSession();
-  const fits = (f: PickedFile) => (native.fits ? native.fits(f) : accepts(tool, f.name, f.mimeType)) || (native.pick === "image" && f.kind === "image") || (native.pick === "pdf" && f.kind === "pdf");
+  const fits = (f: PickedFile) => (native.fits ? native.fits(f) : accepts(tool, f.name, f.mimeType)) || (native.pick === "image" && f.kind === "image") || (native.pick === "pdf" && f.kind === "pdf") || (native.pick === "video" && f.kind === "video");
   // Files handed over from the home screen (or a scan) go straight in.
   const [files, setFiles] = useState<PickedFile[]>(() => {
     if (!useStaged || !session.staged) return [];
@@ -43,9 +43,13 @@ export function ToolRunnerScreen({ tool, native, useStaged }: { tool: ToolDef; n
   const add = async (source: "files" | "photos" | "camera") => {
     try {
       const picked =
-        source === "photos" ? await pickPhotos(tool.multiple) : source === "camera" ? [await takePhoto()].filter((f): f is PickedFile => !!f) : await pickDocuments(PICK_TYPES[native.pick], tool.multiple);
+        source === "photos"
+          ? native.pick === "video" ? await pickVideos() : await pickPhotos(tool.multiple)
+          : source === "camera"
+            ? native.slug === "scan-to-pdf" ? await scanPages() : [await takePhoto()].filter((f): f is PickedFile => !!f)
+            : await pickDocuments(PICK_TYPES[native.pick], tool.multiple);
       const fit = picked.filter(fits);
-      if (picked.length && !fit.length) Alert.alert("That file doesn't fit", `${tool.name} takes ${native.takes ? native.takes.what : native.slug === "cdr-converter" ? "CorelDRAW (.cdr) files" : native.pick === "pdf" ? "PDF files" : native.pick === "image" ? "images" : "Word, Excel or PowerPoint files"}.`);
+      if (picked.length && !fit.length) Alert.alert("That file doesn't fit", `${tool.name} takes ${native.takes ? native.takes.what : native.slug === "cdr-converter" ? "CorelDRAW (.cdr) files" : native.pick === "pdf" ? "PDF files" : native.pick === "image" ? "images" : native.pick === "video" ? "videos" : "Word, Excel or PowerPoint files"}.`);
       setFiles((cur) => (tool.multiple ? [...cur, ...fit] : fit.slice(0, 1)));
     } catch (e) {
       Alert.alert("Couldn't open that", (e as Error).message);
@@ -137,10 +141,10 @@ export function ToolRunnerScreen({ tool, native, useStaged }: { tool: ToolDef; n
 
             {(tool.multiple || files.length === 0) && (
               <View style={{ marginTop: files.length ? 10 : 0, gap: 8 }}>
-                <AddButton label={files.length ? "Add more" : native.pick === "image" ? "Choose photos" : "Choose files"} onPress={() => add(native.pick === "image" ? "photos" : "files")} primary={!files.length} />
-                {native.pick === "image" && (
+                <AddButton label={files.length ? "Add more" : native.pick === "image" ? "Choose photos" : native.pick === "video" ? "Choose from gallery" : "Choose files"} onPress={() => add(native.pick === "image" || native.pick === "video" ? "photos" : "files")} primary={!files.length} />
+                {(native.pick === "image" || native.pick === "video") && (
                   <View style={{ flexDirection: "row", gap: 8 }}>
-                    <AddButton label="Camera" onPress={() => add("camera")} />
+                    {native.pick === "image" && <AddButton label={native.slug === "scan-to-pdf" ? "Scan" : "Camera"} onPress={() => add("camera")} />}
                     <AddButton label="From Files" onPress={() => add("files")} />
                   </View>
                 )}

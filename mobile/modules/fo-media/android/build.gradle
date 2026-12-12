@@ -1,0 +1,24 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'in.nextgenfusion.fusionoffice'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.fomedia"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // Hardware-encoded video edits (trim, resize, re-encode, mute).
+  implementation 'androidx.media3:media3-transformer:1.11.1'
+  implementation 'androidx.media3:media3-effect:1.11.1'
+  implementation 'androidx.media3:media3-common:1.11.1'
+  // Google's document scanner: edge detection, auto-crop and clean-up, run by Play services.
+  implementation 'com.google.android.gms:play-services-mlkit-document-scanner:16.0.0'
+}

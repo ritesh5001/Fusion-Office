@@ -6,6 +6,7 @@ import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getContentUriAsync } from "expo-file-system/legacy";
 import { canRenderPdf, canSaveToDownloads, saveToDownloads } from "../../modules/fo-downloads";
+import { hasNativeMedia, scanDocument } from "../../modules/fo-media";
 import { Directory, File, Paths } from "expo-file-system";
 import { kindOf, type FileKind } from "./tools";
 
@@ -58,6 +59,35 @@ export async function pickPhotos(multiple = true): Promise<PickedFile[]> {
   return res.assets.map((a, i) => toPicked(a.uri, a.fileName ?? `photo-${Date.now()}-${i + 1}.jpg`, a.fileSize, a.mimeType ?? "image/jpeg"));
 }
 
+/** One video from the gallery. */
+export async function pickVideos(): Promise<PickedFile[]> {
+  const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["videos"], allowsMultipleSelection: false });
+  if (res.canceled) return [];
+  return res.assets.map((a) => toPicked(a.uri, a.fileName ?? `video-${Date.now()}.mp4`, a.fileSize, a.mimeType ?? "video/mp4"));
+}
+
+const scanStamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+
+/**
+ * Scans paper: Google's document scanner where the phone has it (finds the page
+ * edges, crops and cleans up each page, many pages in one go), otherwise one
+ * plain camera photo. Returns [] if the person backs out.
+ */
+export async function scanPages(): Promise<PickedFile[]> {
+  if (hasNativeMedia()) {
+    try {
+      const pages = await scanDocument(30);
+      const stamp = scanStamp();
+      return pages.map((p, i) => toPicked(p.uri, `scan-${stamp}-${i + 1}.jpg`, p.size, "image/jpeg"));
+    } catch (e) {
+      // No Play services scanner on this phone: fall back to the camera.
+      if ((e as { code?: string }).code !== "ERR_SCANNER_UNAVAILABLE") throw e;
+    }
+  }
+  const photo = await takePhoto();
+  return photo ? [photo] : [];
+}
+
 /** One page of a document scan: a camera photo. Returns null if cancelled or not allowed. */
 export async function takePhoto(): Promise<PickedFile | null> {
   const perm = await ImagePicker.requestCameraPermissionsAsync();
@@ -65,7 +95,7 @@ export async function takePhoto(): Promise<PickedFile | null> {
   const res = await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], quality: 0.85 });
   if (res.canceled) return null;
   const a = res.assets[0];
-  return toPicked(a.uri, `scan-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.jpg`, a.fileSize, "image/jpeg");
+  return toPicked(a.uri, `scan-${scanStamp()}.jpg`, a.fileSize, "image/jpeg");
 }
 
 export const readBytes = (uri: string) => new File(uri).bytes();
