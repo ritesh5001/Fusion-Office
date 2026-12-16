@@ -142,6 +142,7 @@ Each native tool keeps the website's file formats and options, so results match.
   - Updates are checked on launch and applied on the next launch; the app never waits for the network.
   - To publish JS and text changes: `cd mobile && npx eas-cli@latest login`, then `npm run update -- "what changed"` (or `npm run update:preview -- "…"`).
   - The first update can only reach phones running 1.3.0 or later, since older builds don't include `expo-updates`.
+  - **Before an EAS build, make sure no local Gradle build has touched `node_modules`.** React Native's Gradle plugin rewrites some libraries' `AndroidManifest.xml` in place (it strips `package=`), and the build leaves `android/build` folders inside packages. The local fingerprint then differs from the one EAS computes on a fresh install, and EAS stops at "Configure expo-updates" with "Runtime version mismatch". Fix: `rm -rf node_modules && npm ci` in `mobile/`, then check `npx expo-updates runtimeversion:resolve --platform android` gives the same `runtimeVersion` as the EAS log. (1.4.0's first build failed on this.)
 - **Crash reporting, on our own server, no third party:**
   - The app sends crashes to `POST /api/crash` (`server/src/routes/crash.ts`): render crashes from the crash screen, plus uncaught errors through the global error handler. Each distinct error is sent once, at most 20 per launch, never in development.
   - A report holds the error message and stack, the screen, app version, update ID, Android version and phone model. No file names or contents.
