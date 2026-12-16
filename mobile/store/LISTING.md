@@ -1,4 +1,4 @@
-# Google Play listing (1.3.0)
+# Google Play listing (1.4.0)
 
 Copy each block into Play Console → Grow → Store presence → Main store listing.
 
@@ -49,12 +49,16 @@ Share a file to Fusion Office from WhatsApp, Gmail or Files, or use "Open with",
 Free, with no account needed.
 ```
 
-## What's new in 1.3.0 (500 characters max)
+## What's new in 1.4.0 (500 characters max)
 
 ```
-• Crash reports: if the app breaks, it can send us the error so we can fix it. Never your files. Turn it off in Settings.
-• Faster fixes: small updates now reach you without a store update.
-• Native file encryption, PDF reports and a voice recorder that keeps going with the screen off (from 1.2.0).
+• 645 tools, now including audio, video, design and developer tools
+• Faster video: compress, trim, resize and mute videos right on your phone
+• Smarter scanning: pages are found, cropped and cleaned up automatically
+• Lock any file with a password, and quick PDF reports
+• Voice recorder that keeps going with the screen off
+• Share any file from another app straight into a tool
+• Crash reports (you can turn them off in Settings) and faster fixes
 ```
 
 ## Graphics
