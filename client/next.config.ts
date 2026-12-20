@@ -84,6 +84,15 @@ const httpFrameHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 
+/**
+ * The online video player (/tools/video-player) plays links to video files on
+ * other sites, so only that page may load media from any https: origin. Media
+ * can't run script; everything else keeps the site-wide policy.
+ */
+const playerHeaders = securityHeaders.map((h) =>
+  h.key === "Content-Security-Policy" ? { ...h, value: csp.replace("media-src 'self' blob: data:", "media-src 'self' blob: data: https:") } : h,
+);
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -101,7 +110,8 @@ const nextConfig: NextConfig = {
     // /api/* responses come from the server, which sets its own headers.
     // The HTTP client's sender frame gets its own, narrower policy (below).
     return [
-      { source: "/((?!api/|http-frame\\.).*)", headers: securityHeaders },
+      { source: "/((?!api/|http-frame\\.|tools/video-player$).*)", headers: securityHeaders },
+      { source: "/tools/video-player", headers: playerHeaders },
       { source: "/http-frame.html", headers: httpFrameHeaders },
       { source: "/http-frame.js", headers: [...securityHeaders.filter((h) => h.key !== "X-Frame-Options"), { key: "Cache-Control", value: "public, max-age=3600" }] },
     ];

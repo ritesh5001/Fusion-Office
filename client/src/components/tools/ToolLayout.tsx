@@ -40,7 +40,7 @@ function related(tool: ToolDef, picks: string[] = []) {
  * then instructions, features, uses, limits, questions, related tools and guides.
  */
 export function ToolLayout({ tool, children }: { tool: ToolDef; children: ReactNode }) {
-  const badge = RUNS_BADGE[tool.runs];
+  const badge = tool.sometimesUploads ? { ...RUNS_BADGE[tool.runs], text: tool.sometimesUploads.badge } : RUNS_BADGE[tool.runs];
   const c = contentFor(tool);
   const cluster = clusterOf(tool.category);
   const path = `/tools/${tool.slug}`;
@@ -50,7 +50,7 @@ export function ToolLayout({ tool, children }: { tool: ToolDef; children: ReactN
     { name: tool.name, path },
   ];
   const guides = guidesForTool(tool.slug);
-  const goodToKnow = [...(c.limits ?? []), ...(tool.status === "ready" ? [PRIVACY[tool.runs], "Free to use with no sign-up, no limit on tasks and no watermark on your files."] : [])];
+  const goodToKnow = [...(c.limits ?? []), ...(tool.status === "ready" ? [tool.sometimesUploads?.note ?? PRIVACY[tool.runs], "Free to use with no sign-up, no limit on tasks and no watermark on your files."] : [])];
   const ready = tool.status === "ready";
   // Every live tool answers "What is Fusion Office <tool>?" first, for branded searches.
   const faq = [...(ready ? [brandFaq(tool, c)] : []), ...(c.faq ?? [])];

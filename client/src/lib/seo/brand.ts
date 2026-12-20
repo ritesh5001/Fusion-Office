@@ -103,7 +103,7 @@ const WHERE: Record<ToolDef["runs"], string> = {
 };
 
 /** The branded question every tool page answers, first in its FAQ. */
-export function brandFaq(tool: Pick<ToolDef, "slug" | "name" | "runs">, content: Pick<ToolSeo, "description">): [string, string] {
+export function brandFaq(tool: Pick<ToolDef, "slug" | "name" | "runs" | "sometimesUploads">, content: Pick<ToolSeo, "description">): [string, string] {
   // Keep what the tool does; the free/private claims are said once, below.
   const what = content.description
     .split(/(?<=\.)\s+/)
@@ -113,6 +113,6 @@ export function brandFaq(tool: Pick<ToolDef, "slug" | "name" | "runs">, content:
     .trim();
   return [
     `What is ${brandedName(tool)}?`,
-    `${brandedName(tool)} is a free online tool from ${SITE_NAME}. ${what} ${WHERE[tool.runs]} No sign-up, no watermark and no limit on how often you use it.`,
+    `${brandedName(tool)} is a free online tool from ${SITE_NAME}. ${what} ${tool.sometimesUploads?.note ?? WHERE[tool.runs]} No sign-up, no watermark and no limit on how often you use it.`,
   ];
 }

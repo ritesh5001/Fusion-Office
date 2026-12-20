@@ -409,7 +409,7 @@ const CONVERT_TOOLS: Record<string, ConvertTool<Record<string, unknown>>> = {
   }),
 };
 
-const CODEC_FOR: Record<Container, string[]> = { mp4: ["avc", "hevc", "vp9", "av1"], mov: ["avc", "hevc", "prores", "vp9", "av1"], webm: ["vp9", "vp8", "av1"], mkv: ["avc", "hevc", "vp9", "vp8", "av1"] };
+const CODEC_FOR: Record<Container, string[]> = { mp4: ["avc", "hevc", "vp9", "av1"], mov: ["avc", "hevc", "prores", "vp9", "av1"], webm: ["vp9", "vp8", "av1"], mkv: ["avc", "hevc", "vp9", "vp8", "av1"], ts: ["avc", "hevc"] };
 
 function ConvertStudio({ t }: { t: ConvertTool<Record<string, unknown>> }) {
   const state = useVideoFile();

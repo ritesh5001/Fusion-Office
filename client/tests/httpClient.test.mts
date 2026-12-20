@@ -86,7 +86,10 @@ test("only the sender frame may reach other sites, and it's sandboxed", () => {
   assert.match(cfg, /"connect-src http: https:"/);
   assert.match(cfg, /"sandbox allow-scripts"/);
   assert.match(cfg, /"frame-ancestors 'self'"/);
-  assert.match(cfg, /source: "\/\(\(\?!api\/\|http-frame\\\\\.\)\.\*\)"/, "the strict headers skip the frame, so the two policies don't stack");
+  assert.ok(cfg.includes(String.raw`source: "/((?!api/|http-frame\\.|tools/video-player$).*)"`), "the strict headers skip the frame and the player, so the policies don't stack");
+  // The video player only widens media-src; connect-src stays on this site.
+  assert.match(cfg, /csp\.replace\("media-src 'self' blob: data:", "media-src 'self' blob: data: https:"\)/);
+  assert.match(cfg, /\{ source: "\/tools\/video-player", headers: playerHeaders \}/);
   const js = readFileSync(new URL("../public/http-frame.js", import.meta.url), "utf8");
   assert.match(js, /event\.source !== window\.parent \|\| event\.origin !== site/);
   assert.match(js, /credentials: "omit"/);

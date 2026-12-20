@@ -1,8 +1,12 @@
 import express, { Router } from "express";
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import path from "node:path";
 import { HttpError } from "../lib/http.js";
 import { checkTarget, officeConvert, officeFormat } from "../lib/office.js";
 import { documentToPdf, htmlToPdf } from "../lib/html.js";
 import { SVG_MAX_PAGES, isLinearized, isPdfaLevel, linearize, pdfToSvg, toPdfA } from "../lib/engines.js";
+import { VIDEO_INPUT_EXTENSIONS, VIDEO_MAX_MB, VIDEO_TARGETS, convertVideoFile, isVideoTarget, receiveFile, removeFolder, videoExtension, videoFolder } from "../lib/video.js";
 
 export const convert = Router();
 
@@ -70,6 +74,49 @@ convert.post("/office", express.raw({ type: () => true, limit: `${MAX_MB}mb` }),
     const out = await officeConvert(bytes, ext, to);
     sendFile(res, out, name.replace(/\.[^.]+$/, "") + "." + to, MIME[to]);
   } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * A video to another format with ffmpeg (?to=mp4|mov|mkv|webm|avi|wmv|flv|mpeg|3gp|ts).
+ * Only used for what browsers can't do themselves (AVI, WMV, FLV, MPEG…).
+ * Body: the raw file, streamed to disk. Header X-Filename: its URI-encoded name.
+ * The file and the result are deleted as soon as the answer is sent.
+ */
+convert.post("/video", async (req, res, next) => {
+  let dir = "";
+  const cleanUp = () => dir && void removeFolder(dir);
+  try {
+    let name = "video";
+    try {
+      name = decodeURIComponent(req.get("x-filename") ?? "").slice(0, 200) || name;
+    } catch {
+      throw new HttpError(400, "Invalid file name.");
+    }
+    const to = req.query.to;
+    if (!isVideoTarget(to)) throw new HttpError(400, "Choose a format to convert to.");
+    const ext = videoExtension(name);
+    if (ext && !VIDEO_INPUT_EXTENSIONS.includes(ext)) throw new HttpError(415, "This doesn't look like a video file.");
+    const max = VIDEO_MAX_MB * 1024 * 1024;
+    if (Number(req.get("content-length")) > max) throw new HttpError(413, `Videos up to ${VIDEO_MAX_MB} MB can be converted here.`);
+
+    dir = await videoFolder();
+    const input = path.join(dir, `input.${ext || "bin"}`);
+    await receiveFile(req, input, max);
+    const output = await convertVideoFile(dir, input, to);
+    const target = VIDEO_TARGETS[to];
+    const outName = `${name.replace(/\.[^.]+$/, "")}.${target.ext}`;
+    res.setHeader("Content-Type", target.mime);
+    res.setHeader("Content-Disposition", `attachment; filename*=UTF-8''${encodeURIComponent(outName)}`);
+    res.setHeader("Content-Length", String((await stat(output)).size));
+    res.setHeader("Cache-Control", "no-store");
+    res.on("close", cleanUp);
+    createReadStream(output).pipe(res);
+  } catch (err) {
+    cleanUp();
+    // Refused before reading (format, size): drain the upload so the answer arrives.
+    if (!req.complete) req.resume();
     next(err);
   }
 });

@@ -30,6 +30,12 @@ export interface ToolDef {
   chainable?: boolean;
   /** Page layout; omitted means "file" (or the tool's own interface, for custom tools). */
   layout?: ToolLayoutKind;
+  /**
+   * For a "browser" tool that sends some files to the server (formats the
+   * browser can't handle): what the page says about uploads instead of
+   * "never uploaded".
+   */
+  sometimesUploads?: { badge: string; note: string };
 }
 
 const PDF = "application/pdf,.pdf";
@@ -672,11 +678,26 @@ export const TOOLS: ToolDef[] = [
   { slug: "video-rotate", name: "Rotate video", category: "media", icon: "RotateCw", accept: "", multiple: false, runs: "browser", status: "ready", layout: "studio" },
   { slug: "video-speed", name: "Change video speed", category: "media", icon: "Timer", accept: "", multiple: false, runs: "browser", status: "ready", layout: "studio" },
   { slug: "mute-video", name: "Remove audio from video", category: "media", icon: "VolumeX", accept: "", multiple: false, runs: "browser", status: "ready", layout: "studio" },
-  { slug: "video-converter", name: "Video converter", category: "media", icon: "Video", accept: "", multiple: false, runs: "browser", status: "ready", layout: "studio" },
+  {
+    slug: "video-converter",
+    name: "Video converter",
+    category: "media",
+    icon: "Video",
+    accept: "",
+    multiple: false,
+    runs: "browser",
+    status: "ready",
+    layout: "studio",
+    sometimesUploads: {
+      badge: "Common formats stay on your device",
+      note: "MP4, WebM, MOV, MKV and TS are converted in your browser and never uploaded. Formats a browser can't read or make, such as AVI and WMV, are converted on our server and deleted as soon as the result is sent back.",
+    },
+  },
   { slug: "extract-audio", name: "Extract audio from video", category: "media", icon: "ListMusic", accept: "", multiple: false, runs: "browser", status: "ready", layout: "studio" },
   { slug: "video-to-gif", name: "Video to GIF", category: "media", icon: "Images", accept: "", multiple: false, runs: "browser", status: "ready", layout: "studio" },
   { slug: "video-frames", name: "Video frame extractor", category: "media", icon: "Camera", accept: "", multiple: false, runs: "browser", status: "ready", layout: "studio" },
   { slug: "video-thumbnails", name: "Video thumbnails", category: "media", icon: "Grid3x3", accept: "", multiple: false, runs: "browser", status: "ready", layout: "studio" },
+  { slug: "video-player", name: "Online video player", category: "media", icon: "MonitorPlay", accept: "", multiple: false, runs: "browser", status: "ready", layout: "studio" },
   { slug: "video-inspector", name: "Video inspector", category: "media", icon: "FileVideo", accept: "", multiple: false, runs: "browser", status: "ready", layout: "inspector" },
   // Phase 7: business documents, career, files, PDF inspectors and extras, encryption.
   { slug: "bill-generator", name: "Bill generator", category: "edit", icon: "Receipt", accept: "", multiple: false, runs: "browser", status: "ready" },

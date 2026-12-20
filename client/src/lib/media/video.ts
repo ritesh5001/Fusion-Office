@@ -93,13 +93,14 @@ export async function probeVideo(file: File): Promise<VideoInfo> {
   }
 }
 
-export type Container = "mp4" | "webm" | "mov" | "mkv";
+export type Container = "mp4" | "webm" | "mov" | "mkv" | "ts";
 
 export const CONTAINERS: { value: Container; label: string; hint: string }[] = [
   { value: "mp4", label: "MP4", hint: "Plays everywhere" },
   { value: "webm", label: "WebM", hint: "Web, open codecs" },
   { value: "mov", label: "MOV", hint: "Apple, editors" },
   { value: "mkv", label: "MKV", hint: "Any codec" },
+  { value: "ts", label: "TS", hint: "MPEG transport stream" },
 ];
 
 export async function makeFormat(c: Container): Promise<OutputFormat> {
@@ -107,6 +108,7 @@ export async function makeFormat(c: Container): Promise<OutputFormat> {
   if (c === "webm") return new m.WebMOutputFormat();
   if (c === "mkv") return new m.MkvOutputFormat();
   if (c === "mov") return new m.MovOutputFormat({ fastStart: "in-memory" });
+  if (c === "ts") return new m.MpegTsOutputFormat();
   return new m.Mp4OutputFormat({ fastStart: "in-memory" });
 }
 
@@ -116,6 +118,7 @@ export function containerOf(info: Pick<VideoInfo, "format">): Container {
   if (f.includes("webm")) return "webm";
   if (f.includes("matroska") || f.includes("mkv")) return "mkv";
   if (f.includes("quicktime") || f.includes("mov")) return "mov";
+  if (f.includes("mpeg-ts") || f.includes("transport")) return "ts";
   return "mp4";
 }
 

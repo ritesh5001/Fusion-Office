@@ -615,7 +615,7 @@ export const CLUSTERS: Cluster[] = [
       {
         category: "media",
         heading: "Edit video",
-        blurb: "Trim, crop, resize, rotate, speed up, compress or convert videos, or take the sound out.",
+        blurb: "Trim, crop, resize, rotate, speed up or compress videos, convert them between ten formats, or take the sound out.",
         slugs: ["video-trim", "video-crop", "video-resize", "video-compress", "video-rotate", "video-speed", "mute-video", "video-converter"],
       },
       {
@@ -623,6 +623,12 @@ export const CLUSTERS: Cluster[] = [
         heading: "Frames, GIFs and sound from video",
         blurb: "Save frames as images, make a contact sheet or a GIF, extract the soundtrack, and inspect a video's details.",
         slugs: ["video-frames", "video-thumbnails", "video-to-gif", "extract-audio", "video-inspector"],
+      },
+      {
+        category: "media",
+        heading: "Watch",
+        blurb: "Play videos from your device or a link, with a playlist, subtitles, speed and A–B repeat.",
+        slugs: ["video-player"],
       },
       {
         category: "media",
