@@ -25,6 +25,7 @@ import { PDF_CORE_EXTRAS } from "./content/extras/pdfCore";
 import { IMAGE_EXTRAS } from "./content/extras/images";
 import { MEDIA_EXTRAS } from "./content/extras/media";
 import { DEVELOPER_EXTRAS } from "./content/extras/developer";
+import { TEXT_DESIGN_EXTRAS } from "./content/extras/textDesign";
 import type { ToolExtra } from "./content/extras/types";
 
 export type { ToolSeo };
@@ -70,7 +71,7 @@ const BASE_CONTENT: Record<string, ToolSeo> = {
 };
 
 /** FAQs and limits written per tool after the first pass (SEO phases, docs/SEO_PLAN.md). */
-const EXTRAS: Record<string, ToolExtra> = { ...PDF_CORE_EXTRAS, ...IMAGE_EXTRAS, ...MEDIA_EXTRAS, ...DEVELOPER_EXTRAS };
+const EXTRAS: Record<string, ToolExtra> = { ...PDF_CORE_EXTRAS, ...IMAGE_EXTRAS, ...MEDIA_EXTRAS, ...DEVELOPER_EXTRAS, ...TEXT_DESIGN_EXTRAS };
 
 /** Page content and search intent for every tool, keyed by slug. */
 export const TOOL_CONTENT: Record<string, ToolSeo> = Object.fromEntries(

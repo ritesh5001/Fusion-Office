@@ -109,7 +109,8 @@ test("extra FAQs and limits belong to real tools and don't repeat on a page", as
   const { IMAGE_EXTRAS } = await import("../src/lib/seo/content/extras/images.ts");
   const { MEDIA_EXTRAS } = await import("../src/lib/seo/content/extras/media.ts");
   const { DEVELOPER_EXTRAS } = await import("../src/lib/seo/content/extras/developer.ts");
-  const files = [PDF_CORE_EXTRAS, IMAGE_EXTRAS, MEDIA_EXTRAS, DEVELOPER_EXTRAS];
+  const { TEXT_DESIGN_EXTRAS } = await import("../src/lib/seo/content/extras/textDesign.ts");
+  const files = [PDF_CORE_EXTRAS, IMAGE_EXTRAS, MEDIA_EXTRAS, DEVELOPER_EXTRAS, TEXT_DESIGN_EXTRAS];
   for (const a of files) for (const b of files) if (a !== b) for (const k of Object.keys(a)) assert.ok(!(k in b), `${k} has extras in two files`);
   for (const [slug, x] of files.flatMap((f) => Object.entries(f))) {
     assert.ok(slugs.has(slug), `extras for unknown tool ${slug}`);

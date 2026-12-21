@@ -29,11 +29,11 @@ phases by category, highest search value first. One phase per session.
 
 ## Status (audit of live tool pages)
 
-| | Before (668 pages) | After phase A | After phase B (673 pages) | After phase C (687 pages) | After phase D |
-|---|---|---|---|---|---|
-| No FAQ | 467 | 347 | 256 | 223 | 97 |
-| No limits | 417 | 371 | 299 | 278 | 169 |
-| No search keywords | 155 | 23 | 0 | 0 | 0 |
+| | Before (668 pages) | After phase A | After phase B (673 pages) | After phase C (687 pages) | After phase D | After phase E |
+|---|---|---|---|---|---|---|
+| No FAQ | 467 | 347 | 256 | 223 | 97 | 11 |
+| No limits | 417 | 371 | 299 | 278 | 169 | 87 |
+| No search keywords | 155 | 23 | 0 | 0 | 0 | 0 |
 
 ## Phases
 
@@ -53,10 +53,10 @@ phases by category, highest search value first. One phase per session.
 - **Phase D: developer and data tools (142 tools).** Every one now has an FAQ and limits
   (`extras/developer.ts`). Facts checked against the engines: SQL dialects, cURL targets,
   URL decoding of +, JSON-to-CSV arrays, chmod special bits.
+- **Phase E: text and design tools (100 tools).** Every one now has an FAQ and limits
+  (`extras/textDesign.ts`). Social image sizes and character limits checked against the
+  presets in the code; word counting follows Unicode rules (well-known is two words).
 
-
-### Phase E: text and design tools (100 tools)
-- FAQs for 86 tools, limits for 82.
 
 ### Phase F: utilities and calculators (112 tools)
 - FAQs for 11 utilities; limits for 87 (mostly formula assumptions for calculators,
