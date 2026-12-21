@@ -29,12 +29,11 @@ phases by category, highest search value first. One phase per session.
 
 ## Status (audit of live tool pages)
 
-| | Before (668 pages) | After phase A | After phase B (673 pages) | After phase C (687 pages) |
-|---|---|---|---|---|
-| No FAQ | 467 | 347 | 256 | 223 |
-| No limits | 417 | 371 | 299 | 278 |
-| No search keywords | 155 | 23 | 0 | 0 |
-| Under 120 words | 453 | 393 | 355 | 333 |
+| | Before (668 pages) | After phase A | After phase B (673 pages) | After phase C (687 pages) | After phase D |
+|---|---|---|---|---|---|
+| No FAQ | 467 | 347 | 256 | 223 | 97 |
+| No limits | 417 | 371 | 299 | 278 | 169 |
+| No search keywords | 155 | 23 | 0 | 0 | 0 |
 
 ## Phases
 
@@ -51,10 +50,10 @@ phases by category, highest search value first. One phase per session.
   `content/audioPages.ts`): WAV, M4A, FLAC, OGG, AAC and Opus to MP3; MP3, M4A, FLAC and OGG
   to WAV (the audio converter, preset); MP4, MOV, WebM and any video to MP3 (Extract audio).
   The converter only writes MP3 and WAV, so there are no "to M4A/OGG/FLAC" pages.
+- **Phase D: developer and data tools (142 tools).** Every one now has an FAQ and limits
+  (`extras/developer.ts`). Facts checked against the engines: SQL dialects, cURL targets,
+  URL decoding of +, JSON-to-CSV arrays, chmod special bits.
 
-### Phase D: developer and data tools (142 tools)
-- FAQs for 126 tools, limits for 109. These rank on precise queries ("jwt decoder",
-  "json to csv"), so FAQs should answer the format questions people ask.
 
 ### Phase E: text and design tools (100 tools)
 - FAQs for 86 tools, limits for 82.
