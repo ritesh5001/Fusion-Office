@@ -20,11 +20,13 @@ import { VIDEO_PAGES } from "./content/videoPages";
 import { OFFICE_TOOLS_7 } from "./content/phase7Tools";
 import { CALCULATORS } from "./content/calculators";
 import { EVERYDAY } from "./content/everyday";
+import { PDF_CORE_EXTRAS } from "./content/extras/pdfCore";
+import type { ToolExtra } from "./content/extras/types";
 
 export type { ToolSeo };
 
-/** Page content and search intent for every tool, keyed by slug. */
-export const TOOL_CONTENT: Record<string, ToolSeo> = {
+/** Each tool's own page content. */
+const BASE_CONTENT: Record<string, ToolSeo> = {
   workflows: {
     title: "PDF Workflows – Chain PDF Tools and Run Them in One Go",
     description: "Build a reusable PDF workflow: chain steps like rotate, OCR, compress, watermark and protect, save it, and run it on as many PDFs as you like. Free.",
@@ -61,6 +63,18 @@ export const TOOL_CONTENT: Record<string, ToolSeo> = {
   ...CALCULATORS,
   ...EVERYDAY,
 };
+
+/** FAQs and limits written per tool after the first pass (SEO phases, docs/SEO_PLAN.md). */
+const EXTRAS: Record<string, ToolExtra> = { ...PDF_CORE_EXTRAS };
+
+/** Page content and search intent for every tool, keyed by slug. */
+export const TOOL_CONTENT: Record<string, ToolSeo> = Object.fromEntries(
+  Object.entries(BASE_CONTENT).map(([slug, c]) => {
+    const x = EXTRAS[slug];
+    if (!x) return [slug, c];
+    return [slug, { ...c, faq: [...(c.faq ?? []), ...(x.faq ?? [])], limits: [...(c.limits ?? []), ...(x.limits ?? [])] }];
+  }),
+);
 
 export function contentFor(tool: Pick<ToolDef, "slug" | "name">): ToolSeo {
   return (

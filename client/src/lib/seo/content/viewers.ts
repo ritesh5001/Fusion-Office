@@ -91,7 +91,7 @@ export const VIEWERS: Record<string, ToolSeo> = {
     limits: ["Animations, transitions, videos and some charts aren't shown.", "Old .ppt and .odp files are converted on our server to open them, then deleted."],
     faq: [
       ["Can I open a .pptx without PowerPoint?", "Yes. This viewer shows every slide in your browser for free."],
-      ["Are speaker notes shown?", "Yes, under each slide."],
+      ["Are speaker notes shown?", "Yes. Each slide's speaker notes are shown underneath it."],
       ["Can I present from here?", "Open the file in the PowerPoint editor, which has a present mode."],
     ],
     related: ["powerpoint-editor", "powerpoint-to-pdf", "pdf-to-powerpoint", "document-viewer"],

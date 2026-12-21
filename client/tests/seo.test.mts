@@ -103,3 +103,17 @@ test("the guide schedule is valid: real dates, at most three a day, unique slugs
   // The eleven launch guides went up together; scheduled ones are spread out.
   for (const [day, n] of perDay) if (day > "2026-10-04") assert.ok(n <= 3, `${n} guides on ${day}`);
 });
+
+test("extra FAQs and limits belong to real tools and don't repeat on a page", async () => {
+  const { PDF_CORE_EXTRAS } = await import("../src/lib/seo/content/extras/pdfCore.ts");
+  for (const [slug, x] of Object.entries(PDF_CORE_EXTRAS)) {
+    assert.ok(slugs.has(slug), `extras for unknown tool ${slug}`);
+    assert.ok(x.faq?.length || x.limits?.length, `${slug}: empty extras`);
+  }
+  for (const [slug, c] of Object.entries(TOOL_CONTENT)) {
+    const qs = (c.faq ?? []).map(([q]) => q.toLowerCase());
+    assert.equal(new Set(qs).size, qs.length, `${slug}: a question is asked twice`);
+    for (const [q, a] of c.faq ?? []) assert.ok(q.endsWith("?") && a.length >= 10, `${slug}: "${q}" needs a real question and answer`);
+    assert.equal(new Set(c.limits ?? []).size, (c.limits ?? []).length, `${slug}: a limit is listed twice`);
+  }
+});
