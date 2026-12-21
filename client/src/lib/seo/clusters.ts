@@ -632,6 +632,12 @@ export const CLUSTERS: Cluster[] = [
       },
       {
         category: "media",
+        heading: "Convert audio formats",
+        blurb: "One-click pages for common audio conversions: WAV, M4A, FLAC, OGG, AAC and Opus to MP3, audio to WAV for editing, and the sound of any video saved as MP3.",
+        slugs: ["wav-to-mp3", "m4a-to-mp3", "flac-to-mp3", "ogg-to-mp3", "aac-to-mp3", "opus-to-mp3", "mp3-to-wav", "m4a-to-wav", "flac-to-wav", "ogg-to-wav", "mp4-to-mp3", "mov-to-mp3", "webm-to-mp3", "video-to-mp3"],
+      },
+      {
+        category: "media",
         heading: "Watch",
         blurb: "Play videos from your device or a link, with a playlist, subtitles, speed and A–B repeat, or an HLS stream from its .m3u8 address.",
         slugs: ["video-player", "mp4-player", "mkv-player", "m3u8-player"],

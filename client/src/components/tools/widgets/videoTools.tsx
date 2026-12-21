@@ -11,6 +11,7 @@ import { Camera, Download, Film, Scissors } from "lucide-react";
 import type { ToolDef } from "@/lib/tools/registry";
 import { formatBytes, stem, zipFiles, downloadFile } from "@/lib/tools/files";
 import { fade, timeLabel } from "@/lib/tools/engines/audio";
+import { audioPairBySlug } from "@/lib/media/audioPairs";
 import { encodeAudio, type AudioFormat } from "@/lib/media/audioIo";
 import {
   CONTAINERS, NO_WEBCODECS, canvasToBlob, changeVideoSpeed, containerOf, convertVideo, decodeSoundtrack, framesAt, probeVideo, quality, spread, webCodecsReady,
@@ -1158,6 +1159,8 @@ export default function VideoTools({ tool: t }: { tool: ToolDef }) {
     case "extract-audio":
       return <ExtractAudio />;
     default: {
+      // "mp4-to-mp3" and friends: Extract audio, which saves MP3 by default.
+      if (audioPairBySlug(t.slug)) return <ExtractAudio />;
       const spec = CONVERT_TOOLS[t.slug];
       return spec ? <ConvertStudio t={spec} /> : null;
     }

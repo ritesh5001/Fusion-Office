@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Pause, Play, Repeat, Trash2, X } from "lucide-react";
 import type { ToolDef } from "@/lib/tools/registry";
 import { stem } from "@/lib/tools/files";
+import { audioPairBySlug } from "@/lib/media/audioPairs";
 import {
   changePitch, changeSpeed, changeTempo, channelOp, cut, dbToGain, detectPitch, dominantFrequency, duration, fade, findSilence, frames, gain, join, levels,
   mixdown, noteOf, normalizeGain, peaks, removeSilence, resample, reverse, slice, spectrogram, timeLabel,
@@ -1049,6 +1050,9 @@ export default function AudioTools({ tool }: { tool: ToolDef }) {
   if (tool.slug === "audio-waveform") return <WaveformImage />;
   if (tool.slug === "audio-spectrogram") return <Spectrogram />;
   if (tool.slug === "audio-joiner") return <Joiner />;
+  // Format pages ("m4a-to-mp3"): the converter, saving to that format by default.
+  const pair = audioPairBySlug(tool.slug);
+  if (pair) return <EditStudio slug={tool.slug} tool={{ ...EDIT_TOOLS["audio-converter"], action: `Convert to ${pair.to.toUpperCase()}`, format: pair.to === "mp3" ? "mp3" : "wav16" }} />;
   const spec = EDIT_TOOLS[tool.slug];
   return spec ? <EditStudio slug={tool.slug} tool={spec} /> : null;
 }

@@ -29,12 +29,12 @@ phases by category, highest search value first. One phase per session.
 
 ## Status (audit of live tool pages)
 
-| | Before (668 pages) | After phase A | After phase B (673 pages) |
-|---|---|---|---|
-| No FAQ | 467 | 347 | 256 |
-| No limits | 417 | 371 | 299 |
-| No search keywords | 155 | 23 | 0 |
-| Under 120 words | 453 | 393 | 355 |
+| | Before (668 pages) | After phase A | After phase B (673 pages) | After phase C (687 pages) |
+|---|---|---|---|---|
+| No FAQ | 467 | 347 | 256 | 223 |
+| No limits | 417 | 371 | 299 | 278 |
+| No search keywords | 155 | 23 | 0 | 0 |
+| Under 120 words | 453 | 393 | 355 | 333 |
 
 ## Phases
 
@@ -46,11 +46,11 @@ phases by category, highest search value first. One phase per session.
   (`extras/images.ts`), and keywords for the 23 that had none. Most format pairs already
   existed (jpg-to-webp, avif-to-jpg, svg-to-png, image-to-ico…); added the five missing ones:
   heic-to-png, tiff-to-png, bmp-to-jpg, gif-to-jpg and jfif-to-jpg, all in the image hub.
-
-### Phase C: audio and video (58 tools)
-- FAQs for 33 tools, limits for 21.
-- Audio format pages like the video ones: mp3-to-wav, wav-to-mp3, m4a-to-mp3, flac-to-mp3,
-  ogg-to-mp3, aac-to-mp3, opus-to-mp3, mp4-to-mp3 (check what the audio converter can write first).
+- **Phase C: audio and video (72 tools).** Every audio and video tool now has an FAQ and
+  limits (`extras/media.ts`). 14 audio format pages (`lib/media/audioPairs.ts`,
+  `content/audioPages.ts`): WAV, M4A, FLAC, OGG, AAC and Opus to MP3; MP3, M4A, FLAC and OGG
+  to WAV (the audio converter, preset); MP4, MOV, WebM and any video to MP3 (Extract audio).
+  The converter only writes MP3 and WAV, so there are no "to M4A/OGG/FLAC" pages.
 
 ### Phase D: developer and data tools (142 tools)
 - FAQs for 126 tools, limits for 109. These rank on precise queries ("jwt decoder",

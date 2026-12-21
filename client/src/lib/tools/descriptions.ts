@@ -3,6 +3,7 @@
  * tools don't ship them. Server pages import this directly; client search loads
  * it on demand (see loadKeywords in search.ts).
  */
+import { AUDIO_LABEL, AUDIO_PAIRS } from "../media/audioPairs";
 import { SOURCE_LABEL, VIDEO_PAIRS } from "../media/videoPairs";
 
 export const DESCRIPTIONS: Record<string, string> = {
@@ -663,6 +664,14 @@ export const DESCRIPTIONS: Record<string, string> = {
     VIDEO_PAIRS.map((p) => [
       p.slug,
       `Convert ${SOURCE_LABEL[p.from]} videos to ${SOURCE_LABEL[p.to as keyof typeof SOURCE_LABEL]}${p.runs === "browser" ? " on your device, lossless when the codecs fit." : " on our server; files are deleted straight after."}`,
+    ]),
+  ),
+  ...Object.fromEntries(
+    AUDIO_PAIRS.map((p) => [
+      p.slug,
+      p.via === "video"
+        ? `Save the sound of ${p.from === "video" ? "any video" : `${AUDIO_LABEL[p.from]} videos`} as MP3, on your device.`
+        : `Convert ${AUDIO_LABEL[p.from]} audio to ${AUDIO_LABEL[p.to]} on your device; nothing is uploaded.`,
     ]),
   ),
   "mp4-player": "Play MP4 videos from your device or a link, with subtitles, speed and A–B repeat.",

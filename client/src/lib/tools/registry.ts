@@ -3,6 +3,7 @@
  * workflows all read from here.
  */
 import type { Category } from "./categories";
+import { AUDIO_LABEL, AUDIO_PAIRS } from "../media/audioPairs";
 import { PLAYER_PAGES, SOURCE_LABEL, VIDEO_PAIRS } from "../media/videoPairs";
 export { CATEGORIES, type Category } from "./categories";
 
@@ -732,6 +733,20 @@ export const TOOLS: ToolDef[] = [
       name: { "mp4-player": "MP4 player", "mkv-player": "MKV player", "m3u8-player": "M3U8 player" }[slug],
       category: "media",
       icon: "MonitorPlay",
+      accept: "",
+      multiple: false,
+      runs: "browser",
+      status: "ready",
+      layout: "studio",
+    }),
+  ),
+  // Audio format pages: the audio converter or Extract audio, preset for one target (lib/media/audioPairs.ts).
+  ...AUDIO_PAIRS.map(
+    (p): ToolDef => ({
+      slug: p.slug,
+      name: `${AUDIO_LABEL[p.from]} to ${AUDIO_LABEL[p.to]}`,
+      category: "media",
+      icon: p.via === "video" ? "ListMusic" : "ArrowLeftRight",
       accept: "",
       multiple: false,
       runs: "browser",

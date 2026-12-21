@@ -3,6 +3,7 @@
  * Kept out of the registry so pages that list tools don't ship them: search
  * loads this file on first use (see loadKeywords in search.ts).
  */
+import { AUDIO_LABEL, AUDIO_PAIRS } from "../media/audioPairs";
 import { SOURCE_LABEL, VIDEO_PAIRS } from "../media/videoPairs";
 
 export const KEYWORDS: Record<string, string[]> = {
@@ -506,6 +507,13 @@ export const KEYWORDS: Record<string, string[]> = {
       return [p.slug, [`${from} to ${to}`, `convert ${from} to ${to}`, `${from} ${to}`, `${from} converter`]];
     }),
   ),
+  ...Object.fromEntries(
+    AUDIO_PAIRS.map((p) => {
+      const from = AUDIO_LABEL[p.from].toLowerCase();
+      return [p.slug, [`${from} to ${p.to}`, `convert ${from} to ${p.to}`, `${from} ${p.to} converter`]];
+    }),
+  ),
+  "video-to-mp3": ["video to mp3", "video to audio", "extract sound from video", "video sound to mp3"],
   "mp4-player": ["mp4 player", "play mp4", "open mp4", "watch video online"],
   "mkv-player": ["mkv player", "play mkv", "open mkv", "mkv viewer"],
   "m3u8-player": ["m3u8 player", "hls player", "play m3u8", "live stream player", "hls stream test"],

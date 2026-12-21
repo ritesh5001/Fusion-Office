@@ -3,6 +3,7 @@
  * inspector, reference, studio). Each widget module serves several tools: it
  * picks the preset for the slug it's given. ToolClient loads one module per page.
  */
+import { AUDIO_PAIRS } from "../../../lib/media/audioPairs";
 import { PLAYER_PAGES, VIDEO_PAIRS } from "../../../lib/media/videoPairs";
 
 export const WIDGET_MODULE_IDS = ["json", "finance", "random", "timer", "exif", "reference", "css", "case", "count", "encode", "extract", "lines", "style", "diff", "format", "markdown", "regex", "math", "tax", "business", "life", "date", "unit", "barcode", "qrscan", "csv", "dataconv", "devgen", "crypto", "web", "device", "http", "network", "playground", "seopreview", "mock", "har", "imagestudio", "texture", "webcam", "imagecalc", "color", "cssstudio", "designcalc", "social", "socialtext", "svg", "font", "audio", "recorder", "tone", "video", "bizdocs", "career", "files", "pdfinspect", "vault", "httpclient", "videoconvert", "player"] as const;
@@ -434,4 +435,5 @@ export const WIDGET_OF: Record<string, WidgetModule> = {
   "har-analyzer": "har",
   ...Object.fromEntries(VIDEO_PAIRS.map((p) => [p.slug, "videoconvert" as const])),
   ...Object.fromEntries(PLAYER_PAGES.map((slug) => [slug, "player" as const])),
+  ...Object.fromEntries(AUDIO_PAIRS.map((p) => [p.slug, p.via === "video" ? ("video" as const) : ("audio" as const)])),
 };

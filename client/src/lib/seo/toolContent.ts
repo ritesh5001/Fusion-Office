@@ -17,11 +17,13 @@ import { IMAGE_TOOLS_4 } from "./content/imageTools4";
 import { DESIGN_TOOLS_5 } from "./content/designTools5";
 import { MEDIA_TOOLS_6 } from "./content/mediaTools6";
 import { VIDEO_PAGES } from "./content/videoPages";
+import { AUDIO_PAGES } from "./content/audioPages";
 import { OFFICE_TOOLS_7 } from "./content/phase7Tools";
 import { CALCULATORS } from "./content/calculators";
 import { EVERYDAY } from "./content/everyday";
 import { PDF_CORE_EXTRAS } from "./content/extras/pdfCore";
 import { IMAGE_EXTRAS } from "./content/extras/images";
+import { MEDIA_EXTRAS } from "./content/extras/media";
 import type { ToolExtra } from "./content/extras/types";
 
 export type { ToolSeo };
@@ -60,13 +62,14 @@ const BASE_CONTENT: Record<string, ToolSeo> = {
   ...DESIGN_TOOLS_5,
   ...MEDIA_TOOLS_6,
   ...VIDEO_PAGES,
+  ...AUDIO_PAGES,
   ...OFFICE_TOOLS_7,
   ...CALCULATORS,
   ...EVERYDAY,
 };
 
 /** FAQs and limits written per tool after the first pass (SEO phases, docs/SEO_PLAN.md). */
-const EXTRAS: Record<string, ToolExtra> = { ...PDF_CORE_EXTRAS, ...IMAGE_EXTRAS };
+const EXTRAS: Record<string, ToolExtra> = { ...PDF_CORE_EXTRAS, ...IMAGE_EXTRAS, ...MEDIA_EXTRAS };
 
 /** Page content and search intent for every tool, keyed by slug. */
 export const TOOL_CONTENT: Record<string, ToolSeo> = Object.fromEntries(
