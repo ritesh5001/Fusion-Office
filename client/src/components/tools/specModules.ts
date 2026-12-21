@@ -38,7 +38,7 @@ export const SPEC_MODULE_OF: Record<string, SpecModule> = {
   ),
   ...s(
     `remove-background passport-photo-maker exam-photo-resizer id-card-to-pdf heic-to-jpg heic-to-pdf webp-to-jpg png-to-jpg
-     jpg-to-png tiff-to-jpg`,
+     jpg-to-png tiff-to-jpg heic-to-png`,
     "photo",
   ),
   ...s("rent-receipt salary-slip", "doc"),
@@ -51,7 +51,7 @@ export const SPEC_MODULE_OF: Record<string, SpecModule> = {
   ...s("image-to-text watermark-image photo-collage batch-rename qr-code-generator", "image4"),
   ...s("unicode-to-krutidev krutidev-to-unicode resume-builder", "text"),
   ...s("grayscale-image image-filters image-effects sepia-filter invert-image duotone-generator posterize-image threshold-image emboss-image edge-detection photo-to-sketch halftone-generator pixel-art-maker colorize-image vignette-effect film-grain sharpen-image gamma-correction hue-shift solarize-image image-color-blindness color-blindness-simulator", "effects"),
-  ...s("jpg-to-webp png-to-webp webp-to-png avif-to-jpg avif-to-png bmp-to-png gif-to-png svg-to-png image-to-base64 image-optimizer image-transform image-flip batch-rotate batch-crop image-border rounded-corners circle-crop batch-images remove-metadata exif-remover green-screen-remover signature-extractor", "transform"),
+  ...s("jpg-to-webp png-to-webp webp-to-png avif-to-jpg avif-to-png bmp-to-png tiff-to-png bmp-to-jpg gif-to-jpg jfif-to-jpg gif-to-png svg-to-png image-to-base64 image-optimizer image-transform image-flip batch-rotate batch-crop image-border rounded-corners circle-crop batch-images remove-metadata exif-remover green-screen-remover signature-extractor", "transform"),
   ...s("pdf-to-webp pdf-extract-odd-even pdf-duplicate pdf-change-password pdf-add-date pdf-margins text-to-pdf pdf-screenshot", "pdf7"),
   ...s("color-extractor image-palette image-split screenshot-stitch-vertical screenshot-stitch-horizontal sprite-sheet-generator gif-maker images-to-gif gif-frames favicon-generator image-to-ico app-icon-generator image-compare image-to-ascii", "compose"),
 };

@@ -413,4 +413,5 @@ export const PHOTO_SPECS = {
   "png-to-jpg": convertTo("jpeg", "PNG"),
   "jpg-to-png": convertTo("png", "JPG"),
   "tiff-to-jpg": convertTo("jpeg", "TIFF"),
+  "heic-to-png": convertTo("png", "HEIC"),
 };

@@ -27,14 +27,14 @@ phases by category, highest search value first. One phase per session.
 - Questions are the ones people actually search ("How do I…", "Why does my…", "Is it…").
 - Never claim "not uploaded" for a tool that can send files to the server.
 
-## Status (audit of 668 live tool pages)
+## Status (audit of live tool pages)
 
-| | Before | After phase A |
-|---|---|---|
-| No FAQ | 467 | 347 |
-| No limits | 417 | 371 |
-| No search keywords | 155 | 23 |
-| Under 120 words | 453 | 393 |
+| | Before (668 pages) | After phase A | After phase B (673 pages) |
+|---|---|---|---|
+| No FAQ | 467 | 347 | 256 |
+| No limits | 417 | 371 | 299 |
+| No search keywords | 155 | 23 | 0 |
+| Under 120 words | 453 | 393 | 355 |
 
 ## Phases
 
@@ -42,11 +42,10 @@ phases by category, highest search value first. One phase per session.
 - **Video** (commit 43112a2): 17 conversion pages, MP4/MKV/M3U8 player pages, FAQs on the converter and player.
 - **Phase A: PDF, Office, viewers, security, AI (155 tools).** Every tool now has an FAQ,
   limits and keywords (`extras/pdfCore.ts`).
-
-### Phase B: images (101 tools)
-- FAQs for 91 tools, limits for 72, keywords for the 23 still without.
-- Check the image format pairs that exist (png-to-jpg, heic-to-jpg, webp-to-png…) and add
-  the missing high-volume ones (jpg-to-webp, avif-to-jpg, svg-to-png, png-to-ico…), as for video.
+- **Phase B: images (106 tools).** Every image tool now has an FAQ and limits
+  (`extras/images.ts`), and keywords for the 23 that had none. Most format pairs already
+  existed (jpg-to-webp, avif-to-jpg, svg-to-png, image-to-ico…); added the five missing ones:
+  heic-to-png, tiff-to-png, bmp-to-jpg, gif-to-jpg and jfif-to-jpg, all in the image hub.
 
 ### Phase C: audio and video (58 tools)
 - FAQs for 33 tools, limits for 21.

@@ -194,7 +194,7 @@ export const CLUSTERS: Cluster[] = [
         category: "image",
         heading: "Convert image formats",
         blurb: "Convert between JPG, PNG, WebP, AVIF, HEIC, TIFF, BMP, GIF and SVG, or encode an image as Base64.",
-        slugs: ["convert-image", "heic-to-jpg", "webp-to-jpg", "png-to-jpg", "jpg-to-png", "tiff-to-jpg", "jpg-to-webp", "png-to-webp", "webp-to-png", "avif-to-jpg", "avif-to-png", "bmp-to-png", "gif-to-png", "svg-to-png", "jpg-to-svg", "image-to-base64"],
+        slugs: ["convert-image", "heic-to-jpg", "webp-to-jpg", "png-to-jpg", "jpg-to-png", "tiff-to-jpg", "jpg-to-webp", "png-to-webp", "webp-to-png", "avif-to-jpg", "avif-to-png", "bmp-to-png", "bmp-to-jpg", "gif-to-png", "gif-to-jpg", "heic-to-png", "tiff-to-png", "jfif-to-jpg", "svg-to-png", "jpg-to-svg", "image-to-base64"],
       },
       {
         category: "image",
