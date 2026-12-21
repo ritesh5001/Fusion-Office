@@ -29,11 +29,11 @@ phases by category, highest search value first. One phase per session.
 
 ## Status (audit of live tool pages)
 
-| | Before (668 pages) | After phase A | After phase B (673 pages) | After phase C (687 pages) | After phase D | After phase E |
-|---|---|---|---|---|---|---|
-| No FAQ | 467 | 347 | 256 | 223 | 97 | 11 |
-| No limits | 417 | 371 | 299 | 278 | 169 | 87 |
-| No search keywords | 155 | 23 | 0 | 0 | 0 | 0 |
+| | Before (668 pages) | After phase A | After phase B (673 pages) | After phase C (687 pages) | After phase D | After phase E | After phase F |
+|---|---|---|---|---|---|---|---|
+| No FAQ | 467 | 347 | 256 | 223 | 97 | 11 | 0 |
+| No limits | 417 | 371 | 299 | 278 | 169 | 87 | 0 |
+| No search keywords | 155 | 23 | 0 | 0 | 0 | 0 | 0 |
 
 ## Phases
 
@@ -56,11 +56,11 @@ phases by category, highest search value first. One phase per session.
 - **Phase E: text and design tools (100 tools).** Every one now has an FAQ and limits
   (`extras/textDesign.ts`). Social image sizes and character limits checked against the
   presets in the code; word counting follows Unicode rules (well-known is two words).
+- **Phase F: utilities and calculators (112 tools).** FAQs for the 11 file and encryption
+  tools that had none, and limits for 92 (`extras/utility.ts`): the assumptions behind each
+  calculator (steady rates, bank rounding, flat commission, ISO weeks, standard unit
+  definitions). Every live tool page now has an FAQ, limits and keywords.
 
-
-### Phase F: utilities and calculators (112 tools)
-- FAQs for 11 utilities; limits for 87 (mostly formula assumptions for calculators,
-  such as which tax year or rounding they use).
 
 ### Phase G: guides and Search Console
 - 596 tools have no guide. Write how-to guides for the 20–30 tools with the most
