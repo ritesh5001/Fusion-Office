@@ -70,3 +70,33 @@ test("clock and resume rules", () => {
   assert.equal(shouldResume(595, 600), false);
   assert.equal(shouldResume(300, Infinity), true);
 });
+
+test("format pages: registered, on the hub, and honest about where they run", async () => {
+  const { VIDEO_PAIRS, PLAYER_PAGES } = await import("../src/lib/media/videoPairs.ts");
+  const { TOOLS } = await import("../src/lib/tools/registry.ts");
+  const { TOOL_CONTENT } = await import("../src/lib/seo/toolContent.ts");
+  const { CLUSTERS } = await import("../src/lib/seo/clusters.ts");
+  const { WIDGET_OF } = await import("../src/components/tools/widgets/index.ts");
+  const { formatById } = await import("../src/lib/media/videoFormats.ts");
+  const hub = new Set(CLUSTERS.flatMap((c) => c.sections.flatMap((s) => s.slugs ?? [])));
+  for (const p of VIDEO_PAIRS) {
+    const t = TOOLS.find((x) => x.slug === p.slug);
+    assert.ok(t, `${p.slug} isn't registered`);
+    assert.equal(t!.runs, p.runs);
+    assert.equal(WIDGET_OF[p.slug], "videoconvert");
+    assert.ok(hub.has(p.slug), `${p.slug} isn't on a hub page`);
+    const c = TOOL_CONTENT[p.slug];
+    assert.ok(c.intent[0] === p.slug.replace(/-/g, " "), `${p.slug}: the main search phrase should be "${p.slug.replace(/-/g, " ")}"`);
+    assert.ok(c.faq?.length, `${p.slug}: needs an FAQ`);
+    // A server page must not claim the file stays on the device, and vice versa.
+    const text = [...c.features, ...(c.limits ?? [])].join(" ");
+    if (p.runs === "server") assert.doesNotMatch(text, /isn't uploaded|never uploaded/, p.slug);
+    else assert.match(text, /isn't uploaded/, p.slug);
+    // The server only writes what it knows; the browser only what it can.
+    if (p.runs === "browser") assert.ok(formatById(p.to).browser, p.slug);
+  }
+  for (const slug of PLAYER_PAGES) {
+    assert.equal(WIDGET_OF[slug], "player");
+    assert.ok(hub.has(slug), `${slug} isn't on a hub page`);
+  }
+});

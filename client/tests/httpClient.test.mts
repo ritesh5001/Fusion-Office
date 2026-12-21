@@ -86,10 +86,10 @@ test("only the sender frame may reach other sites, and it's sandboxed", () => {
   assert.match(cfg, /"connect-src http: https:"/);
   assert.match(cfg, /"sandbox allow-scripts"/);
   assert.match(cfg, /"frame-ancestors 'self'"/);
-  assert.ok(cfg.includes(String.raw`source: "/((?!api/|http-frame\\.|tools/video-player$).*)"`), "the strict headers skip the frame and the player, so the policies don't stack");
-  // The video player only widens media-src; connect-src stays on this site.
-  assert.match(cfg, /csp\.replace\("media-src 'self' blob: data:", "media-src 'self' blob: data: https:"\)/);
-  assert.match(cfg, /\{ source: "\/tools\/video-player", headers: playerHeaders \}/);
+  assert.ok(cfg.includes("source: `/((?!api/|http-frame\\\\.|${PLAYER_PAGES.map((p) => `tools/${p}$`).join(\"|\")}).*)`"), "the strict headers skip the frame and the player pages, so the policies don't stack");
+  // The player pages widen only media-src and connect-src, to https: (videos and HLS segments on other sites).
+  assert.match(cfg, /csp\.replace\("media-src 'self' blob: data:", "media-src 'self' blob: data: https:"\)\.replace\("connect-src 'self'", "connect-src 'self' https:"\)/);
+  assert.match(cfg, /const PLAYER_PAGES = \["video-player", "mp4-player", "mkv-player", "m3u8-player"\];/);
   const js = readFileSync(new URL("../public/http-frame.js", import.meta.url), "utf8");
   assert.match(js, /event\.source !== window\.parent \|\| event\.origin !== site/);
   assert.match(js, /credentials: "omit"/);

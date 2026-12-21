@@ -626,9 +626,15 @@ export const CLUSTERS: Cluster[] = [
       },
       {
         category: "media",
+        heading: "Convert video formats",
+        blurb: "One-click pages for the conversions people need most: MKV, MOV, AVI, WMV, WebM and more to MP4, and MP4 to the formats older devices want.",
+        slugs: ["mkv-to-mp4", "mov-to-mp4", "webm-to-mp4", "avi-to-mp4", "wmv-to-mp4", "flv-to-mp4", "3gp-to-mp4", "mpeg-to-mp4", "ts-to-mp4", "m4v-to-mp4", "mp4-to-webm", "mp4-to-mov", "mp4-to-mkv", "mp4-to-avi", "mp4-to-wmv", "mkv-to-avi", "mov-to-avi"],
+      },
+      {
+        category: "media",
         heading: "Watch",
-        blurb: "Play videos from your device or a link, with a playlist, subtitles, speed and A–B repeat.",
-        slugs: ["video-player"],
+        blurb: "Play videos from your device or a link, with a playlist, subtitles, speed and A–B repeat, or an HLS stream from its .m3u8 address.",
+        slugs: ["video-player", "mp4-player", "mkv-player", "m3u8-player"],
       },
       {
         category: "media",

@@ -34,10 +34,10 @@ export const VIDEO_FORMATS: VideoFormat[] = [
 export const formatById = (id: VideoFormatId) => VIDEO_FORMATS.find((f) => f.id === id)!;
 
 /** Video files the browser usually can't read: offered straight to the server. */
-export const SERVER_INPUT_EXTENSIONS = ["avi", "wmv", "asf", "flv", "f4v", "mpg", "mpeg", "mpe", "m1v", "m2v", "vob", "3g2", "rm", "rmvb", "divx", "xvid", "dv"];
+export const SERVER_INPUT_EXTENSIONS = ["avi", "wmv", "asf", "flv", "f4v", "mpg", "mpeg", "mpe", "m1v", "m2v", "vob", "3gp", "3g2", "rm", "rmvb", "divx", "xvid", "dv"];
 
 /** Everything the converter's file picker accepts. */
-export const CONVERTER_ACCEPT = `video/*,.mp4,.m4v,.mov,.webm,.mkv,.ogv,.ts,.mts,.m2ts,.3gp,${SERVER_INPUT_EXTENSIONS.map((e) => `.${e}`).join(",")}`;
+export const CONVERTER_ACCEPT = `video/*,.mp4,.m4v,.mov,.webm,.mkv,.ogv,.ts,.mts,.m2ts,${SERVER_INPUT_EXTENSIONS.map((e) => `.${e}`).join(",")}`;
 
 /** Largest file the server converts (its VIDEO_MAX_MB). */
 export const SERVER_VIDEO_MAX_MB = 200;

@@ -3,6 +3,8 @@
  * Kept out of the registry so pages that list tools don't ship them: search
  * loads this file on first use (see loadKeywords in search.ts).
  */
+import { SOURCE_LABEL, VIDEO_PAIRS } from "../media/videoPairs";
+
 export const KEYWORDS: Record<string, string[]> = {
   "grayscale-image": ["grayscale", "greyscale", "monochrome", "b&w", "desaturate"],
   "exif-viewer": ["metadata", "photo info", "gps", "location", "camera"],
@@ -497,4 +499,14 @@ export const KEYWORDS: Record<string, string[]> = {
   "encrypt-file": ["encrypt file", "password protect file", "aes file encryption", "secure file"],
   "decrypt-file": ["decrypt file", "open encrypted file", "unlock file"],
   "http-client": ["postman alternative", "api tester", "rest client", "send http request", "test api online"],
+  ...Object.fromEntries(
+    VIDEO_PAIRS.map((p) => {
+      const from = SOURCE_LABEL[p.from].toLowerCase();
+      const to = SOURCE_LABEL[p.to as keyof typeof SOURCE_LABEL].toLowerCase();
+      return [p.slug, [`${from} to ${to}`, `convert ${from} to ${to}`, `${from} ${to}`, `${from} converter`]];
+    }),
+  ),
+  "mp4-player": ["mp4 player", "play mp4", "open mp4", "watch video online"],
+  "mkv-player": ["mkv player", "play mkv", "open mkv", "mkv viewer"],
+  "m3u8-player": ["m3u8 player", "hls player", "play m3u8", "live stream player", "hls stream test"],
 };

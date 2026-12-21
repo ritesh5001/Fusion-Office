@@ -3,6 +3,7 @@
  * workflows all read from here.
  */
 import type { Category } from "./categories";
+import { PLAYER_PAGES, SOURCE_LABEL, VIDEO_PAIRS } from "../media/videoPairs";
 export { CATEGORIES, type Category } from "./categories";
 
 export type Runs = "browser" | "server" | "ai";
@@ -698,6 +699,41 @@ export const TOOLS: ToolDef[] = [
   { slug: "video-frames", name: "Video frame extractor", category: "media", icon: "Camera", accept: "", multiple: false, runs: "browser", status: "ready", layout: "studio" },
   { slug: "video-thumbnails", name: "Video thumbnails", category: "media", icon: "Grid3x3", accept: "", multiple: false, runs: "browser", status: "ready", layout: "studio" },
   { slug: "video-player", name: "Online video player", category: "media", icon: "MonitorPlay", accept: "", multiple: false, runs: "browser", status: "ready", layout: "studio" },
+  // Format landing pages: the converter and player, preset for one format (lib/media/videoPairs.ts).
+  ...VIDEO_PAIRS.map(
+    (p): ToolDef => ({
+      slug: p.slug,
+      name: `${SOURCE_LABEL[p.from]} to ${SOURCE_LABEL[p.to as keyof typeof SOURCE_LABEL]}`,
+      category: "media",
+      icon: "FileVideo",
+      accept: "",
+      multiple: false,
+      runs: p.runs,
+      status: "ready",
+      layout: "studio",
+      ...(p.runs === "browser"
+        ? {
+            sometimesUploads: {
+              badge: "Usually stays on your device",
+              note: "The video is converted in your browser and never uploaded. Only if your browser can't read it, or you choose to, is it converted on our server and deleted as soon as the result is sent back.",
+            },
+          }
+        : {}),
+    }),
+  ),
+  ...PLAYER_PAGES.map(
+    (slug): ToolDef => ({
+      slug,
+      name: { "mp4-player": "MP4 player", "mkv-player": "MKV player", "m3u8-player": "M3U8 player" }[slug],
+      category: "media",
+      icon: "MonitorPlay",
+      accept: "",
+      multiple: false,
+      runs: "browser",
+      status: "ready",
+      layout: "studio",
+    }),
+  ),
   { slug: "video-inspector", name: "Video inspector", category: "media", icon: "FileVideo", accept: "", multiple: false, runs: "browser", status: "ready", layout: "inspector" },
   // Phase 7: business documents, career, files, PDF inspectors and extras, encryption.
   { slug: "bill-generator", name: "Bill generator", category: "edit", icon: "Receipt", accept: "", multiple: false, runs: "browser", status: "ready" },

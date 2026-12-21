@@ -405,7 +405,14 @@ export const MEDIA_TOOLS_6: Record<string, ToolSeo> = {
     ],
     uses: ["Turning a WebM screen recording into an MP4.", "Making an iPhone MOV play on Windows.", "Converting an old AVI or WMV so it plays on a phone.", "Making an AVI or MPEG for an old TV or DVD player."],
     limits: ["Server conversions take files up to 200 MB.", "Browser conversions need a recent Chrome, Edge, Safari or Firefox; very long or 4K files can run out of browser memory."],
-    related: ["video-player", "video-compress", "video-trim", "extract-audio", "video-inspector"],
+    faq: [
+      ["Is the video converter free?", "Yes. There's no sign-up, no watermark and no limit on how many videos you convert."],
+      ["Are my videos uploaded?", "Only when your browser can't do the conversion. MP4, WebM, MOV, MKV and TS are made on your device. AVI, WMV, FLV, MPEG and 3GP, and files your browser can't read, are converted on our server and deleted as soon as the result is sent back. The page tells you which before you start."],
+      ["Does converting lose quality?", "Not when the video only changes container, such as MKV to MP4 with H.264 inside: the streams are copied as they are. Changing the codec re-encodes the video, at high quality by default."],
+      ["How big a video can I convert?", "On your device, as long as the browser has the memory, often several GB on a computer. On our server, up to 200 MB."],
+      ["Which format should I pick?", "MP4 with H.264 plays on almost everything. Use WebM for websites, MOV for Apple editing apps, and AVI or WMV only for older TVs, players and software."],
+    ],
+    related: ["video-player", "mkv-to-mp4", "mov-to-mp4", "avi-to-mp4", "video-compress", "video-inspector"],
   },
   "extract-audio": {
     title: "Extract Audio from Video – Video to MP3 or WAV",
@@ -490,6 +497,12 @@ export const MEDIA_TOOLS_6: Record<string, ToolSeo> = {
     ],
     uses: ["Watching a lecture at 1.5× with subtitles.", "Looping one part of a dance or music video to practise.", "Checking a video link before sharing it.", "Grabbing a still frame from your own clip."],
     limits: ["Plays what your browser can decode: usually MP4 (H.264), WebM and often MKV and MOV. Convert AVI or WMV to MP4 first.", "YouTube, Vimeo and social media links open a page, not a video file, so they can't be played here.", "Some sites don't allow their videos to be played on other sites."],
-    related: ["video-converter", "video-inspector", "video-frames", "video-trim", "extract-audio"],
+    faq: [
+      ["Are my videos uploaded?", "No. Files you open play straight from your device. Links play from the site that hosts the video."],
+      ["Which formats can it play?", "Whatever your browser can decode: MP4 (H.264), WebM and usually MKV and MOV, plus HLS streams (.m3u8). AVI and WMV need converting to MP4 first."],
+      ["Can I play YouTube videos?", "No. A YouTube link opens a web page, not a video file. Paste a direct link to a video file or an .m3u8 stream instead."],
+      ["How do I add subtitles?", "Open an .srt or .vtt file with the video, or use Add subtitles. If they're out of sync, nudge them earlier or later in steps of 0.1 or 1 second."],
+    ],
+    related: ["video-converter", "mp4-player", "mkv-player", "m3u8-player", "video-inspector", "video-frames"],
   },
 };

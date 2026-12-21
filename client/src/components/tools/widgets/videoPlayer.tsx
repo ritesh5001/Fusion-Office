@@ -14,6 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Camera, Captions, Film, Link2, ListVideo, Maximize, PictureInPicture2, Repeat, Trash2, X } from "lucide-react";
 import { downloadFile, stem } from "@/lib/tools/files";
+import type { ToolDef } from "@/lib/tools/registry";
 import { checkVideoLink, clock, resumeKey, shiftVtt, shouldResume, srtToVtt } from "@/lib/media/player";
 import { Segmented, Toggle } from "../controls";
 import { Panel } from "../shells/parts";
@@ -32,10 +33,21 @@ interface Item {
   hls?: boolean;
 }
 
+const nativeHls = () => typeof document !== "undefined" && document.createElement("video").canPlayType("application/vnd.apple.mpegurl") !== "";
+
+/** What each player page leads with. */
+const VARIANTS: Record<string, { label: string; hint: string; placeholder: string; linkFirst?: boolean }> = {
+  "mp4-player": { label: "Open MP4 videos", hint: "Add several to make a playlist. They stay on this device.", placeholder: "https://example.com/video.mp4" },
+  "mkv-player": { label: "Open MKV videos", hint: "Add several to make a playlist, with .srt subtitles if you have them.", placeholder: "https://example.com/video.mkv" },
+  "m3u8-player": { label: "Open a video file", hint: "Or play a file from this device.", placeholder: "https://example.com/live/stream.m3u8", linkFirst: true },
+};
+const DEFAULT_VARIANT = { label: "Open videos", hint: "MP4, WebM, MOV, MKV and audio. Add several to make a playlist.", placeholder: "https://example.com/video.mp4", linkFirst: false };
+
 const fileId = (f: File) => `${f.name}:${f.size}:${f.lastModified}`;
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
-export default function VideoPlayerTool() {
+export default function VideoPlayerTool({ tool }: { tool: ToolDef }) {
+  const variant = VARIANTS[tool.slug] ?? DEFAULT_VARIANT;
   const video = useRef<HTMLVideoElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<Item[]>([]);
@@ -88,9 +100,6 @@ export default function VideoPlayerTool() {
   const addLink = useCallback((raw: string) => {
     const r = checkVideoLink(raw);
     if (!r.ok) return setLinkError(r.reason);
-    if (r.kind === "hls" && typeof document !== "undefined" && !document.createElement("video").canPlayType("application/vnd.apple.mpegurl")) {
-      return setLinkError("This browser can't play HLS streams (.m3u8) by itself. Open the link in Safari, or on Android in Chrome, or use a direct .mp4 or .webm link.");
-    }
     setLinkError("");
     setLink("");
     append([{ id: r.url, name: r.name, src: r.url, local: false, hls: r.kind === "hls" }]);
@@ -106,11 +115,11 @@ export default function VideoPlayerTool() {
   // its own media policy, which blocks links. Reload once to get this page's.
   useEffect(() => {
     const onBlocked = (e: SecurityPolicyViolationEvent) => {
-      if (e.effectiveDirective !== "media-src" || !/^https?:/.test(e.blockedURI)) return;
+      if ((e.effectiveDirective !== "media-src" && e.effectiveDirective !== "connect-src") || !/^https?:/.test(e.blockedURI)) return;
       const target = items[current];
       if (!target || target.local || sessionStorage.getItem(RELOADED) === target.src) return;
       sessionStorage.setItem(RELOADED, target.src);
-      window.location.assign(`/tools/video-player?src=${encodeURIComponent(target.src)}`);
+      window.location.assign(`${window.location.pathname}?src=${encodeURIComponent(target.src)}`);
     };
     document.addEventListener("securitypolicyviolation", onBlocked);
     return () => document.removeEventListener("securitypolicyviolation", onBlocked);
@@ -123,6 +132,39 @@ export default function VideoPlayerTool() {
     const t = video.current?.textTracks[0];
     if (t) t.mode = "showing";
   }, [subsUrl, item]);
+
+  // HLS where the browser has no built-in player (Chrome, Firefox): hls.js,
+  // loaded only when a stream is played.
+  const viaHlsJs = !!item?.hls && !nativeHls();
+  useEffect(() => {
+    if (!viaHlsJs || !item || !video.current) return;
+    let player: { destroy(): void } | null = null;
+    let cancelled = false;
+    void import("hls.js").then(({ default: Hls }) => {
+      if (cancelled || !video.current) return;
+      if (!Hls.isSupported()) {
+        setPlayError("This browser can't play HLS streams. Try Safari, or a current Chrome, Edge or Firefox.");
+        return;
+      }
+      const h = new Hls({ enableWorker: true });
+      player = h;
+      h.on(Hls.Events.ERROR, (_e, d) => {
+        if (!d.fatal) return;
+        setPlayError(
+          d.type === Hls.ErrorTypes.NETWORK_ERROR
+            ? "The stream couldn't be loaded. The link may be wrong or offline, or the stream's server doesn't allow playback from other sites (CORS)."
+            : "The stream couldn't be played. It may be copy-protected or use a format this browser can't decode.",
+        );
+        h.destroy();
+      });
+      h.loadSource(item.src);
+      h.attachMedia(video.current);
+    });
+    return () => {
+      cancelled = true;
+      player?.destroy();
+    };
+  }, [viaHlsJs, item]);
 
   // New item: reset per-video state.
   useEffect(() => {
@@ -292,7 +334,7 @@ export default function VideoPlayerTool() {
       </label>
       <div className="relative min-w-0 flex-1">
         <Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle" aria-hidden="true" />
-        <input id="player-link" className="input w-full pl-9" inputMode="url" placeholder="https://example.com/video.mp4" value={link} onChange={(e) => setLink(e.target.value)} />
+        <input id="player-link" className="input w-full pl-9" inputMode="url" placeholder={variant.placeholder} value={link} onChange={(e) => setLink(e.target.value)} />
       </div>
       <button type="submit" className="btn btn-primary" disabled={!link.trim()}>
         Play
@@ -308,7 +350,7 @@ export default function VideoPlayerTool() {
             <video
               key={item.id}
               ref={video}
-              src={item.src}
+              src={viaHlsJs ? undefined : item.src}
               controls
               autoPlay
               playsInline
@@ -426,9 +468,9 @@ export default function VideoPlayerTool() {
 
       <div className={`min-w-0 space-y-4 ${items.length ? "" : "order-first xl:order-none"}`}>
         <Panel title="Open" bodyClassName="space-y-4">
-          <MediaDrop accept={PLAYER_ACCEPT} multiple onFiles={addFiles} label="Open videos" hint="MP4, WebM, MOV, MKV and audio. Add several to make a playlist." compact={items.length > 0} />
-          <div>
-            <p className="mb-1.5 text-[13px] font-medium text-fg">Or play a link</p>
+          {variant.linkFirst ? null : <MediaDrop accept={PLAYER_ACCEPT} multiple onFiles={addFiles} label={variant.label} hint={variant.hint} compact={items.length > 0} />}
+          <div className={variant.linkFirst ? "order-first" : undefined}>
+            <p className="mb-1.5 text-[13px] font-medium text-fg">{variant.linkFirst ? "Paste an .m3u8 stream link" : "Or play a link"}</p>
             {linkForm}
             {linkError && (
               <div className="mt-2">
@@ -436,6 +478,7 @@ export default function VideoPlayerTool() {
               </div>
             )}
           </div>
+          {variant.linkFirst && <MediaDrop accept={PLAYER_ACCEPT} multiple onFiles={addFiles} label={variant.label} hint={variant.hint} compact />}
         </Panel>
 
         <Panel

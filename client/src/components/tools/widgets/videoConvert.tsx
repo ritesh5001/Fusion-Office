@@ -12,6 +12,8 @@ import { apiFetch } from "@/lib/api";
 import { formatBytes, stem } from "@/lib/tools/files";
 import { timeLabel } from "@/lib/tools/engines/audio";
 import { convertVideo, probeVideo, quality, webCodecsReady, type Container, type Converted, type QualityName, type VideoInfo } from "@/lib/media/video";
+import type { ToolDef } from "@/lib/tools/registry";
+import { SOURCE_LABEL, pairBySlug, type VideoPair } from "@/lib/media/videoPairs";
 import { CONVERTER_ACCEPT, SERVER_INPUT_EXTENSIONS, SERVER_VIDEO_MAX_MB, VIDEO_FORMATS, extensionOf, formatById, planConversion, type VideoFormatId } from "@/lib/media/videoFormats";
 import { Segmented, Select } from "../controls";
 import { Panel } from "../shells/parts";
@@ -27,7 +29,7 @@ const QUALITIES: { value: "copy" | QualityName; label: string; hint: string }[] 
 
 const CODECS: Record<string, { value: string; label: string }[]> = {
   mp4: [{ value: "avc", label: "H.264 · plays everywhere" }, { value: "hevc", label: "H.265 / HEVC · smaller, Apple devices" }, { value: "vp9", label: "VP9" }, { value: "av1", label: "AV1 · smallest, newer devices" }],
-  mov: [{ value: "avc", label: "H.264" }, { value: "hevc", label: "H.265 / HEVC" }, { value: "prores", label: "ProRes · editing" }],
+  mov: [{ value: "avc", label: "H.264" }, { value: "hevc", label: "H.265 / HEVC" }],
   mkv: [{ value: "avc", label: "H.264" }, { value: "hevc", label: "H.265 / HEVC" }, { value: "vp9", label: "VP9" }, { value: "av1", label: "AV1" }],
   webm: [{ value: "vp9", label: "VP9 · web, YouTube" }, { value: "av1", label: "AV1 · smallest" }, { value: "vp8", label: "VP8 · older players" }],
   ts: [{ value: "avc", label: "H.264" }, { value: "hevc", label: "H.265 / HEVC" }],
@@ -47,18 +49,19 @@ async function serverMessage(res: Response) {
   return msg ?? "Our server couldn't convert this video. Try again, or try another format.";
 }
 
-export function VideoFormatConverter() {
+export function VideoFormatConverter({ preset }: { preset?: VideoPair }) {
   const [file, setFile] = useState<File | null>(null);
   const [info, setInfo] = useState<VideoInfo | null>(null);
   const [reading, setReading] = useState(false);
-  const [target, setTarget] = useState<VideoFormatId>("mp4");
+  const [target, setTarget] = useState<VideoFormatId>(preset?.to ?? "mp4");
   const [codec, setCodec] = useState("auto");
-  const [q, setQ] = useState<"copy" | QualityName>("high");
+  // Copy by default: when the codecs fit, nothing is re-encoded (lossless and fast).
+  const [q, setQ] = useState<"copy" | QualityName>("copy");
   const [preferServer, setPreferServer] = useState(false);
   const [busy, setBusy] = useState<{ p: number | null; label: string } | null>(null);
   const [error, setError] = useState("");
   const [browserFailed, setBrowserFailed] = useState(false);
-  const [out, setOut] = useState<{ result: Converted; name: string } | null>(null);
+  const [out, setOut] = useState<{ result: Converted; name: string; where: "browser" | "server" } | null>(null);
   const [previewOk, setPreviewOk] = useState(true);
 
   const url = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
@@ -76,8 +79,8 @@ export function VideoFormatConverter() {
     setPreviewOk(true);
     setPreferServer(false);
     const ext = extensionOf(f.name);
-    // Default to MP4, unless it already is one.
-    setTarget(ext === "mp4" || ext === "m4v" ? "webm" : "mp4");
+    // A format page keeps its target; otherwise MP4, unless it already is one.
+    setTarget(preset?.to ?? (ext === "mp4" || ext === "m4v" ? "webm" : "mp4"));
     if (!webCodecsReady() || SERVER_INPUT_EXTENSIONS.includes(ext)) return;
     setReading(true);
     try {
@@ -90,6 +93,8 @@ export function VideoFormatConverter() {
     }
   };
 
+  // AC3, E-AC3 and DTS sound copied as is: lossless, but many players can't play it.
+  const surroundKept = !!info?.audioCodec && ["ac3", "eac3", "dts"].includes(info.audioCodec) && target !== "mkv";
   const plan = file ? planConversion({ canRead: !!info, webCodecs: webCodecsReady(), target, size: file.size, preferServer }) : null;
   const fmt = formatById(target);
 
@@ -119,8 +124,9 @@ export function VideoFormatConverter() {
     setBusy({ p: 0, label: "Starting…" });
     await nextPaint();
     try {
-      const result = plan.where === "browser" && !forceServer ? await viaBrowser(file) : await viaServer(file);
-      setOut({ result, name: `${stem(file.name)}.${fmt.ext}` });
+      const where = plan.where === "browser" && !forceServer ? "browser" : "server";
+      const result = where === "browser" ? await viaBrowser(file) : await viaServer(file);
+      setOut({ result, name: `${stem(file.name)}.${fmt.ext}`, where });
     } catch (e) {
       setError((e as Error).message || "The video couldn't be converted.");
       if (plan.where === "browser" && !forceServer) setBrowserFailed(true);
@@ -152,8 +158,8 @@ export function VideoFormatConverter() {
           <MediaDrop
             accept={CONVERTER_ACCEPT}
             onFiles={([f]) => void open(f)}
-            label="Open a video"
-            hint="MP4, MOV, MKV, WebM, AVI, WMV, FLV, MPEG, 3GP, TS and more."
+            label={preset ? `Open your ${SOURCE_LABEL[preset.from]} video` : "Open a video"}
+            hint={preset ? `It becomes ${formatById(preset.to).label}. Other video formats work here too.` : "MP4, MOV, MKV, WebM, AVI, WMV, FLV, MPEG, 3GP, TS and more."}
             icon={<Film className="h-9 w-9 text-fg-subtle" aria-hidden="true" />}
           />
         )}
@@ -215,6 +221,17 @@ export function VideoFormatConverter() {
         {out && (
           <Panel title="Result">
             <ConvertedFile out={out.result} name={out.name} original={file!.size} />
+            {out.where === "browser" && (out.result.dropped.length > 0 || surroundKept) && file && file.size <= SERVER_VIDEO_MAX_MB * 1024 * 1024 && (
+              <div className="mt-3 space-y-2">
+                {surroundKept && out.result.dropped.length === 0 && (
+                  <Note>The sound was kept as {info?.audioCodec?.toUpperCase()}, which web browsers and many phones play silently. For sound that plays everywhere, convert on our server: it turns it into AAC.</Note>
+                )}
+                <p className="text-[13px] text-fg-muted">Our server converts every track, including sound your browser can&apos;t decode. The file is deleted straight after.</p>
+                <button type="button" className="btn btn-primary w-full" onClick={() => void run(true)} disabled={!!busy}>
+                  Convert on our server to keep everything
+                </button>
+              </div>
+            )}
           </Panel>
         )}
       </div>
@@ -242,6 +259,6 @@ function ConvertedFile({ out, name, original }: { out: Converted; name: string; 
   );
 }
 
-export default function VideoConvertTools() {
-  return <VideoFormatConverter />;
+export default function VideoConvertTools({ tool }: { tool: ToolDef }) {
+  return <VideoFormatConverter key={tool.slug} preset={pairBySlug(tool.slug)} />;
 }

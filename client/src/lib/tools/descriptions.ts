@@ -3,6 +3,8 @@
  * tools don't ship them. Server pages import this directly; client search loads
  * it on demand (see loadKeywords in search.ts).
  */
+import { SOURCE_LABEL, VIDEO_PAIRS } from "../media/videoPairs";
+
 export const DESCRIPTIONS: Record<string, string> = {
   "document-viewer": "Open and read PDF, Word, Excel, PowerPoint, image, ZIP, email and text files. No sign-in, nothing uploaded.",
   "pdf-viewer": "Read any PDF in your browser: every page, zoom, password-protected files too.",
@@ -652,6 +654,15 @@ export const DESCRIPTIONS: Record<string, string> = {
   "encrypt-file": "Lock any file with a password using AES-256, on your device.",
   "decrypt-file": "Unlock a .fov file made with Encrypt file.",
   "http-client": "Send GET, POST and other requests to any API from your browser and read the response.",
+  ...Object.fromEntries(
+    VIDEO_PAIRS.map((p) => [
+      p.slug,
+      `Convert ${SOURCE_LABEL[p.from]} videos to ${SOURCE_LABEL[p.to as keyof typeof SOURCE_LABEL]}${p.runs === "browser" ? " on your device, lossless when the codecs fit." : " on our server; files are deleted straight after."}`,
+    ]),
+  ),
+  "mp4-player": "Play MP4 videos from your device or a link, with subtitles, speed and A–B repeat.",
+  "mkv-player": "Play MKV videos in your browser, with SRT subtitles, a playlist and speed control.",
+  "m3u8-player": "Paste an .m3u8 link to play or test an HLS live stream in your browser.",
 };
 
 export const toolDescription = (slug: string) => DESCRIPTIONS[slug] ?? "";
