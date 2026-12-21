@@ -89,52 +89,56 @@ function SideRail({ active }: { active?: Category }) {
   return (
     <aside aria-label="Tool categories" className="site-chrome hidden w-[208px] shrink-0 border-r border-line xl:block">
       <div className="sticky top-16 flex h-[calc(100dvh-4rem)] flex-col px-3 py-6">
-        <p className="eyebrow px-3">Tools</p>
-        <div className="relative mt-2 pl-2.5">
-          {/* Tracking line: where you are in the tool library. */}
-          <span aria-hidden="true" className="absolute bottom-1 left-0 top-1 w-px bg-line" />
-          <span
-            aria-hidden="true"
-            className={cn(
-              "absolute left-[-0.5px] top-0 h-10 w-[2px] rounded-full bg-accent shadow-[0_0_10px_#cdf564] transition-[transform,opacity] duration-300 ease-[cubic-bezier(.3,.7,.2,1)]",
-              index < 0 && "opacity-0",
-            )}
-            style={{ transform: `translateY(${Math.max(0, index) * 42}px)` }}
-          />
-          <ul className="space-y-0.5">
-            {CATEGORIES.map((c) => {
-              const on = inView === c.id;
-              return (
-                <li key={c.id}>
-                  <a
-                    href={categoryHref(c.id)}
-                    onClick={(e) => go(e, c.id)}
-                    aria-current={on ? "true" : undefined}
-                    className={cn(
-                      "group relative flex h-10 items-center gap-3 overflow-hidden rounded-[10px] px-3 text-[14px] font-medium transition-colors duration-200",
-                      on ? "text-on-accent" : "text-fg-muted hover:bg-raised hover:text-fg",
-                    )}
-                  >
-                    {/* The active pill grows in from the left. */}
-                    {on && <span key={c.id} aria-hidden="true" className="fo-grow-x absolute inset-0 rounded-[10px] bg-accent shadow-[0_0_18px_rgb(205_245_100/0.35)]" />}
-                    <ToolIcon
-                      name={CATEGORY_META[c.id].icon}
+        <p className="eyebrow shrink-0 px-3">Tools</p>
+        {/* The list scrolls inside the rail when the window is too short for every category. */}
+        <div className="thin-scroll mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="relative pl-2.5">
+            {/* Tracking line: where you are in the tool library. */}
+            <span aria-hidden="true" className="absolute bottom-1 left-0 top-1 w-px bg-line" />
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute left-[-0.5px] top-0 h-10 w-[2px] rounded-full bg-accent shadow-[0_0_10px_#cdf564] transition-[transform,opacity] duration-300 ease-[cubic-bezier(.3,.7,.2,1)]",
+                index < 0 && "opacity-0",
+              )}
+              style={{ transform: `translateY(${Math.max(0, index) * 42}px)` }}
+            />
+            <ul className="space-y-0.5">
+              {CATEGORIES.map((c) => {
+                const on = inView === c.id;
+                return (
+                  <li key={c.id}>
+                    <a
+                      href={categoryHref(c.id)}
+                      onClick={(e) => go(e, c.id)}
+                      aria-current={on ? "true" : undefined}
                       className={cn(
-                        "relative h-[18px] w-[18px] shrink-0 transition-[scale,color,rotate] duration-200 group-hover:-rotate-6 group-hover:scale-[1.15]",
-                        on ? "" : "text-fg-subtle group-hover:text-accent",
+                        "group relative flex h-10 items-center gap-3 overflow-hidden rounded-[10px] px-3 text-[14px] font-medium transition-colors duration-200",
+                        on ? "text-on-accent" : "text-fg-muted hover:bg-raised hover:text-fg",
                       )}
-                      strokeWidth={1.8}
-                    />
-                    <span className="relative flex-1 truncate">{CATEGORY_META[c.id].short}</span>
-                    {on && <ChevronRight className="relative h-4 w-4" aria-hidden="true" />}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+                    >
+                      {/* The active pill grows in from the left. */}
+                      {on && <span key={c.id} aria-hidden="true" className="fo-grow-x absolute inset-0 rounded-[10px] bg-accent shadow-[0_0_18px_rgb(205_245_100/0.35)]" />}
+                      <ToolIcon
+                        name={CATEGORY_META[c.id].icon}
+                        className={cn(
+                          "relative h-[18px] w-[18px] shrink-0 transition-[scale,color,rotate] duration-200 group-hover:-rotate-6 group-hover:scale-[1.15]",
+                          on ? "" : "text-fg-subtle group-hover:text-accent",
+                        )}
+                        strokeWidth={1.8}
+                      />
+                      <span className="relative flex-1 truncate">{CATEGORY_META[c.id].short}</span>
+                      {on && <ChevronRight className="relative h-4 w-4" aria-hidden="true" />}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
 
-        <div className="mt-auto px-3 pt-6">
+        {/* Shown only when there is room under the full list. */}
+        <div className="hidden shrink-0 px-3 pt-6 [@media(min-height:1000px)]:block">
           <div className="mb-4 h-px w-6 bg-line-strong" />
           <p className="text-[13px] font-semibold text-accent">Free forever</p>
           <ul className="mt-1 space-y-0.5 text-[13px] leading-relaxed text-fg-muted">
