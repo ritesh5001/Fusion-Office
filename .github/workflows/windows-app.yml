@@ -1,0 +1,141 @@
+# Builds the Windows app on GitHub's Windows machines, tests it on real Windows,
+# and makes the MSIX package for the Microsoft Store (which signs it for free).
+#
+# Store build: set the repo variables MSIX_IDENTITY_NAME, MSIX_PUBLISHER and
+# MSIX_PUBLISHER_DISPLAY_NAME from Partner Center → the app → Product identity
+# (or type them in when running the workflow by hand). Without them the run
+# still builds and tests a self-signed test package.
+name: Windows app
+
+on:
+  workflow_dispatch:
+    inputs:
+      identity_name:
+        description: "Partner Center Package/Identity/Name (blank: repo variable)"
+        required: false
+      publisher:
+        description: "Partner Center Package/Identity/Publisher, CN=... (blank: repo variable)"
+        required: false
+      publisher_display_name:
+        description: "Partner Center Package/Properties/PublisherDisplayName (blank: repo variable)"
+        required: false
+  push:
+    branches: [master]
+    paths:
+      - "desktop/windows/**"
+      - "desktop/scripts/msix.ps1"
+      - ".github/workflows/windows-app.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Pack the website
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w client
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - run: node desktop/scripts/build-site.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: desktop/build/site
+          retention-days: 3
+
+  windows:
+    name: Build, test and package on Windows
+    needs: site
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: desktop
+    env:
+      STORE_NAME: ${{ inputs.identity_name || vars.MSIX_IDENTITY_NAME }}
+      STORE_PUBLISHER: ${{ inputs.publisher || vars.MSIX_PUBLISHER }}
+      STORE_DISPLAY: ${{ inputs.publisher_display_name || vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: desktop/build/site
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: desktop/windows/go.mod
+          cache-dependency-path: desktop/windows/go.sum
+
+      - name: Go tests on Windows
+        working-directory: desktop/windows
+        run: go test ./...
+
+      - name: Build FusionOffice.exe
+        run: |
+          $version = node -p "require('./package.json').version"
+          "VERSION=$version" >> $env:GITHUB_ENV
+          Push-Location windows
+          go run github.com/tc-hib/go-winres@v0.3.3 make --in winres/winres.json --out rsrc --arch amd64 --product-version "$version.0" --file-version "$version.0"
+          $env:CGO_ENABLED = "0"
+          go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=$version" -o ../build/win/FusionOffice.exe .
+          if ($LASTEXITCODE) { throw "go build failed" }
+          Pop-Location
+          Copy-Item -Recurse build/site build/win/site
+
+      - name: Make sure WebView2 is installed
+        run: |
+          $key = "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+          if (Test-Path $key) { "WebView2 " + (Get-ItemProperty $key).pv; exit 0 }
+          Invoke-WebRequest https://go.microsoft.com/fwlink/p/?LinkId=2124703 -OutFile $env:RUNNER_TEMP\wv2.exe
+          Start-Process $env:RUNNER_TEMP\wv2.exe -ArgumentList "/silent /install" -Wait
+
+      - name: Test the app
+        run: |
+          . ./scripts/ci-windows.ps1
+          $p = Start-Process build/win/FusionOffice.exe -PassThru
+          Wait-App
+          Test-Pages
+          Start-Sleep 12
+          Save-Screen ../shots/app.png
+          if ($p.HasExited) { throw "the app closed by itself (exit $($p.ExitCode))" }
+          Stop-Process -Id $p.Id -Force
+          Start-Sleep 2
+
+      - name: Package and install a test MSIX
+        run: |
+          . ./scripts/ci-windows.ps1
+          ./scripts/msix.ps1 -Version $env:VERSION -IdentityName "FusionOffice.CITest" -Publisher "CN=FusionOfficeCI" -PublisherDisplayName "Fusion Office CI" -Out dist/test.msix
+          Install-TestPackage dist/test.msix "CN=FusionOfficeCI"
+          $pkg = Get-AppxPackage -Name FusionOffice.CITest
+          "Installed $($pkg.PackageFullName)"
+          Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!FusionOffice"
+          Wait-App
+          Test-Pages
+          Start-Sleep 12
+          Save-Screen ../shots/msix.png
+          Get-Process FusionOffice -ErrorAction SilentlyContinue | Stop-Process -Force
+          Remove-AppxPackage $pkg.PackageFullName
+
+      - name: Package for the Microsoft Store
+        if: env.STORE_NAME != '' && env.STORE_PUBLISHER != '' && env.STORE_DISPLAY != ''
+        run: |
+          ./scripts/msix.ps1 -Version $env:VERSION -IdentityName $env:STORE_NAME -Publisher $env:STORE_PUBLISHER -PublisherDisplayName $env:STORE_DISPLAY -Out "dist/Fusion-Office-$($env:VERSION)-Store.msix"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-package
+          path: desktop/dist/*-Store.msix
+          if-no-files-found: ignore
