@@ -1,10 +1,14 @@
 import { Logo } from "../Logo";
 
 /**
- * Mobile app banner at the top of the footer. The Android app is live on
- * Google Play; the App Store badge says "Coming soon" until the iPhone app is.
+ * App banner at the top of the footer. The Android app is live on Google Play
+ * and the Mac app downloads from GitHub Releases; the App Store badge says
+ * "Coming soon" until the iPhone app is. Inside the Mac app (html[data-shell=mac])
+ * the Mac badge is hidden.
  */
 const PLAY_URL = "https://play.google.com/store/apps/details?id=in.nextgenfusion.fusionoffice";
+/** Always the newest Mac release: the disk image keeps this name in every release. */
+export const MAC_URL = "https://github.com/ritesh5001/Fusion-Office/releases/latest/download/Fusion-Office-macOS.dmg";
 
 export function AppBanner() {
   return (
@@ -24,13 +28,13 @@ export function AppBanner() {
                 <span className="fo-ping absolute inset-0 rounded-full bg-accent" />
                 <span className="relative h-2 w-2 rounded-full bg-accent" />
               </span>
-              Now on Android
+              Now on Android and Mac
             </span>
             <h2 id="app-banner-title" className="mt-5 text-balance font-display text-[clamp(1.75rem,3.6vw,2.6rem)] font-extrabold leading-[1.08] tracking-[-0.035em] text-white">
               Fusion Office, <span className="bg-[linear-gradient(90deg,#9d91fb,#cdf564)] bg-clip-text text-transparent">now in your pocket.</span>
             </h2>
             <p className="mt-4 max-w-[48ch] text-[15.5px] leading-relaxed text-white/70">
-              Scan, sign, compress and convert from your phone, with the same private, on-device processing. Get the Android app on Google Play; the iPhone app is on its way.
+              Scan, sign, compress and convert from your phone or your Mac, with the same private, on-device processing. Get the Android app on Google Play or the Mac app, which works offline; the iPhone app is on its way.
             </p>
 
             <ul className="mt-6 flex flex-wrap gap-2 text-[13px] text-white/80">
@@ -47,6 +51,7 @@ export function AppBanner() {
             <div className="mt-8 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:flex-wrap">
               <StoreBadge store="apple" />
               <StoreBadge store="google" />
+              <MacBadge />
             </div>
           </div>
 
@@ -95,6 +100,26 @@ function StoreBadge({ store }: { store: "apple" | "google" }) {
         <span className="absolute -right-2 -top-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-on-accent shadow-[0_0_12px_rgb(205_245_100/0.5)]">Soon</span>
       )}
     </Tag>
+  );
+}
+
+/** Direct download of the Mac app (a .dmg from GitHub Releases). */
+function MacBadge() {
+  return (
+    <a
+      href={MAC_URL}
+      aria-label="Download the Mac app"
+      className="group relative flex h-[58px] w-full items-center gap-2.5 min-[480px]:w-auto min-[480px]:min-w-[164px] rounded-[14px] bg-black px-3.5 ring-1 ring-white/20 transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-12px_rgb(139_124_246/0.6)] [html[data-shell=mac]_&]:hidden"
+    >
+      <svg viewBox="0 0 24 24" className="h-7 w-7 fill-none stroke-white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="2.5" y="4" width="19" height="12.5" rx="1.8" />
+        <path d="M1.5 19.5h21M9.5 16.5l-.5 3M14.5 16.5l.5 3" />
+      </svg>
+      <span className="flex flex-col leading-none text-white">
+        <span className="text-[10.5px] font-medium tracking-[0.02em] text-white/70">DOWNLOAD FOR</span>
+        <span className="mt-1 text-[18px] font-semibold tracking-[-0.01em]">macOS</span>
+      </span>
+    </a>
   );
 }
 

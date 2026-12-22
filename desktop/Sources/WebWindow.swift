@@ -23,7 +23,13 @@ final class WebWindow: NSWindowController, NSWindowDelegate, WKNavigationDelegat
 
     init(app: AppDelegate, configuration: WKWebViewConfiguration? = nil, main: Bool) {
         self.app = app
-        webView = WKWebView(frame: .zero, configuration: configuration ?? Self.makeConfiguration())
+        let config = configuration ?? Self.makeConfiguration()
+        if configuration == nil {
+            // Pop-ups reuse their opener's configuration, which already has this.
+            config.userContentController.addUserScript(WKUserScript(
+                source: #"document.documentElement.dataset.shell = "mac";"#, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        webView = WKWebView(frame: .zero, configuration: config)
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 1360, height: 880),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
