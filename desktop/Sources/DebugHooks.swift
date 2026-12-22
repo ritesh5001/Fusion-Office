@@ -32,15 +32,6 @@ extension AppDelegate {
                               let png = rep.representation(using: .png, properties: [:]) else { return json(500, "no snapshot") }
                         reply(LocalServer.Response(status: 200, headers: ["Content-Type": "image/png"], body: png))
                     }
-                case "/__fo/debug/human":
-                    guard let web = HumanCheck.activeWeb else { return json(404, "no check running") }
-                    let script = String(decoding: req.body, as: UTF8.self)
-                    web.callAsyncJavaScript(script, arguments: [:], in: nil, in: .page) { result in
-                        switch result {
-                        case .success(let value): json(200, value)
-                        case .failure(let error): json(500, "\(error)")
-                        }
-                    }
                 case "/__fo/debug/open":
                     let paths = String(decoding: req.body, as: UTF8.self).split(separator: "\n").map { URL(fileURLWithPath: String($0)) }
                     self.open(paths)

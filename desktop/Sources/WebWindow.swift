@@ -21,19 +21,9 @@ final class WebWindow: NSWindowController, NSWindowDelegate, WKNavigationDelegat
         return c
     }
 
-    private let human = HumanCheckBridge()
-
     init(app: AppDelegate, configuration: WKWebViewConfiguration? = nil, main: Bool) {
         self.app = app
-        var config = configuration
-        if config == nil {
-            // Pop-ups reuse their opener's configuration, which already has these.
-            let c = Self.makeConfiguration()
-            c.userContentController.addUserScript(WKUserScript(source: HumanCheck.pageShim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-            c.userContentController.addScriptMessageHandler(human, contentWorld: .page, name: "foHuman")
-            config = c
-        }
-        webView = WKWebView(frame: .zero, configuration: config!)
+        webView = WKWebView(frame: .zero, configuration: configuration ?? Self.makeConfiguration())
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 1360, height: 880),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -46,7 +36,6 @@ final class WebWindow: NSWindowController, NSWindowDelegate, WKNavigationDelegat
         window.tabbingMode = .disallowed
         super.init(window: window)
         window.delegate = self
-        human.window = window
 
         webView.navigationDelegate = self
         webView.uiDelegate = self

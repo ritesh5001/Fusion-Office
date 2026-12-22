@@ -3,7 +3,6 @@ import { dbEnabled, prisma } from "../lib/db.js";
 import { HttpError } from "../lib/http.js";
 import { rateLimit } from "../lib/rateLimit.js";
 import { originGuard } from "../lib/security.js";
-import { turnstileGuard } from "../lib/turnstile.js";
 import { inviteCode, parseTester, processPhoto, publicTester, validInvite } from "../lib/testers.js";
 
 /**
@@ -46,12 +45,11 @@ testers.get("/:id/photo", async (req, res, next) => {
   }
 });
 
-// Sign-up: origin-checked, at most 8 tries an hour per IP, and a human check when configured.
+// Sign-up: origin-checked, at most 8 tries an hour per IP.
 testers.post(
   "/join",
   originGuard(),
   rateLimit({ name: "tester-join", windowMs: 60 * 60_000, max: Number(process.env.TESTER_RATE_LIMIT) || 8 }),
-  turnstileGuard(),
   async (req, res, next) => {
     try {
       if (!dbEnabled || !inviteCode()) throw new HttpError(503, "Tester sign-up isn't open right now.");

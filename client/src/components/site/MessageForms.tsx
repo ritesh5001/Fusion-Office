@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 
 /**
  * The contact form and the pay-it-forward story form. Both post to the API
- * (human check, rate limit), land in the admin inbox, and trigger a thank-you
+ * (rate limit), land in the admin inbox, and trigger a thank-you
  * email when an address is given.
  */
 

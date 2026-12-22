@@ -23,9 +23,6 @@ About 44 MB installed (41 MB disk image), for Apple silicon and Intel, macOS 13 
   the right screen (`scripts/routes.cjs`): Word, Excel and PowerPoint files into
   their editors, video and audio into the player, everything else into the viewer.
   They reach the page through `window.__foFiles`, as in `client/src/lib/tools/handoff.ts`.
-- Cloudflare's human check only runs on the website's own address, so
-  `Sources/HumanCheck.swift` runs it in a small sheet as www.fusionoffice.online
-  and hands the token back to the page.
 
 ## Build
 

@@ -134,7 +134,7 @@ async function deviceVoices() {
 
 /**
  * Everything a page loads stays inside the app: web pages and the frames
- * inside them (the security check, audio, downloads use blob:/data:/about:).
+ * inside them (audio and downloads use blob:/data:/about:).
  * Android can't tell a frame from the page, and the default rule sends any
  * non-https address to the phone's browser, which is what kicked people out.
  * Only links meant for other apps (email, phone, WhatsApp, UPI…) leave.

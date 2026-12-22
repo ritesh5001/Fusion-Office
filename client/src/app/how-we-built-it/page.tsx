@@ -116,7 +116,6 @@ const STACK: { group: string; why: string; items: Tech[] }[] = [
     items: [
       { name: "Expo and React Native", what: "The Android and iOS app, which runs many tools natively on the phone.", href: "https://expo.dev" },
       { name: "Render", what: "Hosts the website and the conversion server.", href: "https://render.com" },
-      { name: "Cloudflare Turnstile", what: "A privacy-friendly human check in front of the server tools.", href: "https://www.cloudflare.com/products/turnstile/" },
     ],
   },
 ];
@@ -125,7 +124,7 @@ const SECURITY = [
   "**Most files never leave your device.** The browser tools have no upload step at all, which you can confirm in your browser's network panel.",
   "**Server conversions are temporary.** Each file is written to a private temporary folder, converted, sent back and deleted in the same request. Nothing is kept or reviewed.",
   "**Strict browser rules.** A Content Security Policy limits which scripts can run and where the page may connect, and the site can't be framed by other sites.",
-  "**Abuse protection.** Server and AI tools are checked with Cloudflare Turnstile, limited per visitor and accept requests only from our own site, so bots can't drain the shared capacity.",
+  "**Abuse protection.** Server and AI tools are limited per visitor and accept requests only from our own site, so bots can't drain the shared capacity.",
   "**Files are checked before they're opened.** Uploaded Office files must match their real format signature, and conversions run with time limits.",
   "**No account needed.** Signing in is optional and only exists to save documents to the cloud.",
 ];

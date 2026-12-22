@@ -66,11 +66,6 @@ services:
       # Optional: a different Groq model (default openai/gpt-oss-120b).
       - key: AI_MODEL
         sync: false
-      # Cloudflare Turnstile bot check on conversions, AI, feedback, admin login (both keys, or neither).
-      - key: TURNSTILE_SITE_KEY
-        sync: false
-      - key: TURNSTILE_SECRET_KEY
-        sync: false
       # Thank-you emails (Resend). MAIL_FROM must use a domain verified in Resend.
       - key: RESEND_API_KEY
         sync: false

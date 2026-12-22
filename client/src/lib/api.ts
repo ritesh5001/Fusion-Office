@@ -15,11 +15,7 @@ export const apiUrl = (path: string) => `${API_BASE}${path}`;
 
 const send = (path: string, init?: RequestInit) => fetch(apiUrl(path), { ...init, credentials: API_BASE ? "include" : "same-origin" });
 
-/**
- * Fetch from the API. Requests that make the server do work (conversions, AI,
- * feedback) first pass a Cloudflare Turnstile check when the server asks for one.
- */
+/** Fetch from the API. */
 export async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
-  const human = await import("./human");
-  return human.needsHuman(path, init) ? human.humanFetch(path, init, send) : send(path, init);
+  return send(path, init);
 }
