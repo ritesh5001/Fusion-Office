@@ -11,8 +11,9 @@ No sign-up, no watermarks, no ads. Files you open in the browser tools are never
 [![Website](https://img.shields.io/badge/website-fusionoffice.online-cdf564?style=for-the-badge&labelColor=0a0c11)](https://www.fusionoffice.online)
 [![Get it on Google Play](https://img.shields.io/badge/Google_Play-Android_app-8b7cf6?style=for-the-badge&logo=googleplay&logoColor=white&labelColor=0a0c11)](https://play.google.com/store/apps/details?id=in.nextgenfusion.fusionoffice)
 [![Download for macOS](https://img.shields.io/badge/Download-macOS_app-ffffff?style=for-the-badge&logo=apple&logoColor=white&labelColor=0a0c11)](https://github.com/ritesh5001/Fusion-Office/releases/latest/download/Fusion-Office-macOS.dmg)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows_app-0078d4?style=for-the-badge&logo=windows&logoColor=white&labelColor=0a0c11)](https://github.com/ritesh5001/Fusion-Office/releases/latest/download/Fusion-Office-Windows-Setup.exe)
 
-[Website](https://www.fusionoffice.online) · [All tools](https://www.fusionoffice.online/tools) · [Mac app](#mac-app) · [Android app](#android-app) · [Run it locally](#getting-started) · [Architecture](docs/ARCHITECTURE.md)
+[Website](https://www.fusionoffice.online) · [All tools](https://www.fusionoffice.online/tools) · [Mac app](#mac-app) · [Windows app](#windows-app) · [Android app](#android-app) · [Run it locally](#getting-started) · [Architecture](docs/ARCHITECTURE.md)
 
 <img src="docs/images/home.png" alt="The Fusion Office home page: a drop area for files, quick actions and the tool categories" width="900" />
 
@@ -44,7 +45,7 @@ Most online file tools upload your documents to someone else's server. Fusion Of
 - **Private by default.** 657 of the 687 tools run on the device. The few that need a server (Office conversion, AI) say so on the page and delete files as soon as the result is sent back.
 - **Free, with no catches.** No account, no watermark, no daily limit, no ads.
 - **Real editors, not just converters.** Full-screen editors for PDF, Word, Excel and PowerPoint open real files and save them back.
-- **Everywhere you work.** The website, an Android app and a Mac app that works offline.
+- **Everywhere you work.** The website, an Android app, and Mac and Windows apps that work offline.
 - **Built for India too.** GST invoices, exam photo and signature resizers (SSC, UPSC, IBPS, NEET and more), Hindi OCR, Kruti Dev ↔ Unicode, lakh and crore converters.
 
 ## What's inside
@@ -97,7 +98,21 @@ Every tool has its own page with a how-to, FAQ and limits, for example [Merge PD
 
 **First launch:** the app isn't notarized by Apple yet, so macOS asks before opening it. Open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
 
-All versions are on the [Releases page](https://github.com/ritesh5001/Fusion-Office/releases). Source: [`desktop/`](desktop/).
+Source: [`desktop/`](desktop/).
+
+### Windows app
+
+[**Download for Windows**](https://github.com/ritesh5001/Fusion-Office/releases/latest/download/Fusion-Office-Windows-Setup.exe) (about 36 MB installer, Windows 10 and 11, 64-bit).
+
+- **Works offline**, exactly like the Mac app: the whole tool library is installed with it, and only Office conversion and AI need the internet.
+- **Small.** About 51 MB installed. It uses Microsoft Edge WebView2, which is already part of Windows 11 and current Windows 10, instead of shipping its own browser.
+- **Opens your files.** Right-click a PDF, Word, Excel, PowerPoint, image, audio or video file and choose **Open with → Fusion Office**. Installs for your account only, so no administrator password is needed, and it uninstalls from Settings → Apps.
+
+**First launch:** the installer isn't code-signed yet, so Windows SmartScreen may say "Windows protected your PC". Click **More info**, then **Run anyway**.
+
+Source: [`desktop/windows/`](desktop/windows/).
+
+All versions are on the [Releases page](https://github.com/ritesh5001/Fusion-Office/releases).
 
 ## How privacy works
 
@@ -121,6 +136,7 @@ Each tool page shows a badge saying which of these it is before you pick a file.
 | AI | Groq (`openai/gpt-oss-120b` by default) |
 | Android | Expo SDK 57, React Native 0.86, EAS Build and Update |
 | Mac | Swift, AppKit and WKWebView, with a small built-in web server for offline use |
+| Windows | Go and Microsoft Edge WebView2, with the same kind of built-in server; NSIS installer |
 
 ## Repository layout
 
@@ -129,7 +145,7 @@ Each tool page shows a badge saying which of these it is before you pick a file.
 ├── client/     Website: Next.js app, every tool, the editors and the SEO pages
 ├── server/     API: Express, conversions, AI, accounts, file storage (Docker)
 ├── mobile/     Android app (Expo / React Native)
-├── desktop/    Mac app (Swift + WebKit, offline)
+├── desktop/    Mac app (Swift + WebKit) and Windows app (Go + WebView2), both offline
 └── docs/       Architecture, plans and SEO notes
 ```
 
@@ -172,11 +188,12 @@ npm install
 npx expo start                                   # development
 npx eas-cli@latest build -p android --profile production
 
-# Mac (in desktop/, after `npm run build -w client`)
-npm run app                                      # dist/Fusion Office.app and a .dmg
+# Mac and Windows (in desktop/, after `npm run build -w client`)
+npm run app                                      # Mac: dist/Fusion Office.app and a .dmg
+npm run app:windows                              # Windows: dist/Fusion-Office-Setup-<version>.exe (needs Go and NSIS)
 ```
 
-See [`desktop/README.md`](desktop/README.md) for signing and notarizing the Mac app.
+See [`desktop/README.md`](desktop/README.md) for how both desktop apps work, and for code signing.
 
 ## Configuration
 
@@ -201,7 +218,7 @@ On the website (`client/.env`): `SERVER_URL` points the `/api` proxy at the serv
 npm test                          # server API tests and website unit tests
 npm run typecheck                 # all TypeScript, including the Android app
 npm run check:bundle -w client    # fails if a page's JavaScript grows past its budget
-cd desktop && npm test            # Mac app file-routing tests
+cd desktop && npm test            # desktop app tests: file routing and the Windows app's server
 ```
 
 The website tests cover PDF geometry, text layout, the tool registry, every tool page's SEO content (no duplicate questions, every FAQ belongs to a real tool) and the image, audio and video processing code.
@@ -229,7 +246,7 @@ Found a security issue? Please don't open a public issue. Email the team through
 | [docs/TOOLS_PLAN.md](docs/TOOLS_PLAN.md) and [docs/TOOLS_EXPANSION_PLAN.md](docs/TOOLS_EXPANSION_PLAN.md) | How the tool library was planned and built, phase by phase |
 | [docs/MOBILE_APP_PLAN.md](docs/MOBILE_APP_PLAN.md) | The Android app's milestones and release checklist |
 | [docs/SEO.md](docs/SEO.md) and [docs/SEO_PLAN.md](docs/SEO_PLAN.md) | Search optimisation: tool pages, FAQs, format pages |
-| [desktop/README.md](desktop/README.md) | How the offline Mac app works, and how to build and sign it |
+| [desktop/README.md](desktop/README.md) | How the offline Mac and Windows apps work, and how to build and sign them |
 
 ## Contributing
 

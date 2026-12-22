@@ -3,12 +3,13 @@
   "productName": "Fusion Office",
   "version": "1.0.0",
   "build": 1,
-  "description": "Fusion Office for Mac: the tools run offline inside the app; only server features use the internet.",
+  "description": "Fusion Office for Mac and Windows: the tools run offline inside the app; only server features use the internet.",
   "private": true,
   "scripts": {
     "site": "node scripts/build-site.mjs",
     "app": "scripts/build-app.sh",
     "app:debug": "scripts/build-app.sh --debug",
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\" && cd windows && go test ./...",
+    "app:windows": "scripts/build-windows.sh"
   }
 }

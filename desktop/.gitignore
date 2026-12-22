@@ -2,3 +2,5 @@
 build/site/
 build/obj/
 dist/
+build/win/
+windows/rsrc_windows_*.syso
