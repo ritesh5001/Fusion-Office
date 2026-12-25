@@ -1,8 +1,8 @@
 {
   "name": "fusion-office-desktop",
   "productName": "Fusion Office",
-  "version": "1.0.1",
-  "build": 2,
+  "version": "1.0.2",
+  "build": 3,
   "description": "Fusion Office for Mac and Windows: the tools run offline inside the app; only server features use the internet.",
   "private": true,
   "scripts": {
