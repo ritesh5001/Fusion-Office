@@ -27,7 +27,7 @@ import { useEditor } from "@/lib/editor/store";
 import { HIGHLIGHT_COLORS, OBJECT_LABELS, withoutCharStyle } from "@/lib/editor/objects";
 import { readImageFile } from "@/lib/editor/images";
 import { toast } from "@/lib/editor/events";
-import { viewSize, type EditorObject, type FontFamily, type Rect, type TextAlign } from "@/lib/editor/types";
+import { viewSize, type EditorObject, type FontFamily, type Rect, type TextAlign, type TextObject } from "@/lib/editor/types";
 import { styleSelection } from "@/lib/editor/liveText";
 import { pickFiles } from "./filePicker";
 import { Button, ColorInput, Field, IconButton, NumberInput, Select, cn } from "../ui/primitives";
@@ -119,7 +119,7 @@ function ArrangeActions({ pageId, ids }: { pageId: string; ids: string[] }) {
           <IconButton size="sm" label="Duplicate" shortcut={`${MOD}D`} onClick={() => st().duplicateSelection()}>
             <Copy className="h-4 w-4" />
           </IconButton>
-          <IconButton size="sm" label="Delete" shortcut="Del" className="hover:bg-red-500/10 hover:text-red-300" onClick={() => st().deleteObjects(pageId, ids)}>
+          <IconButton size="sm" label="Delete" shortcut="Del" className="hover:bg-red-500/10 hover:text-red-300" onClick={() => st().deleteSelection()}>
             <Trash2 className="h-4 w-4" />
           </IconButton>
         </div>
@@ -156,7 +156,7 @@ function ObjectProperties({ pageId, obj }: { pageId: string; obj: EditorObject }
             “{obj.replaces.original}”
           </p>
           <p className="mt-2 text-[11px] leading-relaxed text-fg-muted">
-            On export the original words are removed from the file and this text takes their place. Clear the text to delete the line.
+            On export the original words are removed from the file and this text takes their place, wherever you move it. Press Delete to erase the line.
           </p>
           <Button size="sm" className="mt-2.5 w-full" onClick={() => useEditor.getState().deleteObjects(pageId, [obj.id])}>
             Restore original
@@ -177,7 +177,10 @@ function ObjectProperties({ pageId, obj }: { pageId: string; obj: EditorObject }
                 { value: "Courier", label: "Courier" },
               ]}
             />
-            <NumberInput value={obj.fontSize} min={4} max={400} step={1} precision={obj.fontSize % 1 ? 1 : 0} suffix="pt" onChange={(fontSize) => update({ fontSize })} />
+            <NumberInput value={obj.fontSize} min={4} max={400} step={1} precision={obj.fontSize % 1 ? 1 : 0} suffix="pt" label="Font size" onChange={(fontSize) =>
+              // A line taken from the PDF stays on one line: its box grows with the letters.
+              update(obj.replaces && !obj.text.includes("\n") ? grownLine(obj, fontSize) : { fontSize })
+            } />
           </div>
           <div className="mt-2 flex items-center gap-1">
             {/* With letters selected while editing, these style just the selection. mouseDown is
@@ -550,3 +553,14 @@ function DocumentInfo() {
 }
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * A PDF line at a new font size: the box widens with the letters and keeps
+ * its left edge (right edge for right-aligned text), so it stays one line.
+ */
+function grownLine(obj: TextObject, fontSize: number): Partial<TextObject> {
+  const width = Math.round(obj.width * (fontSize / obj.fontSize) * 10) / 10;
+  const grow = width - obj.width;
+  const shift = obj.align === "left" ? grow / 2 : obj.align === "right" ? -grow / 2 : 0;
+  return { fontSize, width, cx: obj.cx + shift };
+}

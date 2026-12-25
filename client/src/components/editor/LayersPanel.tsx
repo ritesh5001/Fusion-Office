@@ -92,7 +92,7 @@ function layerIcon(o: EditorObject): ReactNode {
 /** Why a layer can't be hidden (it would change the file differently from what you see). */
 function cannotHide(o: EditorObject): string | null {
   if (o.type === "redact") return "Redactions always apply, so they can't be hidden";
-  if (o.type === "text" && o.replaces) return "Edited PDF text can't be hidden; delete it to restore the original";
+  if (o.type === "text" && o.replaces) return "Edited PDF text can't be hidden; use Restore original in Properties to bring the old wording back";
   if (o.type === "erase") return "Erased PDF text can't be hidden; delete this layer to bring the text back";
   return null;
 }

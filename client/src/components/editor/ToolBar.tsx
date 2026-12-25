@@ -40,7 +40,7 @@ interface ToolDef {
 }
 
 const GROUPS: ToolDef[][] = [
-  [{ id: "select", label: "Select", key: "V", icon: <MousePointer2 className={I} /> }],
+  [{ id: "select", label: "Select (click PDF text to move or restyle it)", key: "V", icon: <MousePointer2 className={I} /> }],
   [
     { id: "edittext", label: "Edit existing text", key: "G", icon: <TextCursorInput className={I} /> },
     { id: "text", label: "Add text", key: "T", icon: <Type className={I} /> },
@@ -93,6 +93,7 @@ export async function activateTool(id: ToolId) {
 }
 
 const HINTS: Partial<Record<ToolId, string>> = {
+  select: "Click PDF text to select it, then drag to move it · Shift-click or drag a box to take more lines · Delete erases",
   edittext: "Click any line of text in the PDF to change it",
   text: "Click on the page to add text",
   rect: "Drag to draw · click for default size",
@@ -112,6 +113,7 @@ const HINTS: Partial<Record<ToolId, string>> = {
 };
 
 const TOUCH_HINTS: Partial<Record<ToolId, string>> = {
+  select: "Tap PDF text to select it, then drag to move it",
   edittext: "Tap a line of text to change it",
   text: "Tap the page to add text",
   rect: "Drag to draw · tap for a default size",

@@ -14,7 +14,7 @@ import {
   type TPointerEvent,
 } from "fabric";
 import { useEditor } from "@/lib/editor/store";
-import { viewSize, totalRotation, type CharStyle, type EditorObject, type EditorPage, type Rect, type ToolId } from "@/lib/editor/types";
+import { viewSize, totalRotation, type EditorObject, type EditorPage, type Rect, type ToolId } from "@/lib/editor/types";
 import { renderPage } from "@/lib/pdf/renderer";
 import { getTextLines, textRectsBetween, type TextLine } from "@/lib/pdf/text";
 import { sampleTextColors } from "@/lib/pdf/colors";
@@ -24,6 +24,7 @@ import { setLiveText } from "@/lib/editor/liveText";
 import { linePath } from "@/lib/pdf/geometry";
 import { coarsePointer, pinch, primeKeyboard } from "@/lib/editor/touch";
 import { eraseLines, eraseObject, isTaken, lineAt, lineCover, linesIn } from "@/lib/editor/erase";
+import { pickLines, textFromLine } from "@/lib/editor/pdfText";
 
 const DRAG_TOOLS: ToolId[] = ["rect", "ellipse", "triangle", "line", "arrow", "redact", "whiteout", "highlight", "underline", "strikeout"];
 const MARKUP_TOOLS: ToolId[] = ["highlight", "underline", "strikeout"];
@@ -174,7 +175,6 @@ function PageSurface({ page, zoom }: { page: EditorPage; zoom: number }) {
       <canvas ref={pdfCanvasRef} className="pointer-events-none absolute inset-0 h-full w-full" />
       <CoverLayer page={page} zoom={zoom} />
       <div ref={hostRef} className="page-host absolute inset-0" />
-      <PdfSelectionLayer pageId={page.id} zoom={zoom} />
       {tool === "edittext" && <TextLinesLayer page={page} zoom={zoom} />}
       {pageHits.length > 0 && (
         <div className="pointer-events-none absolute inset-0">
@@ -426,10 +426,7 @@ function attachInteractions(canvas: Canvas, getPage: () => EditorPage) {
     if (tool === "select") {
       void loadLines();
       const shift = !!(opt.e as MouseEvent).shiftKey;
-      if (opt.target) {
-        if (!shift) st().setPdfSelection(null);
-        picking = null;
-      } else picking = { start: p, shift };
+      picking = opt.target ? null : { start: p, shift };
       return;
     }
 
@@ -513,9 +510,10 @@ function attachInteractions(canvas: Canvas, getPage: () => EditorPage) {
     }
   };
 
-  // Select on the bare page: a click picks a line of the PDF's text (Shift adds
-  // more), a drag picks every line it touches; on touch screens each tap adds
-  // or removes a line.
+  // Select on the bare page picks the PDF's own text: a click takes one line
+  // (Shift adds more), a drag takes every line it touches; on touch screens
+  // each tap adds a line. Picked lines become text you can drag, restyle or
+  // delete; ones left unchanged go back to being the PDF's text.
   const pickText = async (opt: TPointerEventInfo<TPointerEvent>) => {
     const pick = picking;
     picking = null;
@@ -523,25 +521,24 @@ function attachInteractions(canvas: Canvas, getPage: () => EditorPage) {
     const end = point(opt);
     await loadLines();
     const page = getPage();
-    const cur = st().pdfSelection;
-    const kept = cur?.pageId === page.id ? cur.lines : [];
     const free = (l: TextLine) => !isTaken(page, l);
     const dragged = Math.hypot(end.x - pick.start.x, end.y - pick.start.y) > 4;
-    let next: TextLine[];
+    const sel = st().selection;
+    let hit: TextLine[];
+    let keep: string[];
     if (dragged) {
       if (coarsePointer()) return; // a swipe on a phone scrolls
       const r: Rect = { x: Math.min(pick.start.x, end.x), y: Math.min(pick.start.y, end.y), w: Math.abs(end.x - pick.start.x), h: Math.abs(end.y - pick.start.y) };
-      const hit = linesIn(lines, r).filter(free);
-      next = pick.shift ? [...kept, ...hit.filter((l) => !kept.includes(l))] : hit;
+      hit = linesIn(lines, r).filter(free);
+      // Fabric has just selected the objects inside the box; keep them.
+      keep = sel?.pageId === page.id ? sel.ids : [];
     } else {
       const line = lineAt(lines, end.x, end.y, coarsePointer() ? 4 : 1.5);
-      const toggle = pick.shift || coarsePointer();
-      if (!line || !free(line)) next = toggle && line ? kept : [];
-      else if (toggle) next = kept.includes(line) ? kept.filter((l) => l !== line) : [...kept, line];
-      else next = [line];
+      hit = line && free(line) ? [line] : [];
+      keep = (pick.shift || coarsePointer()) && sel?.pageId === page.id ? sel.ids : [];
     }
-    st().setPdfSelection(next.length ? { pageId: page.id, lines: next } : null);
-    if (next.length && st().currentPageId !== page.id) st().setCurrentPage(page.id);
+    if (!hit.length) return;
+    await pickLines(page.id, hit, keep);
   };
 
   const onUp = async (opt: TPointerEventInfo<TPointerEvent>) => {
@@ -790,28 +787,6 @@ const lookOf = (o: EditorObject): Look =>
 // Reading back from Fabric rounds positions, so compare them with a tolerance.
 const sameLook = (a: Look, b: Look) => a.key === b.key && a.box.every((v, i) => Math.abs(v - b.box[i]) < 0.1);
 
-/**
- * The line's main colour and underline, plus the letters that differ from it.
- * `sampled` is the colour measured from the rendered page, used when the
- * drawing commands don't give one (patterned text, say).
- */
-function inkLook(line: TextLine, sampled: string): { color: string; underline: boolean; chars: Record<number, CharStyle> } {
-  const letters = (line.ink ?? []).flatMap((c, k) => (line.text[k]?.trim() ? [{ ...c, k }] : []));
-  if (!letters.length) return { color: sampled, underline: false, chars: {} };
-  const counts = new Map<string, number>();
-  for (const c of letters) if (c.color) counts.set(c.color, (counts.get(c.color) ?? 0) + 1);
-  const color = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? sampled;
-  const underline = letters.every((c) => c.underline);
-  const chars: Record<number, CharStyle> = {};
-  line.ink!.forEach((c, k) => {
-    const st: CharStyle = {};
-    if (c.color && c.color !== color) st.color = c.color;
-    if (!underline && c.underline) st.underline = true;
-    if (Object.keys(st).length) chars[k] = st;
-  });
-  return { color, underline, chars };
-}
-
 /** Outlines every line of existing text; clicking one turns it into editable text. */
 function TextLinesLayer({ page, zoom }: { page: EditorPage; zoom: number }) {
   const [lines, setLines] = useState<TextLine[] | null>(null);
@@ -832,47 +807,9 @@ function TextLinesLayer({ page, zoom }: { page: EditorPage; zoom: number }) {
 
   const edit = async (line: TextLine, i: number) => {
     setBusy(i);
-    const colors = await sampleTextColors(page, line.rect);
-    const fs = line.fontSize;
-    // Wide enough that the original wording fits on one line in the fallback font.
-    const width = line.rect.w * 1.12 + fs * 0.8;
-    const height = fs * 1.13;
-    const top = line.baseline - fs * 0.879; // Fabric's first-line baseline offset
-    // Parts of the line in another font (a bold phrase, say) keep that font.
-    const main = { pdfFont: line.pdfFont, bold: line.bold, italic: line.italic };
-    const chars: Record<number, CharStyle> = {};
-    for (const r of line.runs) {
-      if (r.pdfFont === main.pdfFont) continue;
-      for (let k = r.start; k < r.end; k++) chars[k] = { pdfFont: r.pdfFont, bold: r.bold, italic: r.italic };
-    }
-    // …and each letter keeps its own colour and underline (black words next to blue links).
-    const look = inkLook(line, colors.text);
-    for (const [k, st] of Object.entries(look.chars)) chars[Number(k)] = { ...chars[Number(k)], ...st };
-    // The cover also hides the old underlines, which sit a little below the words.
-    const cover = lineCover(line);
-    const obj = createText(line.x, top, {
-      text: line.text,
-      width,
-      height,
-      fontSize: fs,
-      fontFamily: line.fontFamily,
-      bold: line.bold,
-      italic: line.italic,
-      pdfFont: line.pdfFont,
-      charStyles: Object.keys(chars).length ? { 0: chars } : undefined,
-      color: look.color,
-      underline: look.underline,
-      lineHeight: 1.16,
-      replaces: {
-        original: line.text,
-        userRect: line.userRect,
-        rect: cover,
-        background: colors.background,
-        underlines: line.underlines.length ? line.underlines.map((u) => u.userRect) : undefined,
-      },
-    });
+    const obj = await textFromLine(page, line);
     // The Edit text tool stays active, so the next line is one click away.
-    const placed = { ...obj, cy: top + height / 2 };
+    const placed = obj;
     untouched.set(placed.id, lookOf(placed));
     useEditor.getState().addObject(page.id, placed, { edit: true });
     setBusy(null);
@@ -907,19 +844,3 @@ function TextLinesLayer({ page, zoom }: { page: EditorPage; zoom: number }) {
   );
 }
 
-/** The PDF's own lines picked with the Select tool. */
-function PdfSelectionLayer({ pageId, zoom }: { pageId: string; zoom: number }) {
-  const sel = useEditor((s) => (s.pdfSelection?.pageId === pageId ? s.pdfSelection : null));
-  if (!sel) return null;
-  return (
-    <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
-      {sel.lines.map((l, i) => (
-        <div
-          key={i}
-          className="absolute rounded-[2px] bg-brand-500/20 outline outline-1 outline-brand-600"
-          style={{ left: l.rect.x * zoom - 1, top: l.rect.y * zoom - 1, width: l.rect.w * zoom + 2, height: l.rect.h * zoom + 2 }}
-        />
-      ))}
-    </div>
-  );
-}

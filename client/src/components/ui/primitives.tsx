@@ -92,9 +92,12 @@ export function NumberInput({
   step = 1,
   suffix,
   precision = 0,
+  label,
 }: {
   value: number;
   onChange: (v: number) => void;
+  /** Accessible name, when no visible label is tied to the field. */
+  label?: string;
   min?: number;
   max?: number;
   step?: number;
@@ -121,6 +124,7 @@ export function NumberInput({
       <input
         className={cn(inputCls, suffix && "pr-7")}
         inputMode="decimal"
+        aria-label={label}
         value={draft}
         step={step}
         onFocus={(e) => {

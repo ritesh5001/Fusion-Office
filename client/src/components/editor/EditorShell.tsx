@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Check, Copy, Eraser, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { Check, Copy, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { useEditor } from "@/lib/editor/store";
 import { translateObject } from "@/lib/editor/objects";
-import { eraseLines } from "@/lib/editor/erase";
 import { downloadDocument, insertImageObject, printDocument } from "@/lib/editor/actions";
 import { editorEvents, toast } from "@/lib/editor/events";
 import { saveDocumentLocal } from "@/lib/storage/local";
@@ -49,7 +48,6 @@ export function EditorShell() {
           <Viewport />
           <SearchPanel />
           {compact && !panel && <SelectionBar onStyle={() => setPanel(true)} />}
-          <PdfSelectionBar />
         </main>
         {panel && !compact && <PropertiesPanel />}
       </div>
@@ -132,43 +130,6 @@ function SelectionBar({ onStyle }: { onStyle: () => void }) {
   );
 }
 
-/** Erase the PDF's own text picked with the Select tool. */
-export function erasePdfSelection() {
-  const { pdfSelection, setPdfSelection } = useEditor.getState();
-  if (!pdfSelection) return;
-  setPdfSelection(null);
-  eraseLines(pdfSelection.pageId, pdfSelection.lines).catch((e) => toast(String(e?.message ?? e), "error"));
-}
-
-/** Actions for the PDF text picked with the Select tool, on every screen size. */
-function PdfSelectionBar() {
-  const sel = useEditor((s) => s.pdfSelection);
-  const objects = useEditor((s) => s.selection?.ids.length ?? 0);
-  if (!sel || objects) return null;
-  const n = sel.lines.length;
-  const btn = "flex h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 text-[10.5px] font-medium text-fg-muted transition-colors hover:bg-raised hover:text-fg active:bg-raised active:text-fg";
-  const copy = () => {
-    void navigator.clipboard?.writeText(sel.lines.map((l) => l.text).join("\n")).then(() => toast("Text copied"), () => {});
-  };
-  return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-3">
-      <div role="toolbar" aria-label="Selected PDF text" className="fo-rise pointer-events-auto flex items-center gap-0.5 rounded-2xl border border-line-strong bg-overlay/95 p-1 shadow-pop backdrop-blur-xl">
-        <span className="px-2.5 text-[12px] tabular-nums text-fg-muted">{n === 1 ? "1 line" : `${n} lines`}</span>
-        <button type="button" onClick={erasePdfSelection} className={btn} title="Erase (Delete)">
-          <Eraser className="h-4 w-4 text-red-400" aria-hidden="true" /> Erase
-        </button>
-        <button type="button" onClick={copy} className={btn}>
-          <Copy className="h-4 w-4" aria-hidden="true" /> Copy
-        </button>
-        <span className="mx-0.5 h-7 w-px bg-line-strong" aria-hidden="true" />
-        <button type="button" onClick={() => useEditor.getState().setPdfSelection(null)} className={btn}>
-          <Check className="h-4 w-4 text-accent" aria-hidden="true" /> Done
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function isTyping(e: Event) {
   const t = e.target as HTMLElement | null;
   if (!t) return false;
@@ -239,16 +200,12 @@ function useKeyboardShortcuts() {
         if (st.selection) {
           e.preventDefault();
           st.deleteSelection();
-        } else if (st.pdfSelection) {
-          e.preventDefault();
-          erasePdfSelection();
         }
         return;
       }
       if (e.key === "Escape") {
         if (st.searchOpen) st.setSearch({ searchOpen: false });
         else if (st.selection) st.setSelection(null);
-        else if (st.pdfSelection) st.setPdfSelection(null);
         else st.setTool("select");
         return;
       }

@@ -10,7 +10,7 @@ import {
   type SourceMeta,
   type ToolId,
 } from "./types";
-import type { SearchHit, TextLine } from "../pdf/text";
+import type { SearchHit } from "../pdf/text";
 
 const HISTORY_LIMIT = 150;
 
@@ -111,9 +111,10 @@ export interface EditorState {
   setCurrentPage: (id: string) => void;
   setSelectedPages: (ids: string[]) => void;
   setSelection: (sel: Selection | null) => void;
-  /** Lines of the PDF's own text picked with the Select tool (to erase them). */
-  pdfSelection: { pageId: string; lines: TextLine[] } | null;
-  setPdfSelection: (sel: { pageId: string; lines: TextLine[] } | null) => void;
+  /** Add lines of the PDF's own text picked with Select, as editable text, and select them. */
+  addPicked: (pageId: string, objs: EditorObject[], keepSelected: string[]) => void;
+  /** Take back picked lines that were never changed: they leave no trace, not even in Undo. */
+  dropPicked: (pageId: string, ids: string[]) => void;
   setPendingEdit: (id: string | null) => void;
   setSearch: (patch: Partial<Pick<EditorState, "searchOpen" | "searchHits" | "activeHit">>) => void;
   setSaveStatus: (s: SaveStatus) => void;
@@ -129,7 +130,6 @@ const mapPage = (pages: EditorPage[], pageId: string, fn: (p: EditorPage) => Edi
   pages.map((p) => (p.id === pageId ? fn(p) : p));
 
 const initialUi = {
-  pdfSelection: null as EditorState["pdfSelection"],
   past: [] as HistoryEntry[],
   future: [] as HistoryEntry[],
   revision: 0,
@@ -436,7 +436,7 @@ export const useEditor = create<EditorState>()((set, get) => ({
     const { selection } = get();
     if (!selection) return;
     get().copySelection();
-    get().deleteObjects(selection.pageId, selection.ids);
+    removeOrErase(get, selection.pageId, selection.ids);
   },
 
   paste: (pageId) => {
@@ -464,11 +464,38 @@ export const useEditor = create<EditorState>()((set, get) => ({
 
   deleteSelection: () => {
     const { selection } = get();
-    if (selection) get().deleteObjects(selection.pageId, selection.ids);
+    if (selection) removeOrErase(get, selection.pageId, selection.ids);
   },
 
-  setTool: (tool) => set({ tool, selection: tool === "select" ? get().selection : null, pdfSelection: tool === "select" ? get().pdfSelection : null }),
-  setPdfSelection: (pdfSelection) => set({ pdfSelection: pdfSelection?.lines.length ? pdfSelection : null }),
+  addPicked: (pageId, objs, keepSelected) => {
+    if (!objs.length) return;
+    get().commit(
+      "Select PDF text",
+      (pages) => mapPage(pages, pageId, (p) => ({ ...p, objects: [...p.objects, ...objs] })),
+      `pick:${objs[0].id}`,
+    );
+    set({ selection: { pageId, ids: [...keepSelected, ...objs.map((o) => o.id)] }, currentPageId: pageId });
+  },
+
+  dropPicked: (pageId, ids) => {
+    const { doc, past, future, lastCommit, revision, selection } = get();
+    if (!doc || !ids.length) return;
+    const gone = new Set(ids);
+    const strip = (pages: EditorPage[]) => mapPage(pages, pageId, (p) => ({ ...p, objects: p.objects.filter((o) => !gone.has(o.id)) }));
+    // The step that added them disappears too, if nothing has happened since.
+    const popped = lastCommit.key?.startsWith("pick:") && past[past.length - 1]?.label === "Select PDF text";
+    const keptPast = popped ? past.slice(0, -1) : past;
+    set({
+      doc: { ...doc, pages: strip(doc.pages) },
+      past: keptPast.map((h) => ({ ...h, pages: strip(h.pages) })),
+      future: future.map((h) => ({ ...h, pages: strip(h.pages) })),
+      revision: revision + 1,
+      lastCommit: popped ? { at: 0 } : lastCommit,
+      selection: selection ? { ...selection, ids: selection.ids.filter((id) => !gone.has(id)) } : selection,
+    });
+  },
+
+  setTool: (tool) => set({ tool, selection: tool === "select" ? get().selection : null }),
   setToolOptions: (patch) => set({ toolOptions: { ...get().toolOptions, ...patch } }),
   setZoom: (zoom, fitMode = null) =>
     set({ zoom: Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(zoom * 100) / 100)), fitMode }),
@@ -491,3 +518,21 @@ function fixCurrentPage() {
 }
 
 export const getPage = (pageId: string) => useEditor.getState().doc?.pages.find((p) => p.id === pageId);
+
+/**
+ * Delete objects; edited PDF text is erased from the page rather than going
+ * back to the original wording (pressing Delete on text means "remove it").
+ */
+function removeOrErase(get: () => EditorState, pageId: string, ids: string[]) {
+  if (!ids.length) return;
+  const set_ = new Set(ids);
+  get().commit("Delete", (pages) =>
+    mapPage(pages, pageId, (p) => ({
+      ...p,
+      objects: p.objects.flatMap((o): EditorObject[] =>
+        !set_.has(o.id) ? [o] : o.type === "text" && o.replaces ? [{ id: o.id, type: "erase", items: [o.replaces] }] : [],
+      ),
+    })),
+  );
+  if (get().selection?.pageId === pageId) get().setSelection(null);
+}
