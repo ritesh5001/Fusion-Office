@@ -57,7 +57,7 @@ const GROUPS: ToolDef[][] = [
   [
     { id: "draw", label: "Pen", key: "P", icon: <Pencil className={I} /> },
     { id: "highlighter", label: "Marker", key: "M", icon: <Brush className={I} /> },
-    { id: "eraser", label: "Eraser (removes drawings & markups)", key: "E", icon: <Eraser className={I} /> },
+    { id: "eraser", label: "Eraser (PDF text, drawings and anything added)", key: "E", icon: <Eraser className={I} /> },
   ],
   [
     { id: "highlight", label: "Highlight text", key: "H", icon: <Highlighter className={I} /> },
@@ -102,7 +102,7 @@ const HINTS: Partial<Record<ToolId, string>> = {
   arrow: "Drag from tail to head",
   draw: "Draw freehand",
   highlighter: "Draw with a translucent marker",
-  eraser: "Click or drag over drawings and markups to erase",
+  eraser: "Whole: click or drag over text or objects to remove them · Area: rub out only where you drag",
   highlight: "Drag across text to highlight it",
   underline: "Drag across text to underline it",
   strikeout: "Drag across text to strike it out",
@@ -121,7 +121,7 @@ const TOUCH_HINTS: Partial<Record<ToolId, string>> = {
   arrow: "Drag from tail to head",
   draw: "Draw with your finger",
   highlighter: "Draw with the marker",
-  eraser: "Tap or drag over drawings to erase",
+  eraser: "Whole: tap or drag over text or objects · Area: rub out where you drag",
   highlight: "Drag across text to highlight it",
   underline: "Drag across text to underline it",
   strikeout: "Drag across text to strike it out",
@@ -137,7 +137,7 @@ export function toolHint(tool: ToolId, touch = false) {
   return hint && tool !== "edittext" ? `${hint} · two fingers to scroll` : hint;
 }
 
-const OPTION_TOOLS: ToolId[] = ["rect", "ellipse", "triangle", "line", "arrow", "draw", "highlighter", "highlight", "underline", "strikeout", "text"];
+const OPTION_TOOLS: ToolId[] = ["rect", "ellipse", "triangle", "line", "arrow", "draw", "highlighter", "eraser", "highlight", "underline", "strikeout", "text"];
 
 export function ToolBar() {
   const tool = useEditor((s) => s.tool);
@@ -219,6 +219,48 @@ function ToolOptions() {
           onChange={(e) => set(pen ? { penWidth: +e.target.value } : { highlighterWidth: +e.target.value })}
           className="w-24 accent-brand-500"
         />
+      </div>
+    );
+  }
+  if (tool === "eraser") {
+    const modes = [
+      { id: "object" as const, name: "Whole", title: "Removes the whole line of text or object it touches" },
+      { id: "area" as const, name: "Area", title: "Rubs out only where you drag" },
+    ];
+    return (
+      <div className="flex items-center gap-2 pl-1">
+        <div role="radiogroup" aria-label="Eraser type" className="flex rounded-lg border border-line p-0.5">
+          {modes.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="radio"
+              aria-checked={o.eraserMode === m.id}
+              title={m.title}
+              onClick={() => set({ eraserMode: m.id })}
+              className={cn(
+                "h-7 rounded-md px-2.5 text-[12px] font-medium transition-colors pointer-coarse:h-8",
+                o.eraserMode === m.id ? "bg-brand-500 text-white" : "text-fg-muted hover:bg-raised hover:text-fg",
+              )}
+            >
+              {m.name}
+            </button>
+          ))}
+        </div>
+        {o.eraserMode === "area" && (
+          <>
+            {label("Size")}
+            <input
+              type="range"
+              aria-label="Eraser size"
+              min={4}
+              max={80}
+              value={o.eraserWidth}
+              onChange={(e) => set({ eraserWidth: +e.target.value })}
+              className="w-24 accent-brand-500"
+            />
+          </>
+        )}
       </div>
     );
   }

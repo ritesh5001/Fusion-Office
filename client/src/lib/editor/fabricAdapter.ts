@@ -281,6 +281,13 @@ export async function createFabricObject(o: EditorObject): Promise<Tagged> {
       fo.setControlVisible("mtr", false);
       break;
     }
+    case "erase": {
+      // Drawn by the page's cover layer, under everything; this is a placeholder
+      // that keeps the canvas in step with the object list.
+      const b = objectBounds(o);
+      fo = new Rect({ left: b.x, top: b.y, width: b.w, height: b.h, visible: false, selectable: false, evented: false });
+      break;
+    }
   }
   fo.set(SELECTION_STYLE);
   if (o.hidden) fo.visible = false;
@@ -396,6 +403,8 @@ export function readFabricObject(fo: Tagged): EditorObject {
     }
     case "comment":
       return { ...model, cx, cy };
+    case "erase":
+      return model;
     case "redact":
     case "whiteout": {
       const w = round(fo.width * sx);

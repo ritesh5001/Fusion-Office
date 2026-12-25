@@ -135,7 +135,8 @@ export interface PathObject extends Positioned {
   scaleY: number;
   stroke: string;
   strokeWidth: number;
-  mode: "pen" | "highlighter";
+  /** "eraser": an Area eraser stroke, drawn in the page's background colour. */
+  mode: "pen" | "highlighter" | "eraser";
 }
 
 export interface Rect {
@@ -181,6 +182,17 @@ export interface WhiteoutObject extends LayerFlags {
   color: string;
 }
 
+/**
+ * The PDF's own text taken away with the Whole eraser or Select → Erase.
+ * Shown as a cover in the background colour while editing; on export the
+ * letters are deleted from the page (covered instead where they can't be).
+ */
+export interface EraseObject extends LayerFlags {
+  id: string;
+  type: "erase";
+  items: ReplacedText[];
+}
+
 export type EditorObject =
   | TextObject
   | ImageObject
@@ -189,7 +201,8 @@ export type EditorObject =
   | MarkupObject
   | CommentObject
   | RedactObject
-  | WhiteoutObject;
+  | WhiteoutObject
+  | EraseObject;
 
 export type ObjectType = EditorObject["type"];
 

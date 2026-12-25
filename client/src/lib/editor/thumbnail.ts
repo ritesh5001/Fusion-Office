@@ -31,10 +31,11 @@ export async function renderPreview(page: EditorPage, width: number): Promise<st
 
   // Edited PDF lines: hide the original words, as the editor does on the page.
   for (const o of visible) {
-    if (o.type !== "text" || !o.replaces) continue;
-    const r = o.replaces.rect;
-    ctx.fillStyle = o.replaces.background;
-    ctx.fillRect(r.x * scale, r.y * scale, r.w * scale, r.h * scale);
+    const covers = o.type === "text" && o.replaces ? [o.replaces] : o.type === "erase" ? o.items : [];
+    for (const c of covers) {
+      ctx.fillStyle = c.background;
+      ctx.fillRect(c.rect.x * scale, c.rect.y * scale, c.rect.w * scale, c.rect.h * scale);
+    }
   }
 
   const layer = new StaticCanvas(document.createElement("canvas"), { width: w, height: h, enableRetinaScaling: false, renderOnAddRemove: false });

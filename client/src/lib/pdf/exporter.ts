@@ -173,7 +173,9 @@ async function exportPage(ctx: ExportContext, page: EditorPage, opts: ExportOpti
   const view = viewSize(page);
   const redactions = page.objects.filter((o) => o.type === "redact").map((o) => (o as { rect: Rect }).rect);
   const replacing = page.objects.filter((o): o is TextObject => o.type === "text" && !!o.replaces);
-  const replacements = replacing.map((o) => o.replaces!);
+  // Lines deleted with the eraser go the same way as edited lines, with no new text.
+  const erased = page.objects.flatMap((o) => (o.type === "erase" ? o.items : []));
+  const replacements = [...replacing.map((o) => o.replaces!), ...erased];
   // Replaced text that could not be removed from the content stream gets covered.
   let covers: { rect: Rect; background: string }[] = [];
   // Old underlines that could not be deleted get covered too (source page's user space).
@@ -398,6 +400,7 @@ async function drawObject(ctx: ExportContext, page: PDFPage, obj: EditorObject, 
     }
 
     case "redact":
+    case "erase":
       return;
   }
 }

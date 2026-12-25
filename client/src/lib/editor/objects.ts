@@ -131,6 +131,8 @@ export function translateObject(obj: EditorObject, dx: number, dy: number) {
     case "whiteout":
       obj.rect = { ...obj.rect, x: obj.rect.x + dx, y: obj.rect.y + dy };
       break;
+    case "erase":
+      break; // pinned to the PDF's own text
     default:
       obj.cx += dx;
       obj.cy += dy;
@@ -162,6 +164,9 @@ export function rotateObjectWithPage(obj: EditorObject, delta: number, w: number
     case "redact":
     case "whiteout":
       o.rect = rect(o.rect);
+      return o;
+    case "erase":
+      for (const it of o.items) it.rect = rect(it.rect);
       return o;
     case "comment": {
       [o.cx, o.cy] = pt(o.cx, o.cy);
@@ -216,6 +221,12 @@ export function objectBounds(obj: EditorObject): Rect {
       return obj.rect;
     case "comment":
       return { x: obj.cx - 12, y: obj.cy - 12, w: 24, h: 24 };
+    case "erase": {
+      const rs = obj.items.map((i) => i.rect);
+      const x = Math.min(...rs.map((r) => r.x));
+      const y = Math.min(...rs.map((r) => r.y));
+      return { x, y, w: Math.max(...rs.map((r) => r.x + r.w)) - x, h: Math.max(...rs.map((r) => r.y + r.h)) - y };
+    }
     default:
       return { x: obj.cx - obj.width / 2, y: obj.cy - obj.height / 2, w: obj.width, h: obj.height };
   }
@@ -230,6 +241,7 @@ export const OBJECT_LABELS: Record<EditorObject["type"], string> = {
   comment: "Comment",
   redact: "Redaction",
   whiteout: "Whiteout",
+  erase: "Erased text",
 };
 
 export const HIGHLIGHT_COLORS = [

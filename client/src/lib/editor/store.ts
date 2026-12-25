@@ -10,7 +10,7 @@ import {
   type SourceMeta,
   type ToolId,
 } from "./types";
-import type { SearchHit } from "../pdf/text";
+import type { SearchHit, TextLine } from "../pdf/text";
 
 const HISTORY_LIMIT = 150;
 
@@ -25,6 +25,9 @@ export interface ToolOptions {
   markupColor: string;
   textColor: string;
   fontSize: number;
+  /** "object": removes whatever it touches; "area": rubs out only where it moves. */
+  eraserMode: "object" | "area";
+  eraserWidth: number;
 }
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error" | "offline";
@@ -108,6 +111,9 @@ export interface EditorState {
   setCurrentPage: (id: string) => void;
   setSelectedPages: (ids: string[]) => void;
   setSelection: (sel: Selection | null) => void;
+  /** Lines of the PDF's own text picked with the Select tool (to erase them). */
+  pdfSelection: { pageId: string; lines: TextLine[] } | null;
+  setPdfSelection: (sel: { pageId: string; lines: TextLine[] } | null) => void;
   setPendingEdit: (id: string | null) => void;
   setSearch: (patch: Partial<Pick<EditorState, "searchOpen" | "searchHits" | "activeHit">>) => void;
   setSaveStatus: (s: SaveStatus) => void;
@@ -123,6 +129,7 @@ const mapPage = (pages: EditorPage[], pageId: string, fn: (p: EditorPage) => Edi
   pages.map((p) => (p.id === pageId ? fn(p) : p));
 
 const initialUi = {
+  pdfSelection: null as EditorState["pdfSelection"],
   past: [] as HistoryEntry[],
   future: [] as HistoryEntry[],
   revision: 0,
@@ -152,6 +159,8 @@ export const useEditor = create<EditorState>()((set, get) => ({
     markupColor: "#facc15",
     textColor: "#111827",
     fontSize: 16,
+    eraserMode: "object",
+    eraserWidth: 16,
   },
   zoom: 1,
   fitMode: "width",
@@ -205,7 +214,11 @@ export const useEditor = create<EditorState>()((set, get) => ({
     get().commit(
       obj.type === "text" && obj.replaces
         ? "Edit PDF text"
-        : `Add ${obj.type === "image" && obj.isSignature ? "signature" : OBJECT_LABELS[obj.type].toLowerCase()}`,
+        : obj.type === "erase"
+          ? "Erase text"
+          : obj.type === "path" && obj.mode === "eraser"
+            ? "Erase area"
+            : `Add ${obj.type === "image" && obj.isSignature ? "signature" : OBJECT_LABELS[obj.type].toLowerCase()}`,
       (pages) => mapPage(pages, pageId, (p) => ({ ...p, objects: [...p.objects, obj] })),
       opts?.edit ? `new:${obj.id}` : undefined,
     );
@@ -454,7 +467,8 @@ export const useEditor = create<EditorState>()((set, get) => ({
     if (selection) get().deleteObjects(selection.pageId, selection.ids);
   },
 
-  setTool: (tool) => set({ tool, selection: tool === "select" ? get().selection : null }),
+  setTool: (tool) => set({ tool, selection: tool === "select" ? get().selection : null, pdfSelection: tool === "select" ? get().pdfSelection : null }),
+  setPdfSelection: (pdfSelection) => set({ pdfSelection: pdfSelection?.lines.length ? pdfSelection : null }),
   setToolOptions: (patch) => set({ toolOptions: { ...get().toolOptions, ...patch } }),
   setZoom: (zoom, fitMode = null) =>
     set({ zoom: Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(zoom * 100) / 100)), fitMode }),

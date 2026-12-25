@@ -42,7 +42,7 @@ export function layerName(o: EditorObject): string {
     case "shape":
       return { rect: "Rectangle", ellipse: "Ellipse", triangle: "Triangle", line: "Line", arrow: "Arrow" }[o.shape];
     case "path":
-      return "Drawing";
+      return o.mode === "eraser" ? "Erased area" : "Drawing";
     case "markup":
       return { highlight: "Highlight", underline: "Underline", strikeout: "Strikeout" }[o.style];
     case "comment":
@@ -51,6 +51,8 @@ export function layerName(o: EditorObject): string {
       return "Redaction";
     case "whiteout":
       return "Whiteout";
+    case "erase":
+      return `Erased: ${clip(o.items.map((i) => i.original).join(" "), 22)}`;
   }
 }
 
@@ -74,7 +76,7 @@ function layerIcon(o: EditorObject): ReactNode {
         <Square className={c} />
       );
     case "path":
-      return <PenLine className={c} />;
+      return o.mode === "eraser" ? <Eraser className={c} /> : <PenLine className={c} />;
     case "markup":
       return <Highlighter className={c} />;
     case "comment":
@@ -82,6 +84,7 @@ function layerIcon(o: EditorObject): ReactNode {
     case "redact":
       return <Ban className={c} />;
     case "whiteout":
+    case "erase":
       return <Eraser className={c} />;
   }
 }
@@ -90,6 +93,7 @@ function layerIcon(o: EditorObject): ReactNode {
 function cannotHide(o: EditorObject): string | null {
   if (o.type === "redact") return "Redactions always apply, so they can't be hidden";
   if (o.type === "text" && o.replaces) return "Edited PDF text can't be hidden; delete it to restore the original";
+  if (o.type === "erase") return "Erased PDF text can't be hidden; delete this layer to bring the text back";
   return null;
 }
 

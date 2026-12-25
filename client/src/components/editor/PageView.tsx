@@ -23,6 +23,7 @@ import { findById, fitLineWidth, pathToLocalD, readFabricObject, syncCanvas, typ
 import { setLiveText } from "@/lib/editor/liveText";
 import { linePath } from "@/lib/pdf/geometry";
 import { coarsePointer, pinch, primeKeyboard } from "@/lib/editor/touch";
+import { eraseLines, eraseObject, isTaken, lineAt, lineCover, linesIn } from "@/lib/editor/erase";
 
 const DRAG_TOOLS: ToolId[] = ["rect", "ellipse", "triangle", "line", "arrow", "redact", "whiteout", "highlight", "underline", "strikeout"];
 const MARKUP_TOOLS: ToolId[] = ["highlight", "underline", "strikeout"];
@@ -173,6 +174,7 @@ function PageSurface({ page, zoom }: { page: EditorPage; zoom: number }) {
       <canvas ref={pdfCanvasRef} className="pointer-events-none absolute inset-0 h-full w-full" />
       <CoverLayer page={page} zoom={zoom} />
       <div ref={hostRef} className="page-host absolute inset-0" />
+      <PdfSelectionLayer pageId={page.id} zoom={zoom} />
       {tool === "edittext" && <TextLinesLayer page={page} zoom={zoom} />}
       {pageHits.length > 0 && (
         <div className="pointer-events-none absolute inset-0">
@@ -243,14 +245,17 @@ function applySelection(canvas: Canvas, pageId: string) {
 
 function applyTool(canvas: Canvas) {
   const { tool, toolOptions: o } = useEditor.getState();
-  const drawing = tool === "draw" || tool === "highlighter";
+  const areaEraser = tool === "eraser" && o.eraserMode === "area";
+  const objectEraser = tool === "eraser" && !areaEraser;
+  const drawing = tool === "draw" || tool === "highlighter" || areaEraser;
   canvas.isDrawingMode = drawing;
   if (drawing) {
     const brush = new PencilBrush(canvas);
-    brush.color = tool === "draw" ? o.penColor : hexA(o.highlighterColor, 0.35);
-    brush.width = tool === "draw" ? o.penWidth : o.highlighterWidth;
-    brush.strokeLineCap = tool === "draw" ? "round" : "square";
-    brush.decimate = 0.8;
+    // The Area eraser rubs out in white while dragging; the stroke it leaves takes the page's own background colour.
+    brush.color = areaEraser ? "#ffffff" : tool === "draw" ? o.penColor : hexA(o.highlighterColor, 0.35);
+    brush.width = areaEraser ? o.eraserWidth : tool === "draw" ? o.penWidth : o.highlighterWidth;
+    brush.strokeLineCap = tool === "highlighter" ? "square" : "round";
+    brush.decimate = areaEraser ? 0.4 : 0.8;
     canvas.freeDrawingBrush = brush;
   }
   const select = tool === "select";
@@ -263,16 +268,15 @@ function applyTool(canvas: Canvas) {
   canvas.allowTouchScrolling = scroll;
   canvas.upperCanvasEl.style.touchAction = scroll ? "pan-x pan-y" : "none";
   canvas.selection = select && !coarsePointer();
-  canvas.skipTargetFind = !(select || tool === "eraser" || textTool);
-  canvas.defaultCursor = select || tool === "edittext" ? "default" : tool === "text" ? "text" : tool === "eraser" ? "cell" : "crosshair";
+  canvas.skipTargetFind = !(select || objectEraser || textTool);
+  canvas.defaultCursor = select || tool === "edittext" ? "default" : tool === "text" ? "text" : objectEraser ? "cell" : "crosshair";
   for (const obj of canvas.getObjects() as Tagged[]) {
     const isText = obj.__model?.type === "text";
-    const erasable = obj.__model?.type === "path" || obj.__model?.type === "markup";
-    // Locked or hidden layers ignore the pointer whatever the tool.
-    const frozen = !!(obj.__model?.locked || obj.__model?.hidden);
+    // Locked or hidden layers ignore the pointer whatever the tool; erased text is only a placeholder.
+    const frozen = !!(obj.__model?.locked || obj.__model?.hidden) || obj.__model?.type === "erase";
     obj.selectable = select && !frozen;
-    obj.evented = !frozen && (select || (tool === "eraser" && erasable) || (textTool && isText));
-    obj.hoverCursor = select ? "move" : tool === "eraser" ? "pointer" : textTool ? "text" : "crosshair";
+    obj.evented = !frozen && (select || objectEraser || (textTool && isText));
+    obj.hoverCursor = select ? "move" : objectEraser ? "pointer" : textTool ? "text" : "crosshair";
   }
   if (!select) {
     const active = canvas.getActiveObject();
@@ -287,7 +291,26 @@ function attachInteractions(canvas: Canvas, getPage: () => EditorPage) {
   (canvas as Canvas & { __pageId?: string }).__pageId = getPage().id;
   const st = () => useEditor.getState();
   let drag: { tool: ToolId; start: { x: number; y: number }; preview?: FabricObject; token: number } | null = null;
-  let erasing: Set<string> | null = null;
+  // Whole eraser: what this drag has taken so far (objects at once, PDF lines on release).
+  let erasing: { ids: Set<string>; lines: TextLine[]; previews: FabricObject[]; last: { x: number; y: number } } | null = null;
+  // Select tool: where a press on the bare page began, to pick the PDF's own text.
+  let picking: { start: { x: number; y: number }; shift: boolean } | null = null;
+  // The page's own text lines, loaded on first use.
+  let lines: TextLine[] = [];
+  let linesFor = "";
+  let linesReady: Promise<TextLine[]> = Promise.resolve(lines);
+  const loadLines = () => {
+    const page = getPage();
+    const key = `${JSON.stringify(page.source)}:${totalRotation(page)}`;
+    if (key !== linesFor) {
+      linesFor = key;
+      linesReady = getTextLines(page).then(
+        (l) => (lines = l),
+        () => (lines = []),
+      );
+    }
+    return linesReady;
+  };
   let markupToken = 0;
   // When text editing last ended; a click that ends an edit shouldn't also start a new box.
   let lastEditExit = 0;
@@ -300,12 +323,44 @@ function attachInteractions(canvas: Canvas, getPage: () => EditorPage) {
     return { x: Math.min(Math.max(p.x, 0), width), y: Math.min(Math.max(p.y, 0), height) };
   };
 
-  const eraseTarget = (target: FabricObject | undefined) => {
+  // Whole eraser at a point: an object added in the editor goes at once; a
+  // line of the PDF's own text is marked and erased when the finger lifts.
+  const eraseAt = (p: { x: number; y: number }, target: FabricObject | undefined) => {
+    if (!erasing) return;
     const t = target as Tagged | undefined;
-    if (!t?.editorId || !erasing || erasing.has(t.editorId)) return;
-    if (t.__model?.type !== "path" && t.__model?.type !== "markup") return;
-    erasing.add(t.editorId);
-    st().deleteObjects(getPage().id, [t.editorId]);
+    if (t?.editorId && t.__model && t.evented !== false) {
+      if (!erasing.ids.has(t.editorId)) {
+        erasing.ids.add(t.editorId);
+        eraseObject(getPage().id, t.__model);
+      }
+      return;
+    }
+    // Check along the move too, so a quick swipe doesn't skip lines.
+    const from = erasing.last;
+    const steps = Math.max(1, Math.ceil(Math.hypot(p.x - from.x, p.y - from.y) / 3));
+    for (let i = 1; i <= steps; i++) {
+      const q = { x: from.x + ((p.x - from.x) * i) / steps, y: from.y + ((p.y - from.y) * i) / steps };
+      const line = lineAt(lines, q.x, q.y);
+      if (!line || erasing.lines.includes(line) || isTaken(getPage(), line)) continue;
+      erasing.lines.push(line);
+      const r = lineCover(line);
+      const mark = new FRect({ left: r.x, top: r.y, width: r.w, height: r.h, fill: "rgba(239,68,68,0.22)", stroke: "#ef4444", strokeWidth: 1, strokeDashArray: [3, 2], strokeUniform: true, selectable: false, evented: false });
+      erasing.previews.push(mark);
+      canvas.add(mark);
+    }
+    erasing.last = p;
+    canvas.requestRenderAll();
+  };
+
+  const finishErasing = () => {
+    if (!erasing) return;
+    const { lines: picked, previews } = erasing;
+    erasing = null;
+    const pageId = getPage().id;
+    void eraseLines(pageId, picked).finally(() => {
+      for (const m of previews) canvas.remove(m);
+      canvas.requestRenderAll();
+    });
   };
 
   const onDown = (opt: TPointerEventInfo<TPointerEvent>) => {
@@ -362,9 +417,19 @@ function attachInteractions(canvas: Canvas, getPage: () => EditorPage) {
       return;
     }
 
-    if (tool === "eraser") {
-      erasing = new Set();
-      eraseTarget(opt.target);
+    if (tool === "eraser" && toolOptions.eraserMode === "object") {
+      erasing = { ids: new Set(), lines: [], previews: [], last: p };
+      void loadLines().then(() => eraseAt(erasing?.last ?? p, opt.target));
+      return;
+    }
+
+    if (tool === "select") {
+      void loadLines();
+      const shift = !!(opt.e as MouseEvent).shiftKey;
+      if (opt.target) {
+        if (!shift) st().setPdfSelection(null);
+        picking = null;
+      } else picking = { start: p, shift };
       return;
     }
 
@@ -439,12 +504,49 @@ function attachInteractions(canvas: Canvas, getPage: () => EditorPage) {
 
   const onMove = (opt: TPointerEventInfo<TPointerEvent>) => {
     if (pinch.active) return;
-    if (erasing) return eraseTarget(opt.target);
-    if (drag) updatePreview(point(opt));
+    if (erasing) return eraseAt(point(opt), opt.target);
+    if (drag) return updatePreview(point(opt));
+    // Select: show that the PDF's own text can be picked.
+    if (st().tool === "select" && !opt.target && !coarsePointer()) {
+      const p = point(opt);
+      canvas.defaultCursor = lineAt(lines, p.x, p.y) ? "pointer" : "default";
+    }
+  };
+
+  // Select on the bare page: a click picks a line of the PDF's text (Shift adds
+  // more), a drag picks every line it touches; on touch screens each tap adds
+  // or removes a line.
+  const pickText = async (opt: TPointerEventInfo<TPointerEvent>) => {
+    const pick = picking;
+    picking = null;
+    if (!pick || pinch.since(downAt)) return;
+    const end = point(opt);
+    await loadLines();
+    const page = getPage();
+    const cur = st().pdfSelection;
+    const kept = cur?.pageId === page.id ? cur.lines : [];
+    const free = (l: TextLine) => !isTaken(page, l);
+    const dragged = Math.hypot(end.x - pick.start.x, end.y - pick.start.y) > 4;
+    let next: TextLine[];
+    if (dragged) {
+      if (coarsePointer()) return; // a swipe on a phone scrolls
+      const r: Rect = { x: Math.min(pick.start.x, end.x), y: Math.min(pick.start.y, end.y), w: Math.abs(end.x - pick.start.x), h: Math.abs(end.y - pick.start.y) };
+      const hit = linesIn(lines, r).filter(free);
+      next = pick.shift ? [...kept, ...hit.filter((l) => !kept.includes(l))] : hit;
+    } else {
+      const line = lineAt(lines, end.x, end.y, coarsePointer() ? 4 : 1.5);
+      const toggle = pick.shift || coarsePointer();
+      if (!line || !free(line)) next = toggle && line ? kept : [];
+      else if (toggle) next = kept.includes(line) ? kept.filter((l) => l !== line) : [...kept, line];
+      else next = [line];
+    }
+    st().setPdfSelection(next.length ? { pageId: page.id, lines: next } : null);
+    if (next.length && st().currentPageId !== page.id) st().setCurrentPage(page.id);
   };
 
   const onUp = async (opt: TPointerEventInfo<TPointerEvent>) => {
-    erasing = null;
+    if (erasing) return finishErasing();
+    if (picking) return pickText(opt);
     if (!drag) return;
     const { tool, start, preview } = drag;
     drag = null;
@@ -501,9 +603,29 @@ function attachInteractions(canvas: Canvas, getPage: () => EditorPage) {
   const onPathCreated = (opt: { path: Path }) => {
     const { tool, toolOptions } = st();
     const path = opt.path;
-    canvas.remove(path);
-    if (pinch.since(downAt)) return canvas.requestRenderAll(); // the stroke became a pinch
+    if (pinch.since(downAt)) {
+      canvas.remove(path);
+      return canvas.requestRenderAll(); // the stroke became a pinch
+    }
     const local = pathToLocalD(path);
+    if (tool === "eraser") {
+      // Keep the white stroke on screen until the real one (in the page's colour) replaces it.
+      path.set({ selectable: false, evented: false });
+      const page = getPage();
+      // Rubs out to the paper: the colour in the page's top-left corner.
+      void sampleTextColors(page, { x: 2, y: 2, w: 8, h: 8 })
+        .then((c) => c.background, () => "#ffffff")
+        .then((background) => {
+          canvas.remove(path);
+          st().addObject(
+            page.id,
+            { id: newId(), type: "path", d: local.d, cx: local.cx, cy: local.cy, width: local.width, height: local.height, angle: 0, scaleX: 1, scaleY: 1, opacity: 1, stroke: background, strokeWidth: toolOptions.eraserWidth, mode: "eraser", name: "Erased area" },
+            { select: false },
+          );
+        });
+      return;
+    }
+    canvas.remove(path);
     const highlighter = tool === "highlighter";
     st().addObject(
       getPage().id,
@@ -633,7 +755,9 @@ function attachInteractions(canvas: Canvas, getPage: () => EditorPage) {
 
 /** Hides original text that is being replaced (drawn under the Fabric layer). */
 function CoverLayer({ page, zoom }: { page: EditorPage; zoom: number }) {
-  const covers = page.objects.flatMap((o) => (o.type === "text" && o.replaces ? [{ id: o.id, ...o.replaces }] : []));
+  const covers = page.objects.flatMap((o) =>
+    o.type === "text" && o.replaces ? [{ id: o.id, ...o.replaces }] : o.type === "erase" ? o.items.map((it, k) => ({ id: `${o.id}-${k}`, ...it })) : [],
+  );
   if (!covers.length) return null;
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -648,7 +772,6 @@ function CoverLayer({ page, zoom }: { page: EditorPage; zoom: number }) {
   );
 }
 
-const sameRect = (a: number[], b: number[]) => a.every((v, i) => Math.abs(v - b[i]) < 0.5);
 
 /**
  * How a line looked when it was clicked. If editing ends with the text and
@@ -705,8 +828,7 @@ function TextLinesLayer({ page, zoom }: { page: EditorPage; zoom: number }) {
   }, [page.source, page.rotation, page.baseRotation]);
 
   if (!lines) return null;
-  const replaced = page.objects.flatMap((o) => (o.type === "text" && o.replaces ? [o.replaces.userRect] : []));
-  const open = lines.map((l, i) => ({ l, i })).filter(({ l }) => !replaced.some((r) => sameRect(r, l.userRect)));
+  const open = lines.map((l, i) => ({ l, i })).filter(({ l }) => !isTaken(page, l));
 
   const edit = async (line: TextLine, i: number) => {
     setBusy(i);
@@ -727,13 +849,7 @@ function TextLinesLayer({ page, zoom }: { page: EditorPage; zoom: number }) {
     const look = inkLook(line, colors.text);
     for (const [k, st] of Object.entries(look.chars)) chars[Number(k)] = { ...chars[Number(k)], ...st };
     // The cover also hides the old underlines, which sit a little below the words.
-    const cover = line.underlines.reduce(
-      (c, u) => {
-        const [x0, y0] = [Math.min(c.x, u.rect.x - 0.5), Math.min(c.y, u.rect.y - 0.5)];
-        return { x: x0, y: y0, w: Math.max(c.x + c.w, u.rect.x + u.rect.w + 0.5) - x0, h: Math.max(c.y + c.h, u.rect.y + u.rect.h + 0.5) - y0 };
-      },
-      { x: line.rect.x - 1, y: line.rect.y - 1, w: line.rect.w + 2, h: line.rect.h + 2 },
-    );
+    const cover = lineCover(line);
     const obj = createText(line.x, top, {
       text: line.text,
       width,
@@ -785,6 +901,23 @@ function TextLinesLayer({ page, zoom }: { page: EditorPage; zoom: number }) {
             busy === i ? "bg-brand-500/20 outline-brand-600" : "outline-brand-500/35 outline-dashed hover:bg-brand-500/10 hover:outline-solid hover:outline-brand-600"
           }`}
           style={{ left: l.rect.x * zoom, top: l.rect.y * zoom, width: l.rect.w * zoom, height: l.rect.h * zoom }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** The PDF's own lines picked with the Select tool. */
+function PdfSelectionLayer({ pageId, zoom }: { pageId: string; zoom: number }) {
+  const sel = useEditor((s) => (s.pdfSelection?.pageId === pageId ? s.pdfSelection : null));
+  if (!sel) return null;
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
+      {sel.lines.map((l, i) => (
+        <div
+          key={i}
+          className="absolute rounded-[2px] bg-brand-500/20 outline outline-1 outline-brand-600"
+          style={{ left: l.rect.x * zoom - 1, top: l.rect.y * zoom - 1, width: l.rect.w * zoom + 2, height: l.rect.h * zoom + 2 }}
         />
       ))}
     </div>
