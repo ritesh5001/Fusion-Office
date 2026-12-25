@@ -6,7 +6,7 @@ const path = require("path");
 const { getDefaultConfig } = require("expo/metro-config");
 
 const config = getDefaultConfig(__dirname);
-config.watchFolders = [...(config.watchFolders ?? []), path.resolve(__dirname, "../client/src/lib/tools"), path.resolve(__dirname, "../client/src/lib/image"), path.resolve(__dirname, "../client/src/lib/pdf")];
+config.watchFolders = [...(config.watchFolders ?? []), path.resolve(__dirname, "../client/src/lib/tools"), path.resolve(__dirname, "../client/src/lib/image"), path.resolve(__dirname, "../client/src/lib/pdf"), path.resolve(__dirname, "../client/src/lib/media")];
 
 // tslib's "import" entry (modules/index.js) default-imports its UMD build, which
 // has no default export on web ("Cannot destructure '__extends' of tslib.default").
