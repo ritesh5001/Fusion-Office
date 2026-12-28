@@ -1,5 +1,5 @@
-import { createHash } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { isAdminPath } from "@/lib/adminPath";
 import { COMING_SOON_PATH, PREVIEW_COOKIE, isLaunched } from "@/lib/launch";
 
 /**
@@ -7,36 +7,21 @@ import { COMING_SOON_PATH, PREVIEW_COOKIE, isLaunched } from "@/lib/launch";
  * stays the same, so the page opens by itself once the timer ends). Static
  * files, the API proxy and Google's verification file are left alone.
  *
- * Admin panel: served only at the secret ADMIN_PATH (env); /x-admin itself is a 404.
+ * Admin panel: served by app/[admin] at its secret path only (see src/lib/adminPath.ts).
  *
  * Developer preview: /any-page?preview=<PREVIEW_TOKEN> sets a 30-day cookie
  * that opens the real site; ?preview=off removes it. PREVIEW_TOKEN lives only
  * in the environment (the repo is public), never in code.
  */
-/** Where the admin panel page really lives. Never reachable directly: only via ADMIN_PATH. */
-const ADMIN_INTERNAL = "/x-admin";
-/**
- * SHA-256 of a second, 128-bit random admin path. It keeps the panel reachable when a
- * server is set up without ADMIN_PATH; the path itself can't be worked out from this.
- */
-const ADMIN_PATH_SHA256 = "de415d14abd76bd4ba539c4563f9c253fefed288fb745d2faaf3d8013d83c904";
 /** The invite-only early-tester sign-up page (the invite code in its link is checked by the API). */
 const TESTERS_PATH = "/testers";
 
 export function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
 
-  // Admin panel: hidden behind a secret path from the environment (the repo is
-  // public, so the path isn't in code). Works before launch too.
-  const adminPath = normalizePath(process.env.ADMIN_PATH);
-  const requested = pathname.replace(/\/$/, "");
-  if ((adminPath && requested === adminPath) || safeEqual(sha256(requested), ADMIN_PATH_SHA256)) {
-    return withPrivateHeaders(NextResponse.rewrite(new URL(ADMIN_INTERNAL, req.url)));
-  }
-  if (pathname === ADMIN_INTERNAL || pathname.startsWith(`${ADMIN_INTERNAL}/`)) {
-    // Looks exactly like any other missing page.
-    return NextResponse.rewrite(new URL("/_not-found", req.url), { status: 404 });
-  }
+  // Admin panel: works before launch too. No rewrite here: behind a proxy that ends TLS,
+  // Next sends a rewrite to https://localhost, which fails.
+  if (isAdminPath(pathname)) return withPrivateHeaders(NextResponse.next());
 
   // Early-tester sign-up: shared privately with an invite link, so it works before
   // launch too, is never indexed or cached, and doesn't leak the link as a referrer.
@@ -70,15 +55,6 @@ export function middleware(req: NextRequest) {
 
   if (pathname === COMING_SOON_PATH) return withGateHeaders(NextResponse.next());
   return withGateHeaders(NextResponse.rewrite(new URL(COMING_SOON_PATH, req.url)));
-}
-
-const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
-
-/** "/my-panel/" or "my-panel" → "/my-panel"; empty or "/" means no admin path. */
-function normalizePath(p: string | undefined) {
-  const v = (p ?? "").trim().replace(/\/+$/, "");
-  if (!v || v === "/") return "";
-  return v.startsWith("/") ? v : `/${v}`;
 }
 
 function withPrivateHeaders(res: NextResponse) {
