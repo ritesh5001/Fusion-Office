@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isAdminPath } from "@/lib/adminPath";
 import { COMING_SOON_PATH, PREVIEW_COOKIE, isLaunched } from "@/lib/launch";
 
 /**
@@ -7,7 +6,8 @@ import { COMING_SOON_PATH, PREVIEW_COOKIE, isLaunched } from "@/lib/launch";
  * stays the same, so the page opens by itself once the timer ends). Static
  * files, the API proxy and Google's verification file are left alone.
  *
- * Admin panel: served by app/[admin] at its secret path only (see src/lib/adminPath.ts).
+ * Admin panel (/adminhubsdk): works before launch too, and is never indexed or cached.
+ * It is protected by the password and sign-in limits in the API (server/src/lib/admin.ts).
  *
  * Developer preview: /any-page?preview=<PREVIEW_TOKEN> sets a 30-day cookie
  * that opens the real site; ?preview=off removes it. PREVIEW_TOKEN lives only
@@ -15,13 +15,12 @@ import { COMING_SOON_PATH, PREVIEW_COOKIE, isLaunched } from "@/lib/launch";
  */
 /** The invite-only early-tester sign-up page (the invite code in its link is checked by the API). */
 const TESTERS_PATH = "/testers";
+const ADMIN_PATH = "/adminhubsdk";
 
 export function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
 
-  // Admin panel: works before launch too. No rewrite here: behind a proxy that ends TLS,
-  // Next sends a rewrite to https://localhost, which fails.
-  if (isAdminPath(pathname)) return withPrivateHeaders(NextResponse.next());
+  if (pathname.replace(/\/$/, "") === ADMIN_PATH) return withPrivateHeaders(NextResponse.next());
 
   // Early-tester sign-up: shared privately with an invite link, so it works before
   // launch too, is never indexed or cached, and doesn't leak the link as a referrer.
