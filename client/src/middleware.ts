@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { COMING_SOON_PATH, PREVIEW_COOKIE, isLaunched } from "@/lib/launch";
 
@@ -14,6 +15,11 @@ import { COMING_SOON_PATH, PREVIEW_COOKIE, isLaunched } from "@/lib/launch";
  */
 /** Where the admin panel page really lives. Never reachable directly: only via ADMIN_PATH. */
 const ADMIN_INTERNAL = "/x-admin";
+/**
+ * SHA-256 of a second, 128-bit random admin path. It keeps the panel reachable when a
+ * server is set up without ADMIN_PATH; the path itself can't be worked out from this.
+ */
+const ADMIN_PATH_SHA256 = "de415d14abd76bd4ba539c4563f9c253fefed288fb745d2faaf3d8013d83c904";
 /** The invite-only early-tester sign-up page (the invite code in its link is checked by the API). */
 const TESTERS_PATH = "/testers";
 
@@ -23,7 +29,8 @@ export function middleware(req: NextRequest) {
   // Admin panel: hidden behind a secret path from the environment (the repo is
   // public, so the path isn't in code). Works before launch too.
   const adminPath = normalizePath(process.env.ADMIN_PATH);
-  if (adminPath && pathname.replace(/\/$/, "") === adminPath) {
+  const requested = pathname.replace(/\/$/, "");
+  if ((adminPath && requested === adminPath) || safeEqual(sha256(requested), ADMIN_PATH_SHA256)) {
     return withPrivateHeaders(NextResponse.rewrite(new URL(ADMIN_INTERNAL, req.url)));
   }
   if (pathname === ADMIN_INTERNAL || pathname.startsWith(`${ADMIN_INTERNAL}/`)) {
@@ -64,6 +71,8 @@ export function middleware(req: NextRequest) {
   if (pathname === COMING_SOON_PATH) return withGateHeaders(NextResponse.next());
   return withGateHeaders(NextResponse.rewrite(new URL(COMING_SOON_PATH, req.url)));
 }
+
+const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
 /** "/my-panel/" or "my-panel" → "/my-panel"; empty or "/" means no admin path. */
 function normalizePath(p: string | undefined) {
