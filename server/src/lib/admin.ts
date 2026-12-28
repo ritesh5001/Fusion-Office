@@ -1,4 +1,4 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Request, RequestHandler, Response } from "express";
 import { HttpError } from "./http.js";
 
@@ -64,6 +64,58 @@ export function setAdminCookie(req: Request, res: Response) {
 
 export function clearAdminCookie(req: Request, res: Response) {
   res.clearCookie(ADMIN_COOKIE, { httpOnly: true, sameSite: "strict", secure: secure(req), path: "/api/admin" });
+}
+
+/**
+ * Guessing protection for sign-in. The panel's address is public, so wrong passwords are
+ * counted per visitor and for the whole site: rotating or faking IP addresses doesn't help.
+ * A browser that has signed in before has its own allowance, so an attacker using up the
+ * site-wide one can't lock the owner out.
+ */
+const DEVICE_COOKIE = "fo_admin_device";
+const DEVICE_MS = 180 * 24 * 60 * 60 * 1000;
+const WINDOW_MS = 15 * 60 * 1000;
+const MAX_PER_VISITOR = 5;
+const MAX_SITE_WIDE = 50;
+const failures = new Map<string, { count: number; reset: number }>();
+
+const readDevice = (req: Request) => {
+  const [id, sig] = (readCookie(req, DEVICE_COOKIE) ?? "").split(".");
+  // "device:" keeps this signature from ever being valid as a session.
+  return id && sig && equal(sig, sign(`device:${id}`)) ? id : null;
+};
+
+/** Marks this browser as one the admin has signed in from. */
+export function setDeviceCookie(req: Request, res: Response) {
+  const id = readDevice(req) ?? randomBytes(16).toString("base64url");
+  res.cookie(DEVICE_COOKIE, `${id}.${sign(`device:${id}`)}`, { httpOnly: true, sameSite: "strict", secure: secure(req), path: "/api/admin", maxAge: DEVICE_MS });
+}
+
+/** The allowances a sign-in attempt counts against: [key, most wrong passwords per window]. */
+function allowances(req: Request): [string, number][] {
+  const device = readDevice(req);
+  if (device) return [[`device:${device}`, MAX_PER_VISITOR]];
+  // Cloudflare sets cf-connecting-ip itself; X-Forwarded-For can be made up by the visitor.
+  return [[`ip:${req.get("cf-connecting-ip") ?? req.ip ?? "unknown"}`, MAX_PER_VISITOR], ["site", MAX_SITE_WIDE]];
+}
+
+/** Seconds until this visitor may try a password again; 0 when they may now. */
+export function loginWait(req: Request, now = Date.now()) {
+  let wait = 0;
+  for (const [k, max] of allowances(req)) {
+    const f = failures.get(k);
+    if (f && f.reset > now && f.count >= max) wait = Math.max(wait, Math.ceil((f.reset - now) / 1000));
+  }
+  return wait;
+}
+
+export function recordFailedLogin(req: Request, now = Date.now()) {
+  for (const [k, f] of failures) if (f.reset <= now) failures.delete(k);
+  for (const [k] of allowances(req)) {
+    const f = failures.get(k);
+    if (f) f.count++;
+    else failures.set(k, { count: 1, reset: now + WINDOW_MS });
+  }
 }
 
 export const isAdmin = (req: Request) => verifyToken(readCookie(req, ADMIN_COOKIE));
