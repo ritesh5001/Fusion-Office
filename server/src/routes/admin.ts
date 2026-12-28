@@ -1,8 +1,7 @@
 import { Router } from "express";
 import { dbEnabled, prisma } from "../lib/db.js";
 import { HttpError } from "../lib/http.js";
-import { rateLimit } from "../lib/rateLimit.js";
-import { adminEnabled, checkPassword, clearAdminCookie, isAdmin, requireAdmin, setAdminCookie } from "../lib/admin.js";
+import { adminEnabled, checkPassword, clearAdminCookie, isAdmin, loginWait, recordFailedLogin, requireAdmin, setAdminCookie, setDeviceCookie } from "../lib/admin.js";
 import { inviteCode, publicTester } from "../lib/testers.js";
 
 const KINDS = ["feedback", "contact", "story"];
@@ -14,11 +13,20 @@ admin.get("/session", (req, res) => {
   res.json({ enabled: adminEnabled(), signedIn: isAdmin(req) });
 });
 
-// At most 10 password attempts per 15 minutes per IP.
-admin.post("/login", rateLimit({ name: "admin-login", windowMs: 15 * 60_000, max: 10 }), (req, res, next) => {
+// Wrong passwords are limited per visitor and site-wide (see lib/admin.ts).
+admin.post("/login", (req, res, next) => {
   if (!adminEnabled()) return next(new HttpError(503, "The admin panel is not configured (set ADMIN_PASSWORD)."));
-  if (!checkPassword(req.body?.password)) return next(new HttpError(401, "Wrong password."));
+  const wait = loginWait(req);
+  if (wait) {
+    res.set("Retry-After", String(wait));
+    return next(new HttpError(429, "Too many attempts. Wait a few minutes and try again."));
+  }
+  if (!checkPassword(req.body?.password)) {
+    recordFailedLogin(req);
+    return next(new HttpError(401, "Wrong password."));
+  }
   setAdminCookie(req, res);
+  setDeviceCookie(req, res);
   res.json({ ok: true });
 });
 
